@@ -1,13 +1,22 @@
 # Changelog
 
+## 0.1.0-alpha.4 – 2026-12-30
+
+- Remove the blue special border from the first/nearest waste tile. All tiles now default to the same neutral gray border.
+- Add **Design → Waste collection tile borders** with neutral, HA-accent, custom-color and no-border modes; support border width and corner radius independently from the full card.
+- Preserve all existing alpha.3 calendar and appearance settings without requiring YAML changes.
+- Move both CSS stylesheets into `src/styles/` for readable, maintainable source code; embed them automatically in the single HACS JavaScript bundle.
+- Standardize JavaScript formatting, clarify all-day end-date fallback logic, centralize the release version in `package.json`, and tidy custom-image uploading and temporary object URL handling.
+- Add `CONTRIBUTING.md` with coding conventions and a syntax-check script.
+- Expand Node regression tests to **15 passing tests** and verify all border modes, live editor updates, transparent surfaces and mobile touch scrolling in offline Chromium.
+
 ## 0.1.0-alpha.3 – 2026-12-30
 
-- Add independent title controls and custom text for main title, agenda, waste area and day timeline in the visual editor.
-- Remove redundant "Calendar Hub", "upcoming pickups" and "14 days · swipe" hints from the card; hide the version footer by default with an optional visibility switch.
-- Allow waste artwork, label, relative countdown and absolute date to be displayed or hidden separately, including artwork-only tiles.
-- Add a visual 40–200% waste-image scaling slider. The 100% setting preserves the existing alpha.2 base pixel size and existing `image_size` values.
-- Keep selected-day reset accessible if agenda title is hidden.
-- Expand automated regression coverage from 8 to 11 tests, and revalidate live editor controls and mobile swipe in Chromium.
+- Add editable / individually hideable main and section headings.
+- Remove redundant header, waste and timeline helper captions; hide footer version by default.
+- Make waste image, label, relative countdown and absolute date independently optional.
+- Add a 40–200% waste-image scale slider in the visual editor; 100% preserves legacy `image_size` settings.
+- Preserve existing configurations and gesture behavior.
 
 ## 0.1.0-alpha.2 – 2026-12-30
 
@@ -19,5 +28,9 @@
 
 ## 0.1.0-alpha.1 – 2026-12-30
 
-- Initial functional HA Calendar Hub Card alpha with calendar merging, a day timeline, waste collection countdowns and a four-tab visual editor.
-- Include transparent artwork, custom image upload, offline demo, test suite and custom HACS release workflow.
+- First functional HA Calendar Hub Card alpha.
+- Multiple calendar sources and event classification with local timezone support.
+- Agenda, today's schedule status and clickable day timeline.
+- Waste pickup countdowns and transparent inlined artwork for six waste categories.
+- Visual editor with calendar picker, waste image presets, custom upload, layout settings.
+- Offline demo, Node test suite, HACS metadata and release workflow.

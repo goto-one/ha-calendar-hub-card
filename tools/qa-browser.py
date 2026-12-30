@@ -50,7 +50,27 @@ with sync_playwright() as p:
   assert actual['size']==f"{int(actual['base']*1.5+0.5)}px",actual
   assert '150 %' in editor.locator('[data-image-percent]').inner_text()
   assert card.locator('.waste-pic img').first.evaluate('el=>el.complete && el.naturalWidth>0')
-  page.screenshot(path=str(root/'design/demo-editor-alpha3.png'),full_page=True)
+  # Every waste tile uses the same neutral border by default.
+  default_borders=card.evaluate("el => [...el.shadowRoot.querySelectorAll('.waste-tile')].map(e=>({color:getComputedStyle(e).borderTopColor,width:getComputedStyle(e).borderTopWidth}))")
+  assert len(default_borders)>=2,default_borders
+  assert len({str(x) for x in default_borders})==1,default_borders
+  assert default_borders[0]['width']=='1px',default_borders
+  assert not card.locator('.waste-tile.first').count()
+  # Borderless and custom modes must update the card instantly.
+  editor.locator('select[data-path="waste_border_mode"]').select_option('none')
+  assert card.locator('.waste-tile').first.evaluate('el=>getComputedStyle(el).borderTopWidth')=='0px'
+  editor.locator('select[data-path="waste_border_mode"]').select_option('custom')
+  editor.locator('input[data-path="waste_border_color"]').fill('#ba92ef')
+  editor.locator('input[data-path="waste_border_color"]').dispatch_event('change')
+  editor.locator('input[data-path="waste_border_width"]').fill('3')
+  editor.locator('input[data-path="waste_border_width"]').dispatch_event('change')
+  assert card.locator('.waste-tile').first.evaluate('el=>getComputedStyle(el).borderTopWidth')=='3px'
+  assert card.locator('.waste-tile').first.evaluate('el=>getComputedStyle(el).borderTopColor')=='rgb(186, 146, 239)'
+  editor.locator('select[data-path="waste_border_mode"]').select_option('subtle')
+  editor.locator('input[data-path="waste_border_width"]').fill('1')
+  editor.locator('input[data-path="waste_border_width"]').dispatch_event('change')
+  assert card.locator('.waste-tile').first.evaluate('el=>getComputedStyle(el).borderTopWidth')=='1px'
+  page.screenshot(path=str(root/'design/demo-editor-alpha4.png'),full_page=True)
   # Screenshot from actual card on an unusual colorful dashboard background.
   page.evaluate('''() => {
     const card=document.querySelector('#card');
@@ -67,7 +87,7 @@ with sync_playwright() as p:
     document.querySelector('ha-calendar-hub-card').style.width='100%';
   }''')
   page.wait_for_timeout(180)
-  card.screenshot(path=str(root/'design/demo-purple-alpha3.png'))
+  card.screenshot(path=str(root/'design/demo-purple-alpha4.png'))
   assert not errs, errs
   print('desktop',actual,'errors',errs)
   ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,has_touch=True)
@@ -75,7 +95,7 @@ with sync_playwright() as p:
   mp.set_content(html,wait_until='load')
   mc=mp.locator('ha-calendar-hub-card'); mt=mc.locator('.timeline');
   mc.locator('.waste-pic img').first.wait_for()
-  mp.screenshot(path=str(root/'design/demo-mobile-alpha3.png'),full_page=True)
+  mp.screenshot(path=str(root/'design/demo-mobile-alpha4.png'),full_page=True)
   mt.scroll_into_view_if_needed();box=mt.bounding_box()
   x=round(box['x']+min(290,box['width']*.8));y=round(box['y']+box['height']*.5)
   cdp=ctx.new_cdp_session(mp)

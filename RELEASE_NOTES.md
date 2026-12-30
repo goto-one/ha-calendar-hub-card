@@ -1,56 +1,55 @@
-# v0.1.0-alpha.3 – Custom headings, flexible waste tiles and percent sizing
+# v0.1.0-alpha.4 — Neutral waste borders and source-code cleanup
 
 ## GitHub Desktop Summary (English)
 
-`Add configurable section titles, waste details and percent-based artwork sizing`
+`Add configurable neutral waste borders and refactor source layout`
 
 ## GitHub Desktop Description (English)
 
-- Let users rename or completely hide the main title and each calendar, waste and timeline section heading from the visual editor.
-- Remove redundant header, pickup and swipe helper labels; keep the version footer optional and disabled by default.
-- Add independent visibility switches for waste-bin image, type label, pickup countdown and calendar date, including an image-only layout.
-- Introduce a 40–200% image-size slider with live preview, preserving the existing alpha.2 image size at 100%.
-- Keep existing calendar entities, custom waste patterns, images and YAML settings compatible with the new release.
-- Preserve timeline touch swiping, mouse dragging, day selection and accessible reset controls when headings are disabled.
-- Extend the automated suite to 11 passing tests and verify editor interactions, live percentage sizing and mobile swiping in Chromium.
-- Update documentation, release instructions, QA report and actual offline screenshots.
+- Remove the blue highlight from the first/nearest waste collection tile; use the same subtle gray border for every tile by default.
+- Add configurable waste tile border modes: neutral gray, theme accent, custom color, or no border.
+- Make waste border width (0–5 px) and corner radius (0–40 px) independently adjustable in the visual editor.
+- Keep previous alpha.3 card settings and custom calendars unchanged; no YAML migration required.
+- Extract card and editor CSS into dedicated `src/styles/` files while retaining a self-contained, single-file HACS JavaScript release.
+- Apply consistent formatting, centralize the release version in `package.json`, and clarify calendar date handling.
+- Harden custom image uploading with safe blob URL cleanup and a check for deleted entries.
+- Add documented coding conventions, explicit syntax checks, and automated regression coverage.
+- Validate all border styles and editor interactions in Chromium, including mobile touch swipe.
+- Pass 15 automated Node tests.
 
-## Git Bash – existing repository (recommended)
+## Git Bash — update an existing repository
 
-Copy **all repository files** from the alpha.3 ZIP over your local `ha-calendar-hub-card` checkout, preserving its hidden `.git` folder. Commit and push from GitHub Desktop using the English texts above, or use these equivalent Git Bash commands:
+Copy the contents of this ZIP into the existing repository, **preserving the hidden `.git` folder**. In GitHub Desktop, commit with the English Summary and Description above and push to `main`. Then open Git Bash in that local repository:
+
+```bash
+git status
+git tag -a v0.1.0-alpha.4 -m "HA Calendar Hub Card alpha.4"
+git push origin v0.1.0-alpha.4
+```
+
+If you prefer the complete command-line workflow instead of GitHub Desktop:
 
 ```bash
 git status
 git add -A
-git commit -m "Add configurable headings and waste detail options in alpha.3"
+git commit -m "Add configurable neutral waste borders and refactor source layout"
 git push origin main
-git tag -a v0.1.0-alpha.3 -m "HA Calendar Hub Card alpha.3"
-git push origin v0.1.0-alpha.3
+git tag -a v0.1.0-alpha.4 -m "HA Calendar Hub Card alpha.4"
+git push origin v0.1.0-alpha.4
 ```
 
-`git tag` must be run only once, after the commit is pushed to the desired branch. The tag must be new; do not overwrite an existing published tag. GitHub Actions creates the release with `ha-calendar-hub-card.js` as the HACS asset.
+Make sure the `main` commit has been pushed before pushing the version tag. The GitHub Actions workflow `Validate and publish` checks the sources, builds the single JS file and creates the GitHub release with `ha-calendar-hub-card.js` attached. HACS custom Dashboard repositories can then discover the new tag.
 
-## Git Bash – brand-new GitHub repository only
-
-Only use this section if you **do not already have** the GitHub repository:
-
-```bash
-git init
-git branch -M main
-git add -A
-git commit -m "Add HA Calendar Hub Card v0.1.0-alpha.3"
-git remote add origin https://github.com/goto-one/ha-calendar-hub-card.git
-git push -u origin main
-git tag -a v0.1.0-alpha.3 -m "HA Calendar Hub Card alpha.3"
-git push origin v0.1.0-alpha.3
-```
-
-## Local verification
+## Verification
 
 ```bash
 npm run check
 ```
 
-Expected: 11 of 11 automated tests passing, syntax check green, release JS generated at root and in `dist/`. Screenshots from the actual offline card: `design/demo-purple-alpha3.png`, `design/demo-editor-alpha3.png`, `design/demo-mobile-alpha3.png`.
+Expected: all **15** Node tests pass, syntax checks succeed and both `ha-calendar-hub-card.js` and `dist/ha-calendar-hub-card.js` are generated. Optional offline Chromium UI checks:
 
-**Important:** HACS detects the new GitHub release for an existing custom repository, but an update to the running Home Assistant instance and dashboard cache may take a refresh. This release is browser-tested, not yet tested inside the owner's Home Assistant instance. The existing card configuration does not require edits.
+```bash
+python3 tools/qa-browser.py
+```
+
+The local browser tests are not a live Home Assistant validation. Keep the existing working alpha.3 dashboard card until you have verified alpha.4 in your own HA installation.

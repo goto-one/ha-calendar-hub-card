@@ -1,54 +1,45 @@
-# HA Calendar Hub Card – Update auf v0.1.0-alpha.3
+# HA Calendar Hub Card – Update auf v0.1.0-alpha.4
 
-## 1. Bestehendes GitHub-Repository aktualisieren
+## 1. GitHub-Repository aktualisieren
 
-Wenn Alpha 2 bereits bei GitHub liegt, **kein neues Repository anlegen**. Das Alpha-3-ZIP entpacken und den gesamten Projektinhalt in dein lokales Repository `ha-calendar-hub-card` kopieren. Der versteckte Ordner `.git` muss erhalten bleiben.
+Wenn Alpha 3 bereits bei GitHub liegt, **kein neues Repository anlegen**. Das Alpha-4-ZIP entpacken und den gesamten Projektinhalt in dein lokales Repository `ha-calendar-hub-card` kopieren. Der versteckte Ordner `.git` muss erhalten bleiben.
 
-In GitHub Desktop mit der vorbereiteten englischen Summary und Description aus `RELEASE_NOTES.md` committen und nach `main` pushen. Anschließend aus dem Repository-Ordner in Git Bash:
+Die vorbereiteten englischen Texte für GitHub Desktop stehen in `RELEASE_NOTES.md`. Committe die Änderungen und pushe sie auf `main`. Anschließend im Repository-Ordner in Git Bash:
 
 ```bash
-git tag -a v0.1.0-alpha.3 -m "HA Calendar Hub Card alpha.3"
-git push origin v0.1.0-alpha.3
+git tag -a v0.1.0-alpha.4 -m "HA Calendar Hub Card alpha.4"
+git push origin v0.1.0-alpha.4
 ```
 
-Unter GitHub → Actions den Workflow „Validate and publish“ prüfen. Im neuen GitHub-Release muss die Datei `ha-calendar-hub-card.js` vorhanden sein. HACS erkennt anschließend normalerweise das Update des bereits hinzugefügten **benutzerdefinierten** Dashboard-Repositories. Falls es noch nicht angezeigt wird: HACS aktualisieren und Dashboard/Browser vollständig neu laden.
+Unter GitHub → Actions den Workflow „Validate and publish“ prüfen. Im neuen Release muss `ha-calendar-hub-card.js` als Asset vorhanden sein. HACS erkennt anschließend normalerweise das Update des bereits hinzugefügten benutzerdefinierten Dashboard-Repositories. Bei Verzögerungen HACS-Daten aktualisieren und die Dashboard-Ressourcen/den Browser vollständig neu laden.
 
-Alternativ enthalten `RELEASE_NOTES.md` vollständige Git-Bash-Schritte einschließlich Commit und Push.
+## 2. Bestehende Lovelace-Karte
 
-## 2. Bestehende Lovelace-Konfiguration
+**Keine YAML-Änderung erforderlich.** Die Kalender, Müll-Suchbegriffe, Bilder, Titel, Anzeige-Schalter, Transparenzeinstellungen und die Prozent-Bildgröße bleiben erhalten. Neu ist ausschließlich die optionale Rahmenkonfiguration der Müllkacheln. Bei alten Konfigurationen ohne diese Felder gilt automatisch der neutrale Standardrahmen.
 
-**Keine YAML-Änderungen nötig.** Deine Kalender, Suchbegriffe, Müllarten, selbst hochgeladenen Bilder und bisherigen Größenwerte bleiben bestehen. Die neue Prozent-Skalierung verwendet standardmäßig **100 %** und verändert damit die alte Bildgröße nicht. Auch `background: transparent` und die transparente Darstellung der einzelnen Terminzeilen bleiben erhalten.
+## 3. Neue Einstellungen: Editor → Design
 
-## 3. Neue Optionen im grafischen Editor
+Unter **„Rahmen der Müllabfuhr-Kacheln“**:
 
-Unter **Anzeige → Überschriften**:
+- **Neutral / grau (Standard):** Alle Tonnenkacheln erhalten denselben unaufdringlichen Rahmen. Keine blaue Hervorhebung der ersten Kachel.
+- **HA-Akzentfarbe:** Auf Wunsch farbiger Rahmen in der aktuellen Theme-Akzentfarbe.
+- **Eigene Farbe:** Frei wählbare Rahmenfarbe.
+- **Kein Rahmen:** Tonnenkacheln ohne sichtbare Kontur.
+- **Rahmenstärke:** 0 bis 5 Pixel, sofern ein Rahmen aktiviert ist.
+- **Eckenradius der Müllkacheln:** 0 bis 40 Pixel, unabhängig vom Rahmen der gesamten Card.
 
-- Haupttitel ein-/ausblenden und dessen Text ändern.
-- Überschrift der Terminliste ein-/ausblenden oder umbenennen.
-- Überschrift der Müllabfuhr ein-/ausblenden oder umbenennen.
-- Überschrift der horizontalen Tagesleiste ein-/ausblenden oder umbenennen.
+Die neuen Werte werden im grafischen Editor gespeichert, nicht in einer zusätzlichen Datei.
 
-Ein leeres **eigenes** Feld bei den drei Bereichsüberschriften verwendet automatisch den Standardtitel. Zum vollständigen Ausblenden den jeweiligen Haken entfernen. Ein leerer Haupttitel blendet auch die Hauptüberschrift aus.
+## 4. Code-Struktur und Test
 
-Unter **Anzeige → Inhalte der Müllabfuhr-Kacheln**:
+Die Quell-CSS-Dateien liegen ab dieser Version in `src/styles/`. Sie werden beim Build automatisch in eine einzelne HACS-JS-Datei eingebunden; Home Assistant benötigt daher weiterhin nur die `ha-calendar-hub-card.js` aus dem Release.
 
-- **Tonnenbild** anzeigen oder ausblenden.
-- **Name / Text** anzeigen oder ausblenden.
-- **Countdown (in Tagen)** anzeigen oder ausblenden.
-- **Datum** anzeigen oder ausblenden.
+Lokal aus dem entpackten Repository:
 
-Damit sind z. B. „nur Bild“, „Bild + Name“, „Bild + Countdown“ oder „Bild + Name + Countdown + Datum“ möglich.
+```bash
+npm run check
+```
 
-Unter **Design → Größe der Mülltonnenbilder** gibt es den Regler **40–200 %**, Standard 100 %. Der Regler aktualisiert die Vorschau unmittelbar. Die Bildproportionen bleiben erhalten und die Darstellung wird innerhalb der Kachel begrenzt. Die bisherige Bildgröße in Pixeln (`image_size`) bleibt als Basiswert für die Kompatibilität bestehen.
+Das führt Syntaxprüfungen, Build und **15 automatisierte Regressionstests** aus. Für eine Offline-Vorschau kann weiterhin `demo/index.html` im Browser geöffnet werden. Der Coding-Style-Leitfaden ist unter `CONTRIBUTING.md` dokumentiert.
 
-Die Texte „Kalender Hub“, „Nächste Abholungen“ und „14 Tage · wischbar“ erscheinen nicht mehr. Die Versionszeile unten ist standardmäßig weg und kann unter **Design → Versionszeile anzeigen** aktiviert werden.
-
-## 4. Offline testen
-
-Nach dem Entpacken `demo/index.html` in Firefox oder Chrome öffnen. Die Demo enthält Beispieltermine und denselben Editor wie die Custom-Card. Sie braucht keine Home-Assistant-Verbindung.
-
-Die fertige HACS-Datei liegt als `ha-calendar-hub-card.js` im Projektordner. Die Standardbilder werden automatisch darin mitgeliefert; sie müssen nicht separat nach HA kopiert werden.
-
-## 5. Prüfstatus
-
-11/11 automatisierte Tests erfolgreich. Browserprüfung: Editor-Schalter, Titel, Prozent-Regler und mobile Touch-Tagesleiste funktionieren mit Beispieldaten. **Die Alpha 3 wurde noch nicht in deiner tatsächlichen Home-Assistant-Installation getestet.** Bewahre deshalb die bisher funktionierende Alpha 2 bis zur Prüfung auf.
+**Prüfstatus:** 15/15 Node-Tests erfolgreich, separate Chromium-Browserprüfung (Editor, Rahmenoptionen, Touch, Vorschau) erfolgreich. Die Alpha 4 wurde noch nicht in deiner tatsächlichen Home-Assistant-Installation getestet; die Alpha 3 bleibt bis zum Praxistest die sichere Referenz.
