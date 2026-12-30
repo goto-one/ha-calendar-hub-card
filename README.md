@@ -2,34 +2,36 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Offline Chromium: HA Calendar Hub alpha.9 with refined agenda rows and nine visible square day tiles](design/alpha9-refined-purple.png)
+![Offline Chromium: HA Calendar Hub alpha.10 with improved typography and eight square day tiles](design/alpha10-refined-purple.png)
 
-[Alpha 8 vs Alpha 9 comparison](design/alpha8-vs-alpha9.png) · [Alpha 9 editor settings](design/alpha9-editor-settings.png) · [Mobile screenshot](design/alpha9-mobile.png) · [Previous appearance parity comparison](design/alpha7-room-parity-editor.png)
+[Alpha 9 vs Alpha 10 comparison](design/alpha9-vs-alpha10.png) · [Alpha 10 editor settings](design/alpha10-editor-settings.png) · [Mobile screenshot](design/alpha10-mobile.png) · [Previous appearance parity comparison](design/alpha7-room-parity-editor.png)
 
 [View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
 
 > The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
 
-> **Status: v0.1.0-alpha.9.** The user confirmed that the Room Temp & Humidity Card outer-frame parity from alpha.7 works in a real Home Assistant dashboard (30 December 2026), and supplied a live screenshot of alpha.8 as the baseline for this design refinement. Alpha.9 passes **28 Node regression tests and offline Chromium desktop/mobile layout and interaction checks**; the new layout still needs a live Home Assistant test.
+> **Status: v0.1.0-alpha.10.** The user confirmed that the Room Temp & Humidity Card outer-frame parity from alpha.7 works in a real Home Assistant dashboard (30 December 2026), and supplied a real dashboard screenshot of alpha.9 to guide the typography changes. Alpha.10 passes **30 Node regression tests and offline Chromium desktop/mobile layout and interaction checks**; the refined typography still needs a live Home Assistant test.
 
 ## What is included?
 
-- **Refined agenda sizing:** New balanced 46px rows replace the earlier 53px style, with smaller, better aligned date stamps and icons. Choose Compact (40px), Balanced (46px, default) or Comfortable (56px) from the graphical editor.
+- **Balanced agenda typography:** The default uses 52px rows with centered 46px date stamps, readable 15px titles and 12.5px detail text. Choose Compact (44px), Balanced (52px, default) or Comfortable (60px) from the graphical editor.
 - **Agenda:** Combine any number of `calendar.*` entities; sort upcoming entries chronologically; show all-day and timed events, birthdays and holiday icons, and a real today/no-events status. Right-hand colored event strips are **off by default** and can be re-enabled in the visual editor without losing the colored event icons.
 - **Waste collection:** Recognize configurable event-title patterns in any selected calendar; display the next pickup of each waste category in chronological order with relative countdown and date. The time after which today's pickup disappears is configurable.
 - **Original artwork:** Six freshly generated coordinated waste images with genuine-alpha transparent PNG files: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
 - **Custom images:** Choose a built-in illustration, use a `/local/` or HTTP(S) image URL, **or upload a PNG/JPEG/WebP in the editor**. Uploaded files are resized to fit 512 pixels and stored as a WebP data URL in the Lovelace card config. MDI icons are available as fallbacks or an intentional icon-only mode.
-- **Timeline:** Configurable 14-day lookahead by default, plus a separate target for simultaneously visible **square** day tiles (9 by default at a 470px card width, up from roughly 6). Tiles adapt to available space but do not shrink below 44px. More than two distinct event icons are collapsed to one icon plus a count marker; full event titles remain in the tooltip. Native touch swipe, mouse drag, keyboard focus and click-to-filter remain supported. Scroll position survives updates.
+- **Timeline:** Configurable 14-day lookahead by default, plus a separate target for simultaneously visible **square** day tiles (8 by default, with eight complete 49px squares at a 450px card width). Tiles adapt to available space but do not shrink below 44px, and typography scales down for the smallest tile widths. More than two distinct event icons are collapsed to one icon plus a count marker; full event titles remain in the tooltip. Native touch swipe, mouse drag, keyboard focus and click-to-filter remain supported. Scroll position survives updates.
 - **Visual editor:** Add/remove calendars, toggle their involvement in the agenda, timeline and waste detection; customize event rules, artwork, layout and appearance.
 - **Home Assistant themes:** Follow theme variables, use a transparent card or optional subtle gradient; **choose a separate transparent / subtle / theme background for the inner event, waste and day tiles**, and configure image size and corner radius.
 - **Individually configurable borders:** All waste tiles have an understated neutral gray outline by default, with no special blue frame for the next pickup. Select neutral, theme-accent, custom-color or borderless mode; adjust the waste border thickness and radius without changing the overall card.
 - **Appearance parity with Room Temp & Humidity Card v1.5.4:** Same configurable background and border RGB colors, independent opacities, border width, corner radius, and exact `0 0 5px black` shadow. The *default actual border width is 0 px*; the shadow creates the subtle visible perimeter. The visual editor always displays its own version, even if the card footer is disabled.
 - **Standalone:** No dependency on Mushroom, Trash Card, Card Mod, or a separate HA integration.
 
+> **Upgrade note:** Existing cards with an explicitly saved `timeline_visible_days: 9` keep nine visible days. Set it to `8` in the visual editor to adopt alpha.10 proportions.
+
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.9`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.10`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -63,8 +65,8 @@ Use the visual editor to select calendar entities and configure waste categories
 | Agenda lookahead | 14 days |
 | Visible agenda entries | 5 |
 | Timeline search/display range | 14 days |
-| Day squares shown at once (target) | 9, adaptive with minimum 44px square size |
-| Agenda row density | Balanced (46px), alternatives compact / comfortable |
+| Day squares shown at once (target) | 8, adaptive with minimum 44px square size |
+| Agenda row density | Balanced (52px), alternatives compact / comfortable |
 | Waste pickup search | 60 days |
 | Waste display | Nearest pickup per category, maximum 6 categories |
 | Hide today's waste pickup | 10:00 local time |
@@ -75,13 +77,13 @@ Use the visual editor to select calendar entities and configure waste categories
 | Right-hand agenda event color bars | Hidden (`show_event_accents: false`), optionally shown via editor |
 | Timeline scrolling | Native touch swipe and desktop mouse drag, scrollbar hidden |
 
-### Optional layout refinements (alpha.9)
+### Optional layout refinements (alpha.10)
 
-Existing Lovelace YAML can remain unchanged. Two optional properties are now available:
+Existing Lovelace YAML can remain unchanged. Two previously introduced controls are available:
 
 ```yaml
 agenda_density: balanced      # compact | balanced | comfortable
-timeline_visible_days: 9       # target number side by side, between 6 and 14
+timeline_visible_days: 8       # target number side by side, between 6 and 14
 timeline_days: 14              # total days in the swipeable timeline
 ```
 
@@ -95,7 +97,7 @@ The editor has four panels:
 
 **Waste:** Define labels, comma-separated title patterns, choose built-in imagery, upload a private image or use an image URL, select a fallback MDI icon and color. The yellow bag has its own illustration; it is disabled by default to avoid duplicate generic yellow-container matches.
 
-**Display:** Enable/disable agenda, waste and timeline individually. Choose the agenda row density, and configure both the **total day range** and the **target number of days shown side-by-side** (default 9). Control optional vertical event-color bars via **Anzeige → Terminliste**, edit/hide headings, select waste tile details, date ranges and entry limits, the pickup cut-off, refresh and waste inclusion.
+**Display:** Enable/disable agenda, waste and timeline individually. Choose the agenda row density, and configure both the **total day range** and the **target number of days shown side-by-side** (default 8). Control optional vertical event-color bars via **Anzeige → Terminliste**, edit/hide headings, select waste tile details, date ranges and entry limits, the pickup cut-off, refresh and waste inclusion.
 
 **Design:** Set transparent / subtly tinted / theme tile surfaces, image size (40–200%), independently configured waste tile border mode/width/radius, and the **exact Room Temp & Humidity Card v1.5.4 appearance model** for the outer card: background and frame colors, independent opacities, border width, radius, and an optional `0 0 5px black` shadow. The default inner surfaces remain fully transparent.
 
@@ -145,7 +147,7 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `design/waste-source-alpha-v2.png`: original six-bin artwork source with RGBA alpha
 - `tools/prepare-waste-assets.py`: reproducibly prepares six transparent PNGs from the artwork source (Pillow needed only for asset editing)
 - `tools/build.mjs`: self-contained JavaScript build
-- `tests/`: 26 automated regression tests
+- `tests/`: 30 automated regression tests
 - `CONTRIBUTING.md` and `.editorconfig`: code-style conventions and formatting settings
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
@@ -175,7 +177,7 @@ border_radius: 12
 show_shadow: true
 ```
 
-The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows the current built version (`v0.1.0-alpha.9`); the existing `show_version` option only affects the optional card footer.
+The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows the current built version (`v0.1.0-alpha.10`); the existing `show_version` option only affects the optional card footer.
 
 **Migration:** Calendar entities, waste rules, imagery and layout options are unchanged. Existing `radius` values are retained as a fallback for the new `border_radius`; if `border_radius` is explicitly set, it takes precedence. The old guessed `card_border_mode`, `card_border_color`, `card_border_width`, and `card_shadow_mode` options are deprecated/ignored in favor of the exact Room model. If the old `card_shadow_mode` was `none`, it is mapped to `show_shadow: false` unless a new explicit `show_shadow` value is present. Remove old border options and save the desired appearance once in the editor.
 

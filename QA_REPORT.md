@@ -1,42 +1,60 @@
-# QA Report – v0.1.0-alpha.9
+# QA Report – v0.1.0-alpha.10
 
-## Build and regression tests
+## Scope
 
-`npm run check` succeeded: **28/28 Node tests passed**, syntax checks and the self-contained JS build passed. Two new tests cover default adaptive day slots, editor configuration, range validation and agenda density. The confirmed Room-card frame/shadow checks and alpha.8 color-bar tests remain green.
+Visual refinement of the agenda and timeline proportions based on the full Home Assistant dashboard screenshot. All other Calendar Hub features and the confirmed Room Temp & Humidity Card border/shadow implementation remain unchanged.
 
-## Offline Chromium: actual bundled card + demo events
+## Automated checks
 
-Test: `python tools/qa-browser-alpha9.py` (Chromium, Playwright, dependency-free demo fixtures).
+`npm run check` (Node 22-compatible, no external dependencies):
 
-**Desktop** (1200x850 viewport, 470px card):
+- `npm run lint`: syntax checks of the card, editor, helpers, entrypoint and build tool.
+- `npm run build`: self-contained JavaScript including six transparent PNGs.
+- `node --check ha-calendar-hub-card.js`: built bundle valid.
+- `npm run test`: **30/30** successful regression checks, including old and new visual settings, HA event handling, image fallbacks, YAML compatibility and permanent editor version.
+
+## Real-browser measurements
+
+`python tools/qa-browser-alpha10.py` with offline Chromium and the actual generated HACS bundle (`dist/ha-calendar-hub-card.js`). Calendar entries are demo data, not from a live Home Assistant account.
+
+**Desktop** (450px wide card, 1200px viewport):
 
 | Property | Measured |
 |---|---:|
-| Complete day squares visible | **9** |
-| Day square width x height | **45.33 x 45.33 px** |
-| Total timeline days loaded | 14 |
-| Balanced agenda row height | **46px** |
-| Compact agenda row height | 40px |
-| Comfortable agenda row height | 56px |
-| When target is 7 visible days | 59.42px wide day squares |
-| Outer card border (Room match) | 0px |
-| Outer card radius (Room match) | 12px |
-| Shadow (Room match) | `0 0 5px black` |
+| Complete day squares visible | **8** |
+| Day square width x height | **49 x 49px** |
+| Total timeline days loaded | **14** |
+| Balanced agenda row height | **52px** |
+| Compact agenda row height | **44px** |
+| Comfortable agenda row height | **60px** |
+| When target is 7 visible days | **56.56px** wide |
+| Agenda title / details font | **15 / 12.5px** |
+| Timeline number font | **18px** |
+| Outer card border (Room match) | **0px** |
+| Outer card radius (Room match) | **12px** |
+| Shadow (Room match) | **`0 0 5px black`** |
 
-**Mobile** (390x844 touch viewport):
+**Mobile** (390px viewport, 324px timeline width):
 
-- Day squares remain **44px wide minimum**; 6 fully visible at the narrower effective card width, remaining squares are swipeable.
+- Day squares remain square and at least **44px** wide; six fit completely.
+- The narrow-day CSS container query adjusts typography, not touch target size.
 - No document-level horizontal overflow.
 - Simulated native finger swipe scrolled the timeline while keeping day selection empty.
-- No JavaScript page errors in either environment.
+- No uncaught JavaScript errors observed in the desktop/editor/mobile runs.
 
-## Screenshots
+## Compatibility
 
-- `design/alpha9-refined-purple.png` – actual built card, 9 square dates, refined event rows, purple dashboard background.
-- `design/alpha8-vs-alpha9.png` – before/after screenshots from the actual alpha.8 and alpha.9 offline bundles at identical card widths.
-- `design/alpha9-mobile.png` – touch-sized narrow layout.
-- `design/alpha9-editor-settings.png` – new visual-editor controls.
+- Alpha.7's physically identical Room Temp & Humidity border/shadow CSS preserved.
+- Calendar loading, waste illustrations, selection logic, editor configuration and touch scrolling preserved.
+- If alpha.9 users previously saved `timeline_visible_days: 9`, their explicit selection remains **9** after updating. To use the new balanced default, choose **8** in the visual editor (or YAML).
+
+## Screenshot artifacts
+
+- `design/alpha10-refined-purple.png` – alpha.10 offline card, 450px width, readable balanced agenda rows.
+- `design/alpha9-vs-alpha10.png` – side-by-side offline rendering with the same demo events and card width.
+- `design/alpha10-mobile.png` – touch-sized narrow layout.
+- `design/alpha10-editor-settings.png` – editor controls.
 
 ## Live Home Assistant verification
 
-Alpha.7 frame parity is explicitly confirmed in the user's live HA. The user supplied a real-world screenshot of alpha.8. **Alpha.9 has been tested offline, but has not yet been confirmed installed/running in Home Assistant.**
+User explicitly confirmed alpha.7 outer-frame parity in the real HA dashboard and provided an alpha.9 dashboard screenshot to guide this design correction. **Alpha.10 has passed offline tests but is not yet confirmed on the user's actual Home Assistant installation.**

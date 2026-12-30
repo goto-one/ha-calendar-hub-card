@@ -15,7 +15,7 @@ ha-icon{display:inline-flex;align-items:center;justify-content:center;width:24px
   const dayEvent=(summary,from,to=from+1)=>({summary,start:day(from),end:day(to)});
   const fixtures={
     'calendar.deutschland_by':[dayEvent('Feiertag – Neujahr',2),dayEvent('Heilige Drei Könige',7)],
-    'calendar.geburtstag':[dayEvent('Geburtstag Stefanie',4)],
+    'calendar.geburtstag':[dayEvent('Geburtstag (Beispiel)',4)],
     'calendar.kalender':[dayEvent('Werkstatttermin',1),{summary:'Besprechung',start:new Date(Date.now()+3*86400000).toISOString(),end:new Date(Date.now()+3*86400000+3600000).toISOString()}],
     'calendar.zeitumstellung':[dayEvent('Beginn der Sommerzeit',20)],
     'calendar.waste_collection_schedule_zaw_sr_straubing':[dayEvent('Biomüll',3),dayEvent('Restmüll',8),dayEvent('Papier',12),dayEvent('Gelbe Tonne',16),dayEvent('Biomüll',18)],

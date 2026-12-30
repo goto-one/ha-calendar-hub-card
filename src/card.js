@@ -228,7 +228,7 @@ class HaCalendarHubCard extends HTMLElement {
     const cardShadow = c.show_shadow ? '0 0 5px black' : 'none';
     const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
     const version = c.show_version ? `<div class="footer">HA Calendar Hub · ${VERSION}</div>` : '';
-    // Nine visible days at a typical dashboard-card width, with a 44px
+    // Eight legible days at a typical dashboard-card width, with a 44px
     // minimum touch target on narrow screens. Keep the 14-day range separate.
     const visibleDays = c.timeline_visible_days;
     const slotSpacing = (visibleDays - 1) * 4;

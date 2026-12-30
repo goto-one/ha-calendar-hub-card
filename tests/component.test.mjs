@@ -194,7 +194,7 @@ test('editor has an always-visible version header on every tab regardless of car
   for (const tab of ['calendars','waste','display','design']) {
     editor._tab = tab; editor._render();
     assert.match(editor.shadowRoot.innerHTML, /class="editor-header"/);
-    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.9/);
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.10/);
   }
   editor._tab = 'design'; editor._render();
   for(const field of ['background_color','background_opacity','border_color','border_opacity','border_width','border_radius','show_shadow'])
@@ -266,33 +266,33 @@ test('alpha.8 graphical editor controls event accent visibility and always shows
   editor.setConfig({ show_version: false });
   editor._tab = 'display'; editor._render();
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents"/);
-  assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.9/);
+  assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.10/);
   assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts neben Terminen anzeigen/);
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" (?!checked)/);
   editor.setConfig({show_event_accents:true, show_version:false});
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" checked/);
   for (const tab of ['calendars', 'waste', 'display', 'design']) {
     editor._tab = tab; editor._render();
-    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.9/);
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.10/);
   }
 });
 
 
-test('alpha.9 uses adaptive day widths and a balanced event layout by default', async () => {
+test('alpha.10 keeps eight balanced day tiles and readable agenda typography by default', async () => {
   const card = new C();
   card.setConfig({ calendars: [{ entity: 'calendar.waste' }], timeline_days: 14 });
   card.hass = hass;
   await card._requestEvents(true);
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /agenda-balanced/);
-  assert.match(html, /--hub-day-slot:calc\(\(100% - 32px\) \/ 9\)/);
+  assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
   assert.match(html, /flex: 0 0 max\(44px, var\(--hub-day-slot,48px\)\)/);
-  assert.match(html, /min-height: 46px/);
+  assert.match(html, /min-height: 52px/);
   assert.match(html, /class="timeline"/);
   assert.equal((html.match(/data-day="\d{4}-\d{2}-\d{2}"/g) || []).length, 14);
 });
 
-test('alpha.9 editor controls visual day count and event density independently', () => {
+test('alpha.10 editor controls visual day count and event density independently', () => {
   const editor = new E();
   editor.setConfig({ timeline_days: 28, timeline_visible_days: 12, agenda_density: 'comfortable' });
   editor._tab = 'display'; editor._render();
@@ -301,7 +301,7 @@ test('alpha.9 editor controls visual day count and event density independently',
   assert.match(html, /data-path="timeline_visible_days" value="12"/);
   assert.match(html, /data-path="agenda_density"/);
   assert.match(html, /value="comfortable" selected/);
-  assert.match(html, /data-version>v0\.1\.0-alpha\.9/);
+  assert.match(html, /data-version>v0\.1\.0-alpha\.10/);
   const card = new C();
   card.setConfig({ agenda_density: 'compact', timeline_visible_days: 14 });
   html = card.shadowRoot.innerHTML;
@@ -313,4 +313,30 @@ test('alpha.9 editor controls visual day count and event density independently',
   assert.match(html, /--hub-day-slot:calc\(\(100% - 52px\) \/ 14\)/);
   card.setConfig({ timeline_visible_days: -12 });
   assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 20px\) \/ 6\)/);
+});
+
+test('alpha.10 typography matches the dashboard-readable balanced design', () => {
+  const card = new C();
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
+  const html = card.shadowRoot.innerHTML;
+  for (const [label, expected] of [
+    ['event title', /\.event-name\s*\{[^}]*font-size:\s*15px/],
+    ['event details', /\.event-meta\s*\{[^}]*font-size:\s*12\.5px/],
+    ['event date size', /\.event-date\s*\{[^}]*width:\s*46px/],
+    ['day number', /\.day \.day-num\s*\{[^}]*font-size:\s*18px/],
+    ['weekday', /\.day \.day-week\s*\{[^}]*font-size:\s*11px/],
+    ['small-tile adjustment', /@container \(max-width:\s*48px\)/],
+  ]) assert.match(html, expected, `Missing readable style for ${label}`);
+});
+
+test('alpha.10 respects explicitly saved nine-day alpha.9 user settings', () => {
+  const card = new C();
+  card.setConfig({ timeline_visible_days: 9, agenda_density: 'balanced' });
+  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 32px\) \/ 9\)/);
+  card.setConfig({ timeline_visible_days: 8 });
+  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  const editor = new E();
+  editor.setConfig({});
+  editor._tab = 'display'; editor._render();
+  assert.match(editor.shadowRoot.innerHTML, /data-path="timeline_visible_days" value="8"/);
 });

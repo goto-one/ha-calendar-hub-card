@@ -1,50 +1,49 @@
-# HA Calendar Hub Card – Update auf v0.1.0-alpha.9
+# HA Calendar Hub Card – Update auf v0.1.0-alpha.10
 
 ## Was ist neu?
 
-Die Version konzentriert sich ausschließlich auf die **Proportionen und die Lesbarkeit** der Terminliste und der horizontalen Tagesübersicht.
+Auf Grundlage des Screenshots vom tatsächlichen Haupt-Dashboard wurden die Schriftgrößen der **Alpha 9** ausgewogen nachjustiert. Die vorherigen Termintexte waren zu klein, die frühere Tagesleiste dagegen zu grob.
 
-- **Kompaktere Terminzeilen**: weniger Innenabstand, kleinere Datumsfelder und ruhigere Icons. Standardhöhe rund 46 statt bisher 53 Pixel.
-- **Drei Dichtestufen** im grafischen Editor unter **Anzeige → Terminliste → Höhe und Abstände der Terminzeilen**: Kompakt (ca. 40px), Ausgewogen (ca. 46px), Großzügig (ca. 56px).
-- **Mehr Kalendertage nebeneinander**: Die bisherigen festen 72px-Kacheln sind jetzt responsive quadratische Felder. Bei etwa 470px Kartenbreite sind standardmäßig **9 statt ungefähr 6 Tage** vollständig sichtbar.
-- **Einstellbare Tagesanzahl**: unter **Anzeige → Zeiträume und Anzahl → Tage gleichzeitig sichtbar (Zielwert)**, Werte 6–14. Auf schmalen Dashboards wird die minimale Touchgröße 44px bevorzugt; die anderen Tage bleiben wischbar.
-- **Mehrere Ereignisse am Tag**: zwei Symbole oder bei größerer Anzahl ein Symbol und eine zusätzliche Zählmarkierung. Über dem Tagesfeld bleiben die Titel als Tooltip verfügbar.
+- **Terminzeilen – Standard „Ausgewogen“:** Mindesthöhe 52px, Datum links 46 × 46px, Titel 15px und Zusatztext 12,5px. Die Symbole und Zwischenräume sind auf die größere Typografie abgestimmt.
+- **Dichtestufen:** „Kompakt“ ungefähr 44px, „Ausgewogen“ 52px (Standard), „Großzügig“ 60px.
+- **Horizontale Tagesleiste:** Bei ungefähr 450px Kartenbreite standardmäßig acht vollständige, quadratische Tageskacheln mit etwa 49 × 49px. Datumszahl 18px, Wochentag 11px, Ereignisicons 14px.
+- **Kleine Ansichten:** Mindestens 44px breite Touchfelder. In schmalen Tageskacheln reduziert sich nur die Schriftgröße, damit die Zellen quadratisch bleiben.
+- **Unverändert:** Die bereits bestätigte Rahmen- und Schattenlogik der Room Temp & Humidity Card, transparente Flächen, Müllbilder, Touch-Wischen, Kalenderlogik und Versionsnummer im Editor.
 
-**Deine bestehende YAML muss nicht geändert werden.** Die neuen Standardwerte greifen automatisch, solange nicht ausdrücklich andere Werte gesetzt werden.
+## Einstellungen in deinem bestehenden Home Assistant
 
-Optional:
+Die bisherige YAML bleibt gültig. **Wichtig:** Wenn in deiner gespeicherten Konfiguration ausdrücklich `timeline_visible_days: 9` steht, bleibt das absichtlich bei neun Tagen. Um die neue Empfehlung zu übernehmen, ändere im grafischen Editor die Option **Anzeige → Zeiträume und Anzahl → Tage gleichzeitig sichtbar** auf **8**. Das gilt auch, wenn der Editor die bisherige 9 beim Speichern automatisch in die YAML geschrieben hat.
+
+Empfohlene Werte:
 
 ```yaml
-agenda_density: balanced        # compact / balanced / comfortable
-timeline_visible_days: 9       # Zielwert nebeneinander (6–14)
-timeline_days: 14              # gesamter wischbarer Zeitraum
+agenda_density: balanced         # compact / balanced / comfortable
+timeline_visible_days: 8         # Ziel: acht Tage, 6–14 möglich
+timeline_days: 14                # gesamte wischbare Tagesvorschau
 ```
 
-## Bewusst unverändert
-
-- Die in deinem echten Home Assistant bestätigte **Außenrahmen- und Schattenlogik aus Alpha 7** bleibt exakt erhalten, einschließlich der 0px-Rahmenbreite und `0 0 5px black` Schatten als Standard.
-- Die **aktuelle Versionsnummer bleibt auf jedem Tab im grafischen Editor dauerhaft sichtbar**.
-- Mülltonnenbilder, Kalenderabfrage, Mustererkennung, Auswahl von Tagen, Transparenz und benutzerdefinierte Bilder bleiben bestehen.
+Die übrige Konfiguration einschließlich `background_color`, `background_opacity`, `border_width`, `border_radius` und `show_shadow` **nicht ändern**.
 
 ## GitHub und HACS aktualisieren
 
-1. Das vollständige **Alpha-9-Repository-ZIP** entpacken und den Inhalt in dein bestehendes GitHub-Repository kopieren. Die bestehenden `.git`-Daten nicht überschreiben oder löschen.
-2. In GitHub Desktop die Änderungen committen (Summary und Description stehen in `RELEASE_NOTES.md`) und auf `main` pushen.
-3. Anschließend Git Bash im Repository-Ordner öffnen:
+1. Das vollständige **Alpha-10-Repository-ZIP** entpacken und den Inhalt in dein bestehendes GitHub-Repository kopieren. Die vorhandenen `.git`-Daten nicht löschen oder überschreiben.
+2. In GitHub Desktop mit der Summary und Description aus `RELEASE_NOTES.md` committen und nach `main` pushen.
+3. Git Bash im Repository-Ordner öffnen:
 
 ```bash
-git tag -a v0.1.0-alpha.9 -m "HA Calendar Hub Card alpha.9"
-git push origin v0.1.0-alpha.9
+git tag -a v0.1.0-alpha.10 -m "HA Calendar Hub Card alpha.10"
+git push origin v0.1.0-alpha.10
 ```
 
-4. Den GitHub-Actions-Workflow und das Release-Asset `ha-calendar-hub-card.js` prüfen. Erst ein erfolgreicher Tag-Workflow erstellt das GitHub-Release für HACS.
-5. Das Update über das benutzerdefinierte HACS-Dashboard-Repository installieren und Home Assistant bzw. das Dashboard neu laden. Falls die Anzeige noch wie Alpha 8 aussieht, Browsercache kontrollieren.
-6. Den grafischen Editor öffnen und die Versionsnummer **v0.1.0-alpha.9** prüfen.
+4. Den erfolgreichen GitHub-Actions-Workflow und das Release-Asset `ha-calendar-hub-card.js` prüfen.
+5. Über das bestehende benutzerdefinierte HACS-Dashboard-Repository aktualisieren. Gegebenenfalls die Browser-/Frontend-Ressourcen neu laden.
+6. Den grafischen Editor öffnen und die Versionsnummer **v0.1.0-alpha.10** kontrollieren. Diese muss auf jedem Editor-Tab sichtbar sein.
+7. Optional `timeline_visible_days: 8` auswählen und die neue Darstellung neben deinen anderen Karten prüfen.
 
 ## Tests
 
-- `npm run check`: **28/28 Tests erfolgreich**, inklusive Syntaxkontrolle und Build.
-- Offline-Chromium: 470px breite Card → 9 vollständige quadratische Tage, rund 46px hohe Terminzeilen; alle Editor-Dichtestufen und sichtbarere Tagesanzahl reagieren sofort.
-- Mobilansicht (390px Viewport): Tagesquadrate bleiben mindestens 44px breit, kein horizontales Dokument-Overflow, simuliertes Fingerwischen funktioniert ohne versehentliche Tagesauswahl.
-- Raumkarten-Rahmen und Schatten unverändert: 0px echter Rahmen, 12px Radius, `0 0 5px black`.
-- Ein praktischer Test der neuen Alpha 9 in deinem Home Assistant steht noch aus.
+- `npm run check`: **30/30** automatisierte Tests, Syntaxprüfung und Bundle-Build erfolgreich.
+- Offline-Chromium (450px breite Karte): **8 komplette Tage mit je 49 × 49px**, ausgeglichene Terminzeilen mit 52px Höhe; drei Dichtestufen messbar 44 / 52 / 60px.
+- 390px Touch-Viewport: Tagesfelder mindestens 44px, horizontaler Fingerwisch erfolgreich, keine versehentliche Tagesauswahl und kein horizontales Dokument-Overflow.
+- Die Room-Card-Rahmeneinstellungen bleiben unverändert: 0px Border und `0 0 5px black` als Standard-Schatten.
+- Der Praxistest der **Alpha 10** in deiner echten Home-Assistant-Installation steht noch aus.

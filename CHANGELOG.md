@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-alpha.10 – 2026-12-30
+
+- Rebalance typography after reviewing the complete main Home Assistant dashboard: 52px **Balanced** agenda rows with 46px date stamps, 15px event titles and 12.5px event details.
+- Tune Compact / Balanced / Comfortable presets to 44 / 52 / 60px while keeping wrap-safe event layout and consistent icon alignment.
+- Change the default visible timeline count from **9** to **8** square days. At a 450px card width, all eight fit at 49 × 49px instead of appearing tiny; keep 14 days in the swipeable range.
+- Make desktop timeline date numbers 18px and weekday labels 11px; use CSS container queries to scale typography inside narrow 44px touch tiles without losing square proportions.
+- Keep explicit alpha.9 `timeline_visible_days: 9` configurations intact. To switch an existing card to eight days, set 8 through the editor or YAML.
+- Do not change the confirmed Room Temp & Humidity outer-frame model, permanent editor version, waste illustrations, calendar data, or interaction logic.
+- Expand automated coverage to **30 Node regression tests** and verify eight visible squares, typography, editor, frame/shadow and mobile touch in Chromium.
+
 ## 0.1.0-alpha.9 – 2026-12-30
 
 - Refine agenda typography and spacing: balanced rows are approximately **46px high** instead of 53px, with smaller 43px date stamps, 20px icons, narrower gaps and more consistent rhythm.
