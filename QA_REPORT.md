@@ -1,30 +1,33 @@
-# QA Report – v0.1.0-alpha.6
+# QA Report – v0.1.0-alpha.7
 
-## Automated checks
+## Automated tests
 
-- `npm run check` → **20/20 Node tests passed**.
-- JavaScript syntax checked; single self-contained HACS JavaScript bundle rebuilt with all six transparent bin PNGs.
-- New tests check `card_shadow_mode` normalization, legacy YAML, optional shadows, custom colors and a visible theme border string.
-- No changes were made to calendar fetching, waste classification, DOM update caching, swipe handling, or card data timing.
+`npm run check` – **23/23 Node tests passed**, JavaScript syntax checking and production build successful.
 
-## Real offline Chromium smoke test
+## Direct comparison with the Room Card reference
 
-Command: `python tools/qa-border-alpha6.py` (Playwright and Chromium available in the test environment).
+Source: exact JavaScript `ha-room-temp-humidity-card` v1.5.4, retrieved from the user's saved project artifacts and executed locally. Browser: headless Chromium.
 
-Tests ran using the real bundled JavaScript inside the supplied offline demo, with the theme variable `--ha-card-border-color: transparent` and `--ha-card-box-shadow: none` deliberately injected.
+The Room Card and HA Calendar Hub Card were instantiated in **the same Chromium document**. With identical appearance configuration (`#123456` background at 35%, `#aabbcc` border at 70%, width 2px, radius 18px, shadow on), the following computed styles were equal:
 
-Computed properties with `background: transparent`, `card_border_mode: theme`, `card_shadow_mode: soft`:
+- backgroundColor: `rgba(18, 52, 86, 0.35)`
+- borderTopWidth: `2px`
+- borderTopColor: `rgba(170, 187, 204, 0.7)`
+- borderTopStyle: `solid`
+- borderRadius: `18px`
+- boxShadow: `rgb(0, 0, 0) 0px 0px 5px 0px`
 
-- Card fill: `rgba(0, 0, 0, 0)` (transparent)
-- Card border width: `1px`
-- Computed border color: `color(srgb 0.705882 0.745098 0.803922 / 0.292941)` (visible despite fully transparent theme border variable)
-- Outer shadow: `rgba(0, 0, 0, 0.42) 0px 2px 10px 0px, rgba(0, 0, 0, 0.25) 0px 0px 6px 0px`
-- Editor select for shadow successfully changed actual card between `none` and `soft`.
-- Custom `#858b96` border with 2px width computed as `rgb(133, 139, 150)` and `2px`, shadow disabled as requested.
-- No JavaScript page errors.
+The default appearance also rendered with border width `0px`, shadow `0 0 5px black`, transparent background and radius `12px`, identical to the Room Card defaults.
 
-Screenshots: `design/alpha6-visible-frame-dark.png` and `design/alpha6-custom-frame-no-shadow.png`.
+## Editor and interaction
 
-## Remaining verification
+- The version header displayed `v0.1.0-alpha.7` on all four editor tabs even with `show_version: false`.
+- Border opacity slider changed the configuration and preview; manual border width changes applied; shadow toggled between the exact reference shadow and `none`.
+- Waste bin graphics loaded; the timeline retained native touch swiping and did not activate a day while swiping.
+- No JavaScript page errors in the browser test.
 
-The exact Home Assistant theme, DOM wrappers, and visual comparison with the user's Room Climate Card are not available in the offline demo. Alpha 6 needs a real Home Assistant test to confirm the visual match.
+Screenshots: `design/alpha7-room-parity-editor.png`, `design/alpha7-card-purple.png`.
+
+## Still to verify
+
+The user's precise Home Assistant theme/DOM composition was not available in the offline test. The next acceptance step is to compare the new Calendar Hub with the Room Temp & Humidity Card in the actual dashboard.

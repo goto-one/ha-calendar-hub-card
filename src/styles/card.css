@@ -13,29 +13,34 @@
   box-sizing: border-box;
 }
 
+/* Room Temp & Humidity Card v1.5.4: reproduce its actual ha-card
+ * border / shadow implementation, including the native HA CSS variables.
+ * Do not substitute theme color-mix or an alternate box-shadow geometry. */
 ha-card {
   display: block;
+  box-sizing: border-box;
   min-width: 0;
   width: 100%;
   position: relative;
-  overflow: hidden;
-  padding: 15px 14px 14px;
-  border-radius: var(--hub-radius,16px);
-  border: var(--hub-card-border-width,1px) solid var(--hub-card-border-color,var(--ha-card-border-color,rgba(150,160,175,.28)));
-  background: var(--ha-card-background,var(--card-background-color,#202630));
   color: var(--primary-text-color,#e5e9f2);
-  /* A visible external shadow is essential on transparent, patterned dashboards.
-   * Use a dedicated setting instead of silently turning off the HA card shadow. */
-  box-shadow: var(--hub-card-shadow,0 2px 10px rgba(0,0,0,.42));
+  background: var(--hub-background,transparent);
+  box-shadow: var(--hub-shadow,0 0 5px black);
+  border: var(--hub-border-width,0px) solid var(--hub-border-color,transparent);
+  border-radius: var(--hub-radius,12px);
+  padding: 15px 14px 14px;
+  overflow: hidden;
+  --ha-card-border-width: var(--hub-border-width,0px);
+  --ha-card-border-color: var(--hub-border-color,transparent);
+  --ha-card-border-radius: var(--hub-radius,12px);
 }
 
-ha-card.transparent {
-  background: transparent;
-  /* Preserve the outer border AND shadow. Transparency affects only the fill. */
-}
-
+/* Keep the optional Calendar Hub gradient without changing the Room-style
+ * appearance of normal (theme/transparent) cards. */
 ha-card.gradient {
-  background: radial-gradient(circle at 0% 0%,rgba(24,178,180,.14),transparent 42%),radial-gradient(circle at 100% 100%,rgba(105,96,226,.11),transparent 36%),var(--ha-card-background,var(--card-background-color,#202630));
+  background:
+    radial-gradient(circle at 0% 0%,rgba(24,178,180,.14),transparent 42%),
+    radial-gradient(circle at 100% 100%,rgba(105,96,226,.11),transparent 36%),
+    var(--hub-background,transparent);
 }
 
 ha-card.tiles-transparent {

@@ -18,6 +18,10 @@ class HaCalendarHubEditor extends HTMLElement {
         const readout = this.shadowRoot.querySelector('[data-image-percent]');
         if (readout) readout.textContent = `${e.target.value} %`;
       }
+      if (['background_opacity', 'border_opacity'].includes(e.target.dataset.path)) {
+        const readout = this.shadowRoot.querySelector(`[data-opacity="${e.target.dataset.path}"]`);
+        if (readout) readout.textContent = `${e.target.value} %`;
+      }
     });
     this.shadowRoot.addEventListener('change', e => this._onChange(e));
   }
@@ -178,24 +182,19 @@ class HaCalendarHubEditor extends HTMLElement {
   _designPanel() {
     const c = this._config;
     return `<div class="panel"><div class="title">Darstellung und Theme</div>
-      <div class="item"><div class="field"><label>Hintergrund</label><select data-path="background"><option value="theme" ${c.background === 'theme' ? 'selected' : ''}>Home-Assistant-Theme</option><option value="transparent" ${c.background === 'transparent' ? 'selected' : ''}>Transparent</option><option value="gradient" ${c.background === 'gradient' ? 'selected' : ''}>Dezenter Farbverlauf</option></select></div>
-      <div class="field"><label>Transparenz der Termin- und Tageskacheln</label><select data-path="surface_style"><option value="transparent" ${c.surface_style === 'transparent' ? 'selected' : ''}>Vollständig transparent</option><option value="subtle" ${c.surface_style === 'subtle' ? 'selected' : ''}>Leicht getönt (transparent)</option><option value="theme" ${c.surface_style === 'theme' ? 'selected' : ''}>Theme-Hintergrund</option></select></div>
+      <div class="item"><div class="field"><label>Transparenz der Termin- und Tageskacheln</label><select data-path="surface_style"><option value="transparent" ${c.surface_style === 'transparent' ? 'selected' : ''}>Vollständig transparent</option><option value="subtle" ${c.surface_style === 'subtle' ? 'selected' : ''}>Leicht getönt (transparent)</option><option value="theme" ${c.surface_style === 'theme' ? 'selected' : ''}>Theme-Hintergrund</option></select></div>
       <div class="field"><div class="fieldrow"><label>Größe der Mülltonnenbilder</label><strong data-image-percent>${c.waste_image_scale} %</strong></div><input type="range" min="40" max="200" step="5" data-path="waste_image_scale" value="${c.waste_image_scale}" aria-label="Größe der Mülltonnenbilder in Prozent"><div class="scale-marks"><span>40 %</span><span>100 %</span><span>200 %</span></div><div class="hint">100 % entspricht der bisherigen Bildgröße (Alpha 2). Die Kacheln passen sich an und behalten ihre Proportionen.</div></div>
-      <div class="item"><div class="title">Außenrahmen der gesamten Card</div>
-        <div class="hint">Rahmen und Schatten bleiben auch bei transparentem Hintergrund erhalten. Die Theme-Rahmenfarbe wird für besseren Kontrast leicht aufgehellt.</div>
-        <div class="field"><label>Rahmenstil</label><select data-path="card_border_mode">
-          <option value="theme" ${c.card_border_mode === 'theme' ? 'selected' : ''}>Home-Assistant-Theme (Standard)</option>
-          <option value="subtle" ${c.card_border_mode === 'subtle' ? 'selected' : ''}>Dezent / grau</option>
-          <option value="custom" ${c.card_border_mode === 'custom' ? 'selected' : ''}>Eigene Farbe</option>
-          <option value="none" ${c.card_border_mode === 'none' ? 'selected' : ''}>Kein Außenrahmen</option>
-        </select></div>
-        ${c.card_border_mode === 'custom' ? `<div class="field"><label>Rahmenfarbe</label><input type="color" data-path="card_border_color" value="${esc(safeColor(c.card_border_color, '#858b96'))}"></div>` : ''}
-        ${c.card_border_mode === 'none' ? '' : this._num('card_border_width', 'Rahmenstärke (px)', 0, 5)}
-        <div class="field"><label>Außenschatten</label><select data-path="card_shadow_mode">
-          <option value="soft" ${c.card_shadow_mode === 'soft' ? 'selected' : ''}>Dezent (wie andere HA-Cards, Standard)</option>
-          <option value="theme" ${c.card_shadow_mode === 'theme' ? 'selected' : ''}>Home-Assistant-Theme</option>
-          <option value="none" ${c.card_shadow_mode === 'none' ? 'selected' : ''}>Ohne Schatten</option>
-        </select></div>
+      <div class="item"><div class="title">Hintergrund &amp; Außenrahmen (wie Room Temp &amp; Humidity Card)</div>
+        <div class="hint">Gleiche CSS-Logik wie die Room Temp &amp; Humidity Card v1.5.4: transparenter Hintergrund, Rahmen mit eigener Deckkraft und exakt 0 0 5px schwarzer Schatten. Standard-Rahmenbreite ist 0 px.</div>
+        <div class="row"><div class="field"><label>Hintergrundfarbe</label><input type="color" data-path="background_color" value="${esc(c.background_color)}"></div>
+        <div class="field"><label>Rahmenfarbe</label><input type="color" data-path="border_color" value="${esc(c.border_color)}"></div></div>
+        <div class="field"><div class="fieldrow"><label>Deckkraft Hintergrund</label><strong data-opacity="background_opacity">${c.background_opacity} %</strong></div>
+        <input type="range" min="0" max="100" step="1" data-path="background_opacity" value="${c.background_opacity}"></div>
+        <div class="field"><div class="fieldrow"><label>Deckkraft Rahmen</label><strong data-opacity="border_opacity">${c.border_opacity} %</strong></div>
+        <input type="range" min="0" max="100" step="1" data-path="border_opacity" value="${c.border_opacity}"></div>
+        ${this._num('border_width', 'Rahmenbreite (px; 0 = nur Schatten)', 0, 8)}
+        ${this._num('border_radius', 'Eckenradius der gesamten Card (px)', 0, 40)}
+        ${this._checkbox('show_shadow', 'Schatten anzeigen (0 0 5px schwarz)')}
       </div>
       <div class="item"><div class="title">Rahmen der Müllabfuhr-Kacheln</div>
         <div class="hint">Der erste Abholtermin wird nicht mehr blau hervorgehoben. Standardmäßig verwenden alle Kacheln denselben dezenten grauen Rahmen.</div>
@@ -209,14 +208,14 @@ class HaCalendarHubEditor extends HTMLElement {
         ${c.waste_border_mode === 'none' ? '' : `${this._num('waste_border_width', 'Rahmenstärke (px)', 0, 5)}`}
         ${this._num('waste_border_radius', 'Eckenradius Müllkacheln (px)', 0, 40)}
       </div>
-      ${this._num('radius', 'Eckenradius gesamte Card (px)', 0, 40)}${this._checkbox('compact', 'Kompakte Darstellung')}${this._checkbox('show_version', 'Versionszeile anzeigen (optional)')}</div>
-      <div class="note">Die Tagesleiste lässt sich am Handy wischen und mit der Maus ziehen. Ohne die Versionszeile und Hinweise rechts oben bleibt die Karte kompakt.</div>
+      ${this._checkbox('compact', 'Kompakte Darstellung')}${this._checkbox('show_version', 'Versionszeile auf der fertigen Card anzeigen (optional)')}</div>
+      <div class="note">Die Tagesleiste lässt sich am Handy wischen und mit der Maus ziehen. Die Versionsnummer im Editor bleibt immer sichtbar; die Versionszeile auf der Karte selbst ist separat optional.</div>
     </div>`;
   }
   _render() {
     if (!this.shadowRoot) return;
     const tabs = [['calendars', '📅 Kalender'], ['waste', '♻ Müll'], ['display', '▦ Anzeige'], ['design', '⚙ Design']];
     const body = this._tab === 'calendars' ? this._calendarPanel() : this._tab === 'waste' ? this._wastePanel() : this._tab === 'display' ? this._displayPanel() : this._designPanel();
-    this.shadowRoot.innerHTML = `<style>${EDITOR_CSS}</style><div class="wrap"><div class="tabs">${tabs.map(([id, title]) => `<button type="button" class="${this._tab === id ? 'active' : ''}" data-tab="${id}">${title}</button>`).join('')}</div>${body}</div>`;
+    this.shadowRoot.innerHTML = `<style>${EDITOR_CSS}</style><div class="wrap"><div class="editor-header"><strong>HA Calendar Hub Card</strong><span class="editor-version" data-version>v${VERSION}</span></div><div class="tabs">${tabs.map(([id, title]) => `<button type="button" class="${this._tab === id ? 'active' : ''}" data-tab="${id}">${title}</button>`).join('')}</div>${body}</div>`;
   }
 }

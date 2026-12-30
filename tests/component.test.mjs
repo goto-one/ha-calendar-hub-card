@@ -160,31 +160,48 @@ test('editor offers all border styles and custom color control only when needed'
 });
 
 
-test('alpha.6 card has a visible border and shadow even with transparent background', () => {
+test('Room Temp & Humidity CSS is reproduced for the outer card', () => {
   const card = new C();
-  card.setConfig({ background: 'transparent', card_border_mode: 'theme' });
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:1px/);
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:color-mix\(in srgb, var\(--ha-card-border-color/);
-  assert.match(card.shadowRoot.innerHTML, /ha-card\.transparent\s*\{[^}]*background: transparent;[^}]*\}/);
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:0 2px 10px rgba\(0,0,0,\.42\)/);
-  assert.match(card.shadowRoot.innerHTML, /box-shadow:\s*var\(--hub-card-shadow/);
-  assert.doesNotMatch(card.shadowRoot.innerHTML, /ha-card\.transparent\s*\{[^}]*box-shadow:\s*none/);
-  card.setConfig({ background: 'transparent', card_shadow_mode: 'none' });
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:none/);
-  card.setConfig({ background: 'transparent', card_shadow_mode: 'theme' });
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:var\(--ha-card-box-shadow/);
-  card.setConfig({ background: 'transparent', card_border_mode: 'custom', card_border_color: '#bb99cc', card_border_width: 3 });
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:#bb99cc/);
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:3px/);
-  card.setConfig({ card_border_mode: 'none' });
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:0px/);
+  card.setConfig({ background: 'transparent' });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /--hub-background:rgba\(0, 0, 0, 0\)/);
+  assert.match(html, /--hub-border-color:rgba\(255, 255, 255, 1\)/);
+  assert.match(html, /--hub-border-width:0px/);
+  assert.match(html, /--hub-radius:12px/);
+  assert.match(html, /--hub-shadow:0 0 5px black/);
+  assert.match(html, /box-shadow:\s*var\(--hub-shadow,0 0 5px black\)/);
+  assert.match(html, /--ha-card-border-width:\s*var\(--hub-border-width,0px\)/);
+  assert.match(html, /--ha-card-border-color:\s*var\(--hub-border-color,transparent\)/);
+  assert.match(html, /--ha-card-border-radius:\s*var\(--hub-radius,12px\)/);
+  assert.doesNotMatch(html, /color-mix\(in srgb, var\(--ha-card-border-color/);
+});
+
+test('Room appearance sliders independently control outer background, border and shadow', () => {
+  const card = new C();
+  card.setConfig({ background:'transparent', background_color:'#123456',background_opacity:50,
+    border_color:'#abcdef',border_opacity:25,border_width:2,border_radius:25,show_shadow:false });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /--hub-background:rgba\(18, 52, 86, 0\.5\)/);
+  assert.match(html, /--hub-border-color:rgba\(171, 205, 239, 0\.25\)/);
+  assert.match(html, /--hub-border-width:2px/);
+  assert.match(html, /--hub-radius:25px/);
+  assert.match(html, /--hub-shadow:none/);
+});
+
+test('editor has an always-visible version header on every tab regardless of card footer', () => {
   const editor = new E();
-  editor.setConfig({});
+  editor.setConfig({show_version:false});
+  for (const tab of ['calendars','waste','display','design']) {
+    editor._tab = tab; editor._render();
+    assert.match(editor.shadowRoot.innerHTML, /class="editor-header"/);
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.7/);
+  }
   editor._tab = 'design'; editor._render();
-  assert.match(editor.shadowRoot.innerHTML, /data-path="card_border_mode"/);
-  assert.match(editor.shadowRoot.innerHTML, /data-path="card_border_width"/);
-  assert.match(editor.shadowRoot.innerHTML, /data-path="card_shadow_mode"/);
-  assert.match(editor.shadowRoot.innerHTML, /value="soft"/);
+  for(const field of ['background_color','background_opacity','border_color','border_opacity','border_width','border_radius','show_shadow'])
+    assert.ok(editor.shadowRoot.innerHTML.includes(`data-path="${field}"`),field);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML,/data-path="card_border_mode"/);
+  const card = new C(); card.setConfig({show_version:false});
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /<div class="footer">/);
 });
 
 test('alpha.5 unchanged markup is not rewritten on repeated renders', async () => {
@@ -201,12 +218,15 @@ test('alpha.5 unchanged markup is not rewritten on repeated renders', async () =
   assert.match(rendered, /overflow-anchor:\s*none/);
 });
 
-test('alpha.6 old YAML keeps a soft shadow and the new mode can be disabled', () => {
+test('previous YAML retains timeline and calendar logic with migrated border radius', () => {
   const card = new C();
-  card.setConfig({ background: 'transparent', radius: 5, card_border_mode: 'theme', card_border_width: 1 });
-  assert.match(card.shadowRoot.innerHTML, /--hub-radius:5px/);
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:0 2px 10px rgba\(0,0,0,\.42\)/);
-  card.setConfig({ background: 'transparent', card_border_mode: 'custom', card_border_color: '#858b96', card_shadow_mode: 'none' });
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:#858b96/);
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:none/);
+  card.setConfig({ background: 'transparent', radius: 14,
+    card_border_mode:'custom',card_border_color:'#686273',card_border_width:1,card_shadow_mode:'soft' });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /--hub-radius:14px/);
+  assert.match(html, /--hub-border-width:0px/);
+  assert.match(html, /--hub-shadow:0 0 5px black/);
+  assert.match(html, /touch-action:\s*pan-x pan-y/);
+  card.setConfig({show_shadow:false});
+  assert.match(card.shadowRoot.innerHTML, /--hub-shadow:none/);
 });

@@ -2,13 +2,13 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Actual offline Chromium preview: visible frame around a transparent card](design/alpha6-visible-frame-dark.png)
+![Offline Chromium: HA Calendar Hub next to the real Room Temp & Humidity Card v1.5.4 and its always-visible editor version](design/alpha7-room-parity-editor.png)
 
 [View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
 
 > The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
 
-> **Status: v0.1.0-alpha.6.** Previous alphas have been exercised in Home Assistant. This release passes 20 Node tests and a focused offline Chromium check. Alpha.6 still needs to be verified in a real Home Assistant installation.
+> **Status: v0.1.0-alpha.7.** Previous versions were tested in Home Assistant. This release passes 23 Node tests plus a side-by-side, calculated-style Chromium comparison with the actual Room Temp & Humidity Card v1.5.4 source. Alpha.7 still needs to be verified in the live Home Assistant dashboard.
 
 ## What is included?
 
@@ -20,13 +20,13 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 - **Visual editor:** Add/remove calendars, toggle their involvement in the agenda, timeline and waste detection; customize event rules, artwork, layout and appearance.
 - **Home Assistant themes:** Follow theme variables, use a transparent card or optional subtle gradient; **choose a separate transparent / subtle / theme background for the inner event, waste and day tiles**, and configure image size and corner radius.
 - **Individually configurable borders:** All waste tiles have an understated neutral gray outline by default, with no special blue frame for the next pickup. Select neutral, theme-accent, custom-color or borderless mode; adjust the waste border thickness and radius without changing the overall card.
-- **Visible outer frame even when transparent:** Alpha 6 fixes the transparent-background rule which previously removed the entire card shadow. The card outline now remains visible even if the Home Assistant theme uses a fully transparent card-border color. Select soft / theme / none outer-shadow modes in the editor.
+- **Appearance parity with Room Temp & Humidity Card v1.5.4:** Same configurable background and border RGB colors, independent opacities, border width, corner radius, and exact `0 0 5px black` shadow. The *default actual border width is 0 px*; the shadow creates the subtle visible perimeter. The visual editor always displays its own version, even if the card footer is disabled.
 - **Standalone:** No dependency on Mushroom, Trash Card, Card Mod, or a separate HA integration.
 
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.6`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.7`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -127,18 +127,43 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `design/waste-source-alpha-v2.png`: original six-bin artwork source with RGBA alpha
 - `tools/prepare-waste-assets.py`: reproducibly prepares six transparent PNGs from the artwork source (Pillow needed only for asset editing)
 - `tools/build.mjs`: self-contained JavaScript build
-- `tests/`: 20 automated regression tests
+- `tests/`: 23 automated regression tests
 - `CONTRIBUTING.md` and `.editorconfig`: code-style conventions and formatting settings
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
 
-## Outer frame, soft shadow, and dashboard stability (alpha.6)
+## Exact Room Temp & Humidity Card frame behavior (alpha.7)
 
-- **Design → Outer card frame**: Home Assistant theme (default), subtle grey, custom color or none; border width 0–5 px. The border remains visible when the card's background is transparent. The theme border is blended with a subtle neutral tint for visibility if the theme itself specifies a transparent border.
-- **Design → Outer shadow**: soft (default), theme, or none. Alpha.5 accidentally disabled the entire shadow for transparent backgrounds; alpha.6 keeps shadow and background settings independent. For a dashboard with room-climate cards, try `background: transparent`, `card_border_mode: subtle`, `card_border_width: 1`, `card_shadow_mode: soft`, and `radius: 14`.
-- The offline Chromium smoke test injects an explicitly transparent theme card border to validate that the outer frame still has visible computed color and shadow.
-- To minimize intermittent vertical dashboard jumping, updated HA state objects no longer cause an unconditional full Shadow DOM replacement. Identical HTML is reused, and the card opts out of browser scroll anchoring. Real calendar/event changes can still change card height as expected.
-- If a jump remains, inspect other dashboard cards and the browser console; a local browser test cannot fully reproduce the layout orchestration of a live HA dashboard.
+The implementation is based on the actual JavaScript of `goto-one/ha-room-temp-humidity-card` **v1.5.4**, not a visual estimate. The two cards use the same physical CSS rules for the `ha-card` element:
+
+```css
+background: var(--hub-background, transparent);
+box-shadow: var(--hub-shadow, 0 0 5px black);
+border: var(--hub-border-width, 0px) solid var(--hub-border-color, transparent);
+border-radius: var(--hub-radius, 12px);
+```
+
+The equivalent native Home Assistant properties `--ha-card-border-width`, `--ha-card-border-color`, and `--ha-card-border-radius` are forwarded as well. In the Room reference, the corresponding variables are prefixed `--klima-` instead of `--hub-`.
+
+The new appearance keys and Room reference defaults are:
+
+```yaml
+background_color: '#000000'
+background_opacity: 0
+border_color: '#ffffff'
+border_opacity: 100
+border_width: 0
+border_radius: 12
+show_shadow: true
+```
+
+The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows `v0.1.0-alpha.7`; the existing `show_version` option only affects the optional card footer.
+
+**Migration:** Calendar entities, waste rules, imagery and layout options are unchanged. Existing `radius` values are retained as a fallback for the new `border_radius`; if `border_radius` is explicitly set, it takes precedence. The old guessed `card_border_mode`, `card_border_color`, `card_border_width`, and `card_shadow_mode` options are deprecated/ignored in favor of the exact Room model. If the old `card_shadow_mode` was `none`, it is mapped to `show_shadow: false` unless a new explicit `show_shadow` value is present. Remove old border options and save the desired appearance once in the editor.
+
+The reference source and Calendar Hub card were both executed in the **same offline Chromium session**. With matching appearance settings, the calculated background color, border width, border color, border style, border radius and box shadow were all **identical**. This verifies CSS equivalence, not the appearance inside every possible live Home Assistant theme.
+
+Unchanged Shadow DOM content is still reused to minimize unexpected dashboard jumps, and the touch-friendly timeline remains enabled.
 
 ## Known limitations
 

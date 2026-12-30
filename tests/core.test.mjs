@@ -99,21 +99,50 @@ waste_border_mode: 'invalid',
 });
 
 
-test('alpha.5 outer card border settings are backward-compatible and bounded', () => {
-  const old = A.normalizeConfig({ background: 'transparent', calendars: [{ entity: 'calendar.waste' }] });
-  assert.equal(old.card_border_mode, 'theme');
-  assert.equal(old.card_border_width, 1);
-  assert.equal(old.card_border_color, '#858b96');
-  const invalid = A.normalizeConfig({ card_border_mode: 'unknown', card_border_width: 13, card_border_color: 'url(javascript:1)' });
-  assert.equal(invalid.card_border_mode, 'theme');
-  assert.equal(invalid.card_border_width, 5);
-  assert.equal(invalid.card_border_color, '#858b96');
-  assert.equal(A.normalizeConfig({ card_border_mode: 'none' }).card_border_mode, 'none');
+test('Room Temp & Humidity Card appearance defaults are mirrored exactly', () => {
+  const appearance = A.normalizeConfig({ background: 'transparent' });
+  assert.equal(appearance.background_color, '#000000');
+  assert.equal(appearance.background_opacity, 0);
+  assert.equal(appearance.border_color, '#ffffff');
+  assert.equal(appearance.border_opacity, 100);
+  assert.equal(appearance.border_width, 0);
+  assert.equal(appearance.border_radius, 12);
+  assert.equal(appearance.show_shadow, true);
 });
 
-test('alpha.6 outer shadow settings are normalized and backward-compatible', () => {
-  assert.equal(A.normalizeConfig({ background: 'transparent' }).card_shadow_mode, 'soft');
-  assert.equal(A.normalizeConfig({ card_shadow_mode: 'none' }).card_shadow_mode, 'none');
-  assert.equal(A.normalizeConfig({ card_shadow_mode: 'theme' }).card_shadow_mode, 'theme');
-  assert.equal(A.normalizeConfig({ card_shadow_mode: 'not-a-shadow' }).card_shadow_mode, 'soft');
+test('Room style appearance validates opacity, width, radius and color', () => {
+  const config = A.normalizeConfig({
+    background_color: '#abcdef', background_opacity: 105,
+    border_color: '#123456', border_opacity: -7,
+    border_width: 13, border_radius: 80, show_shadow: false,
+  });
+  assert.equal(config.background_color, '#abcdef');
+  assert.equal(config.background_opacity, 100);
+  assert.equal(config.border_color, '#123456');
+  assert.equal(config.border_opacity, 0);
+  assert.equal(config.border_width, 8);
+  assert.equal(config.border_radius, 40);
+  assert.equal(config.show_shadow, false);
+  const invalid = A.normalizeConfig({background_color:'url(javascript:1)',border_color:'red; color:blue', background_opacity:'NaN'});
+  assert.equal(invalid.background_color, '#000000');
+  assert.equal(invalid.border_color, '#ffffff');
+  assert.equal(invalid.background_opacity, 0);
+  assert.equal(A.normalizeConfig({border_color:'#abc'}).border_color, '#aabbcc');
+});
+
+test('old Calendar Hub configurations keep content and migrate radius; old shadows map safely', () => {
+  const old = A.normalizeConfig({
+    title: '📅 Termine', radius: 14, background: 'transparent',
+    card_border_mode: 'custom', card_border_color: '#686273', card_border_width: 1,
+    card_shadow_mode: 'soft', calendars: [{entity:'calendar.waste'}],
+  });
+  assert.equal(old.border_radius, 14);
+  assert.equal(old.border_width, 0, 'old nonmatching border modes are not carried into Room appearance');
+  assert.equal(old.show_shadow, true);
+  assert.equal(old.calendars.length, 1);
+  assert.equal(old.title, '📅 Termine');
+  assert.equal(Object.hasOwn(old,'card_border_mode'),false);
+  assert.equal(A.normalizeConfig({card_shadow_mode:'none'}).show_shadow,false);
+  assert.equal(A.normalizeConfig({card_shadow_mode:'none',show_shadow:true}).show_shadow,true);
+  assert.equal(A.normalizeConfig({radius:23,border_radius:8}).border_radius,8);
 });

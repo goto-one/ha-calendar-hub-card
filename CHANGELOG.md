@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-alpha.7 – 2026-12-30
+
+- Replaced the approximate calendar outer-frame styling with the actual Room Temp & Humidity Card v1.5.4 appearance model. Default actual border is 0 px; the exact default shadow is `0 0 5px black`.
+- Added editable background color/opacity, border color/opacity, border width (0–8 px), corner radius (0–40 px) and shadow checkbox, with matching HA border CSS variables.
+- Added an **always-visible version header inside the visual editor** on every tab, independently of the optional version footer on the card.
+- Migrated legacy corner radius and shadow settings; deprecated the alpha.5/6 border modes that failed to match the Room card.
+- Retained calendar, waste display, graphics, interaction, timeline touch scrolling and rendering optimizations.
+- Verified computed CSS parity against the genuine Room v1.5.4 JS in Chromium; added regression checks (23/23 passing).
+
 ## 0.1.0-alpha.6 – 2026-12-30
 
 - Fix a real transparent-card framing bug: alpha.5 explicitly disabled the card shadow whenever `background: transparent` was selected.

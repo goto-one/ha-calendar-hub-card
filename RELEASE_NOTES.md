@@ -1,26 +1,26 @@
-# v0.1.0-alpha.6 – Visible outer frame on transparent dashboards
+# v0.1.0-alpha.7 – Match the Room Temp & Humidity Card appearance
 
 ## GitHub Desktop Summary
 
-Fix transparent card outer frame and add configurable shadow
+Match Room Card frame styling and always show editor version
 
 ## GitHub Desktop Description
 
-- Fix the transparent background rule that unintentionally removed the entire card shadow.
-- Retain the outer frame while keeping the card interior fully transparent.
-- Improve theme border contrast when Home Assistant themes define a transparent or barely visible border.
-- Add three outer-shadow modes: soft (default), theme, and none.
-- Provide the new setting directly in the visual configuration editor.
-- Preserve existing calendar, waste, title, timeline and transparency settings.
-- Add regression tests for border and shadow behavior with legacy YAML configuration.
-- Pass 20 automated Node tests and offline Chromium verification, including deliberately transparent theme borders.
-- Update documentation, screenshots and installation instructions.
+- Port the exact background, border, corner radius and shadow model from Room Temp & Humidity Card v1.5.4.
+- Use the original reference shadow (`0 0 5px black`) and 0-pixel default border instead of approximating Home Assistant theme colors.
+- Expose background and border colors, independent opacity controls, border width, corner radius and shadow toggle in the visual editor.
+- Keep the installed version permanently visible in the editor header on every tab, even when the optional on-card version footer is disabled.
+- Migrate previous radius and shadow options while preserving calendar and waste configuration.
+- Preserve transparent appointment tiles, waste-bin images and swipeable calendar timeline.
+- Verify exact computed-style parity with the genuine Room Temp & Humidity Card v1.5.4 in Chromium.
+- Pass all 23 automated regression tests and offline browser checks.
+- Update documentation, screenshots and German installation guide.
 
-## Publish tag after pushing main
+## Git Bash – tag and push after publishing main
 
 ```bash
-git tag -a v0.1.0-alpha.6 -m "HA Calendar Hub Card alpha.6"
-git push origin v0.1.0-alpha.6
+git tag -a v0.1.0-alpha.7 -m "HA Calendar Hub Card alpha.7"
+git push origin v0.1.0-alpha.7
 ```
 
-This change is verified in the offline browser/demo only. Exact appearance in the user's Home Assistant theme still requires a real dashboard check.
+The actual user's Home Assistant dashboard remains the final visual acceptance test.

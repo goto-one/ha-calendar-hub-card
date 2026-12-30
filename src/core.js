@@ -27,10 +27,16 @@ const DEFAULT_CONFIG = {
   waste_border_color: '#858b96',
   waste_border_width: 1,
   waste_border_radius: 13,
-  card_border_mode: 'theme',
-  card_border_color: '#858b96',
-  card_border_width: 1,
-  card_shadow_mode: 'soft',
+  // Match goto-one/ha-room-temp-humidity-card v1.5.4 appearance defaults.
+  // A transparent fill and a 0 0 5px black shadow are intentionally
+  // independent of the actual border (0px by default in the reference card).
+  background_color: '#000000',
+  background_opacity: 0,
+  border_color: '#ffffff',
+  border_opacity: 100,
+  border_width: 0,
+  border_radius: 12,
+  show_shadow: true,
   refresh_seconds: 60, compact: false, image_size: 90,
   background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
@@ -41,8 +47,7 @@ function normalizeConfig(raw) {
   c.calendars = Array.isArray(c.calendars) ? c.calendars.filter(x => x && typeof x.entity === 'string').map(x => ({ enabled: true, agenda: true, timeline: true, scan_waste: true, ...x })) : [];
   c.waste_types = Array.isArray(c.waste_types) ? c.waste_types.map(x => ({ enabled: true, ...x })) : copy(WASTE_PRESETS);
   for (const [k, min, max] of [['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60], ['waste_days', 1, 365], ['max_waste', 1, 30], ['refresh_seconds', 30, 3600], ['radius', 0, 40], ['image_size', 36, 180], ['waste_image_scale', 40, 200],
-  ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40],
-  ['card_border_width', 0, 5]]) {
+  ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40]]) {
     c[k] = Math.min(max, Math.max(min, Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
   }
   c.background = ['theme', 'transparent', 'gradient'].includes(c.background) ? c.background : 'theme';
@@ -50,15 +55,44 @@ function normalizeConfig(raw) {
   c.waste_border_mode = ['subtle', 'accent', 'custom', 'none'].includes(c.waste_border_mode)
     ? c.waste_border_mode : 'subtle';
   c.waste_border_color = safeColor(c.waste_border_color, DEFAULT_CONFIG.waste_border_color);
-  c.card_border_mode = ['theme', 'subtle', 'custom', 'none'].includes(c.card_border_mode)
-    ? c.card_border_mode : DEFAULT_CONFIG.card_border_mode;
-  c.card_border_color = safeColor(c.card_border_color, DEFAULT_CONFIG.card_border_color);
-  c.card_shadow_mode = ['soft', 'theme', 'none'].includes(c.card_shadow_mode)
-    ? c.card_shadow_mode : DEFAULT_CONFIG.card_shadow_mode;
+  // Import the appearance model from Room Temp & Humidity Card (v1.5.4).
+  // Ignore the old guessed theme/accent border modes: they did not match the
+  // real Room card. Explicit modern keys always take precedence.
+  const appearance = (raw && typeof raw === 'object') ? raw : {};
+  const color6 = (value, fallback) => {
+    const color = String(value ?? '');
+    if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+    if (/^#[0-9a-f]{3}$/i.test(color)) return '#' + color.slice(1).split('').map(digit => digit + digit).join('');
+    return fallback;
+  };
+  c.background_color = color6(c.background_color, DEFAULT_CONFIG.background_color);
+  c.border_color = color6(c.border_color, DEFAULT_CONFIG.border_color);
+  for (const [key, minimum, maximum] of [
+    ['background_opacity', 0, 100], ['border_opacity', 0, 100],
+    ['border_width', 0, 8], ['border_radius', 0, 40],
+  ]) {
+    // Existing Calendar Hub configurations used 'radius' until alpha.6.
+    const source = key === 'border_radius' && !Object.hasOwn(appearance, key)
+      && Object.hasOwn(appearance, 'radius') ? appearance.radius : c[key];
+    c[key] = Number.isFinite(Number(source))
+      ? Math.round(clamp(Number(source), minimum, maximum))
+      : DEFAULT_CONFIG[key];
+  }
+  c.show_shadow = typeof appearance.show_shadow === 'boolean'
+    ? appearance.show_shadow
+    : appearance.card_shadow_mode === 'none' ? false : true;
+  // Do not write old appearance fields back into the dashboard on the next
+  // editor save. Non-appearance settings and calendar assignments stay intact.
+  for (const key of ['card_border_mode','card_border_color','card_border_width','card_shadow_mode']) delete c[key];
   return c;
 }
 const htmlentities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, ch => htmlentities[ch]); }
+// Same RGBA conversion as Room Temp & Humidity Card v1.5.4.
+function rgba(hexColor, opacity) {
+  const channels = [1, 3, 5].map(offset => parseInt(hexColor.slice(offset, offset + 2), 16));
+  return `rgba(${channels.join(', ')}, ${opacity / 100})`;
+}
 function safeColor(value, fallback = '#8b94a5') {
   return /^#[\da-fA-F]{3}(?:[\da-fA-F]{3})?$/.test(String(value || '')) ? value : fallback;
 }
