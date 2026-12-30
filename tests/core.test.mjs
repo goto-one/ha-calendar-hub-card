@@ -97,3 +97,16 @@ waste_border_mode: 'invalid',
   assert.equal(invalid.waste_border_radius, 0);
   assert.equal(invalid.waste_border_color, '#858b96');
 });
+
+
+test('alpha.5 outer card border settings are backward-compatible and bounded', () => {
+  const old = A.normalizeConfig({ background: 'transparent', calendars: [{ entity: 'calendar.waste' }] });
+  assert.equal(old.card_border_mode, 'theme');
+  assert.equal(old.card_border_width, 1);
+  assert.equal(old.card_border_color, '#858b96');
+  const invalid = A.normalizeConfig({ card_border_mode: 'unknown', card_border_width: 13, card_border_color: 'url(javascript:1)' });
+  assert.equal(invalid.card_border_mode, 'theme');
+  assert.equal(invalid.card_border_width, 5);
+  assert.equal(invalid.card_border_color, '#858b96');
+  assert.equal(A.normalizeConfig({ card_border_mode: 'none' }).card_border_mode, 'none');
+});

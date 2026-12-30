@@ -10,6 +10,7 @@ class HaCalendarHubCard extends HTMLElement {
     this._hass = null; this._events = []; this._errors = []; this._lastLoad = 0;
     this._loading = false; this._queued = false; this._selectedDate = ''; this._timer = null;
     this._eventSource = ''; this._lastCalendarState = '';
+    this._hasLoaded = false; this._lastRenderedHtml = ''; this._renderWrites = 0;
     this._dragInfo = null; this._suppressClicksUntil = 0;
     this.shadowRoot.addEventListener('click', event => {
       if (Date.now() < this._suppressClicksUntil) { event.preventDefault(); event.stopPropagation(); return; }
@@ -28,12 +29,21 @@ class HaCalendarHubCard extends HTMLElement {
   }
   set hass(value) {
     if (!value) return;
+    const previousLocale = localeFromHass(this._hass);
     this._hass = value;
-    const previousRelevant = this._lastCalendarState;
-    const relevant = this._config.calendars.filter(x => x.enabled !== false).map(x => `${x.entity}:${value.states?.[x.entity]?.last_updated || ''}`).join('|');
-    if (relevant !== this._lastCalendarState) { this._lastCalendarState = relevant; if (Date.now() - this._lastLoad > 20000) this._lastLoad = 0; }
-    if (!this._lastLoad || relevant !== previousRelevant) this._render();
-    this._requestEvents();
+    const relevant = this._config.calendars
+      .filter(x => x.enabled !== false)
+      .map(x => `${x.entity}:${value.states?.[x.entity]?.last_updated || ''}`)
+      .join('|');
+    const calendarChanged = relevant !== this._lastCalendarState;
+    this._lastCalendarState = relevant;
+
+    // Calendar state updates can happen at irregular times. Never invalidate
+    // the previous results or rebuild the DOM just because HA supplied a new
+    // hass object. Refresh the data while keeping existing content visible.
+    if (previousLocale !== localeFromHass(value)) this._render();
+    const stale = Date.now() - this._lastLoad > 20_000;
+    this._requestEvents(calendarChanged && stale);
   }
   get hass() { return this._hass; }
   connectedCallback() { this._startTimer(); this._render(); this._requestEvents(); }
@@ -49,15 +59,30 @@ class HaCalendarHubCard extends HTMLElement {
     if (!this._hass || !this._config.calendars.some(x => x.enabled !== false)) return;
     if (this._loading) { if (force) this._queued = true; return; }
     if (!force && Date.now() - this._lastLoad < this._config.refresh_seconds * 1000) return;
-    this._loading = true; this._render();
+    this._loading = true;
+    if (!this._hasLoaded) this._render();
     const marker = this._eventSource;
     try {
       const now = new Date(), start = midnight(now);
       const days = Math.max(this._config.agenda_days, this._config.timeline_days, this._config.waste_days);
       const result = await fetchCalendarEvents(this._hass, this._config, start, addDays(start, days + 1));
-      if (marker === this._eventSource) { this._events = result.events; this._errors = result.errors; this._lastLoad = Date.now(); }
-    } catch (error) { this._errors = [String(error?.message || error)]; this._lastLoad = Date.now(); }
-    finally { this._loading = false; this._render(); if (this._queued) { this._queued = false; this._requestEvents(true); } }
+      if (marker === this._eventSource) {
+        this._events = result.events;
+        this._errors = result.errors;
+        this._lastLoad = Date.now();
+        this._hasLoaded = true;
+      }
+    } catch (error) {
+      if (marker === this._eventSource) {
+        this._errors = [String(error?.message || error)];
+        this._lastLoad = Date.now();
+        this._hasLoaded = true;
+      }
+    } finally {
+      this._loading = false;
+      this._render();
+      if (this._queued) { this._queued = false; this._requestEvents(true); }
+    }
   }
   _eventLine(event, now, locale) {
     const date = event.start < now && event.end > now ? now : event.start;
@@ -73,7 +98,7 @@ class HaCalendarHubCard extends HTMLElement {
     const todayHas = this._events.some(e => e.calendar?.agenda !== false && (e.kind !== 'waste' || this._config.waste_show_in_agenda) && matchesEventDay(e, now));
     const statusMsg = todayHas ? (locale.startsWith('de') ? 'Heute stehen Termine an' : 'Events scheduled for today') : (locale.startsWith('de') ? 'Heute stehen keine Termine an' : 'No events scheduled today');
     const statusIcon = todayHas ? 'mdi:calendar-clock' : 'mdi:calendar-check-outline';
-    const status = this._config.show_today_status && (!this._loading || this._lastLoad) ? `<div class="status ${todayHas ? 'has-today' : ''}"><ha-icon icon="${statusIcon}"></ha-icon><div><b>${statusMsg}</b><span class="muted hint">${esc(new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long' }).format(now))}</span></div></div>` : '';
+    const status = this._config.show_today_status && (this._hasLoaded || !this._loading) ? `<div class="status ${todayHas ? 'has-today' : ''}"><ha-icon icon="${statusIcon}"></ha-icon><div><b>${statusMsg}</b><span class="muted hint">${esc(new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long' }).format(now))}</span></div></div>` : '';
     const automaticTitle = selected ? (locale.startsWith('de') ? 'Termine am ausgewählten Tag' : 'Selected day') : (locale.startsWith('de') ? 'Anstehende Termine' : 'Upcoming events');
     const titleText = String(this._config.agenda_title || '').trim() || automaticTitle;
     const title = this._config.show_agenda_title ? `<strong class="section-title"><ha-icon icon="mdi:calendar-text-outline"></ha-icon>${esc(titleText)}</strong>` : '';
@@ -177,7 +202,7 @@ class HaCalendarHubCard extends HTMLElement {
     const now = new Date(); const locale = localeFromHass(this._hass);
     const c = this._config;
     const calendarSelected = c.calendars.some(x => x.enabled !== false);
-    const waitMsg = !calendarSelected ? (locale.startsWith('de') ? 'Bitte im grafischen Editor einen Kalender hinzufügen.' : 'Please add a calendar in the visual editor.') : this._loading && !this._lastLoad ? (locale.startsWith('de') ? 'Lade Kalenderereignisse …' : 'Loading calendar events …') : '';
+    const waitMsg = !calendarSelected ? (locale.startsWith('de') ? 'Bitte im grafischen Editor einen Kalender hinzufügen.' : 'Please add a calendar in the visual editor.') : this._loading && !this._hasLoaded ? (locale.startsWith('de') ? 'Lade Kalenderereignisse …' : 'Loading calendar events …') : '';
     // 100% preserves alpha.2 sizes, including custom legacy image_size values.
     const effectiveImageSize = Math.round(c.image_size * c.waste_image_scale / 100);
     // Neutral borders are the default, including for the nearest pickup.
@@ -188,13 +213,25 @@ class HaCalendarHubCard extends HTMLElement {
         ? safeColor(c.waste_border_color, '#858b96')
         : 'rgba(150,160,175,.28)';
     const wasteBorderWidth = c.waste_border_mode === 'none' ? 0 : c.waste_border_width;
+    const cardBorderColor = c.card_border_mode === 'theme'
+      ? 'var(--ha-card-border-color,var(--divider-color,rgba(150,160,175,.28)))'
+      : c.card_border_mode === 'subtle'
+        ? 'rgba(150,160,175,.28)'
+        : safeColor(c.card_border_color, '#858b96');
+    const cardBorderWidth = c.card_border_mode === 'none' ? 0 : c.card_border_width;
     const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
     const version = c.show_version ? `<div class="footer">HA Calendar Hub · ${VERSION}</div>` : '';
-    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} ${c.compact ? 'compact' : ''}" style="--hub-radius:${c.radius}px;--img-size:${effectiveImageSize}px;--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} ${c.compact ? 'compact' : ''}" style="--hub-radius:${c.radius}px;--img-size:${effectiveImageSize}px;--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px;--hub-card-border-color:${cardBorderColor};--hub-card-border-width:${cardBorderWidth}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
     // Rendering must not jump the horizontal strips back to day one.
     const timelineOffset = this.shadowRoot.querySelector('.timeline')?.scrollLeft || 0;
     const wasteOffset = this.shadowRoot.querySelector('.waste-row')?.scrollLeft || 0;
+    // Home Assistant passes new hass objects frequently. A complete Shadow DOM
+    // replacement on every refresh destroys scroll anchors, focus, loaded image
+    // nodes and can make the entire dashboard appear to jump. Reuse unchanged DOM.
+    if (html === this._lastRenderedHtml) return;
+    this._lastRenderedHtml = html;
     this.shadowRoot.innerHTML = html;
+    this._renderWrites++;
     const timeline = this.shadowRoot.querySelector('.timeline');
     if (timeline) timeline.scrollLeft = timelineOffset;
     const waste = this.shadowRoot.querySelector('.waste-row');

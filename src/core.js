@@ -27,6 +27,9 @@ const DEFAULT_CONFIG = {
   waste_border_color: '#858b96',
   waste_border_width: 1,
   waste_border_radius: 13,
+  card_border_mode: 'theme',
+  card_border_color: '#858b96',
+  card_border_width: 1,
   refresh_seconds: 60, compact: false, image_size: 90,
   background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
@@ -37,7 +40,8 @@ function normalizeConfig(raw) {
   c.calendars = Array.isArray(c.calendars) ? c.calendars.filter(x => x && typeof x.entity === 'string').map(x => ({ enabled: true, agenda: true, timeline: true, scan_waste: true, ...x })) : [];
   c.waste_types = Array.isArray(c.waste_types) ? c.waste_types.map(x => ({ enabled: true, ...x })) : copy(WASTE_PRESETS);
   for (const [k, min, max] of [['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60], ['waste_days', 1, 365], ['max_waste', 1, 30], ['refresh_seconds', 30, 3600], ['radius', 0, 40], ['image_size', 36, 180], ['waste_image_scale', 40, 200],
-  ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40]]) {
+  ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40],
+  ['card_border_width', 0, 5]]) {
     c[k] = Math.min(max, Math.max(min, Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
   }
   c.background = ['theme', 'transparent', 'gradient'].includes(c.background) ? c.background : 'theme';
@@ -45,6 +49,9 @@ function normalizeConfig(raw) {
   c.waste_border_mode = ['subtle', 'accent', 'custom', 'none'].includes(c.waste_border_mode)
     ? c.waste_border_mode : 'subtle';
   c.waste_border_color = safeColor(c.waste_border_color, DEFAULT_CONFIG.waste_border_color);
+  c.card_border_mode = ['theme', 'subtle', 'custom', 'none'].includes(c.card_border_mode)
+    ? c.card_border_mode : DEFAULT_CONFIG.card_border_mode;
+  c.card_border_color = safeColor(c.card_border_color, DEFAULT_CONFIG.card_border_color);
   return c;
 }
 const htmlentities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

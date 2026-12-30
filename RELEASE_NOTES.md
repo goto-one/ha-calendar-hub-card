@@ -1,55 +1,26 @@
-# v0.1.0-alpha.4 — Neutral waste borders and source-code cleanup
+# v0.1.0-alpha.5 – Outer card border and dashboard stability
 
-## GitHub Desktop Summary (English)
+## GitHub Desktop Summary
 
-`Add configurable neutral waste borders and refactor source layout`
+Add theme-matched outer border and prevent redundant card rerenders
 
-## GitHub Desktop Description (English)
+## GitHub Desktop Description
 
-- Remove the blue highlight from the first/nearest waste collection tile; use the same subtle gray border for every tile by default.
-- Add configurable waste tile border modes: neutral gray, theme accent, custom color, or no border.
-- Make waste border width (0–5 px) and corner radius (0–40 px) independently adjustable in the visual editor.
-- Keep previous alpha.3 card settings and custom calendars unchanged; no YAML migration required.
-- Extract card and editor CSS into dedicated `src/styles/` files while retaining a self-contained, single-file HACS JavaScript release.
-- Apply consistent formatting, centralize the release version in `package.json`, and clarify calendar date handling.
-- Harden custom image uploading with safe blob URL cleanup and a check for deleted entries.
-- Add documented coding conventions, explicit syntax checks, and automated regression coverage.
-- Validate all border styles and editor interactions in Chromium, including mobile touch swipe.
-- Pass 15 automated Node tests.
+- Add a configurable outer border to the complete card, including transparent backgrounds.
+- Default the border to the Home Assistant theme for visual consistency with other dashboard cards.
+- Support subtle gray, custom-color and borderless modes with adjustable width.
+- Avoid rewriting the entire Shadow DOM when the card markup has not changed.
+- Stop calendar entity state notifications from triggering unnecessary full card renders.
+- Disable scroll anchoring inside the card to reduce irregular dashboard page jumps.
+- Preserve all existing calendar, waste-image and editor settings.
+- Extend regression tests for border settings and render stability.
+- Update the German installation guide and development notes.
 
-## Git Bash — update an existing repository
-
-Copy the contents of this ZIP into the existing repository, **preserving the hidden `.git` folder**. In GitHub Desktop, commit with the English Summary and Description above and push to `main`. Then open Git Bash in that local repository:
+## Publish tag after pushing main
 
 ```bash
-git status
-git tag -a v0.1.0-alpha.4 -m "HA Calendar Hub Card alpha.4"
-git push origin v0.1.0-alpha.4
+git tag -a v0.1.0-alpha.5 -m "HA Calendar Hub Card alpha.5"
+git push origin v0.1.0-alpha.5
 ```
 
-If you prefer the complete command-line workflow instead of GitHub Desktop:
-
-```bash
-git status
-git add -A
-git commit -m "Add configurable neutral waste borders and refactor source layout"
-git push origin main
-git tag -a v0.1.0-alpha.4 -m "HA Calendar Hub Card alpha.4"
-git push origin v0.1.0-alpha.4
-```
-
-Make sure the `main` commit has been pushed before pushing the version tag. The GitHub Actions workflow `Validate and publish` checks the sources, builds the single JS file and creates the GitHub release with `ha-calendar-hub-card.js` attached. HACS custom Dashboard repositories can then discover the new tag.
-
-## Verification
-
-```bash
-npm run check
-```
-
-Expected: all **15** Node tests pass, syntax checks succeed and both `ha-calendar-hub-card.js` and `dist/ha-calendar-hub-card.js` are generated. Optional offline Chromium UI checks:
-
-```bash
-python3 tools/qa-browser.py
-```
-
-The local browser tests are not a live Home Assistant validation. Keep the existing working alpha.3 dashboard card until you have verified alpha.4 in your own HA installation.
+Real Home Assistant verification is still required: a normal browser smoke test cannot definitively confirm the page-jump fix across all dashboards.

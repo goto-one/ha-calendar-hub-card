@@ -158,3 +158,36 @@ test('editor offers all border styles and custom color control only when needed'
   assert.ok(!noBorder.includes('data-path="waste_border_color"'));
   assert.ok(!noBorder.includes('data-path="waste_border_width"'));
 });
+
+
+test('alpha.5 outer border is themed, configurable and works with transparent card', () => {
+  const card = new C();
+  card.setConfig({ background: 'transparent', card_border_mode: 'theme' });
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:1px/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:var\(--ha-card-border-color/);
+  assert.match(card.shadowRoot.innerHTML, /ha-card\.transparent\s*\{[^}]*background: transparent;[^}]*\}/);
+  card.setConfig({ background: 'transparent', card_border_mode: 'custom', card_border_color: '#bb99cc', card_border_width: 3 });
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:#bb99cc/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:3px/);
+  card.setConfig({ card_border_mode: 'none' });
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:0px/);
+  const editor = new E();
+  editor.setConfig({});
+  editor._tab = 'design'; editor._render();
+  assert.match(editor.shadowRoot.innerHTML, /data-path="card_border_mode"/);
+  assert.match(editor.shadowRoot.innerHTML, /data-path="card_border_width"/);
+});
+
+test('alpha.5 unchanged markup is not rewritten on repeated renders', async () => {
+  const card = new C();
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
+  card.hass = hass;
+  await card._requestEvents(true);
+  const rendered = card.shadowRoot.innerHTML;
+  const writes = card._renderWrites;
+  card._render();
+  card._render();
+  assert.equal(card.shadowRoot.innerHTML, rendered);
+  assert.equal(card._renderWrites, writes, 'Redundant render must not replace Shadow DOM');
+  assert.match(rendered, /overflow-anchor:\s*none/);
+});

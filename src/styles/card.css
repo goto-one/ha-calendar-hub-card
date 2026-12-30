@@ -3,6 +3,8 @@
   display: block;
   min-width: 0;
   max-width: 100%;
+  /* Do not anchor the dashboard scroll position to nodes recreated in this card. */
+  overflow-anchor: none;
   color: var(--primary-text-color,#e5e9f2);
   font-family: var(--paper-font-body1_-_font-family,Roboto,Arial,sans-serif);
 }
@@ -19,6 +21,7 @@ ha-card {
   overflow: hidden;
   padding: 15px 14px 14px;
   border-radius: var(--hub-radius,16px);
+  border: var(--hub-card-border-width,1px) solid var(--hub-card-border-color,var(--ha-card-border-color,rgba(150,160,175,.28)));
   background: var(--ha-card-background,var(--card-background-color,#202630));
   color: var(--primary-text-color,#e5e9f2);
   box-shadow: var(--ha-card-box-shadow,0 2px 6px rgba(0,0,0,.12));
@@ -27,7 +30,7 @@ ha-card {
 ha-card.transparent {
   background: transparent;
   box-shadow: none;
-  border: 0;
+  /* A transparent surface may still have the same outer border as other HA cards. */
 }
 
 ha-card.gradient {

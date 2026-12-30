@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.5 – 2026-12-30
+
+- Add a configurable border around the entire card, defaulting to the Home Assistant theme color, including transparent backgrounds.
+- Reduce dashboard vertical jumping by avoiding unnecessary DOM replacement on HA state updates and opting out of scroll anchoring.
+- Add regression tests for the new border options and render stability.
+
 ## 0.1.0-alpha.4 – 2026-12-30
 
 - Remove the blue special border from the first/nearest waste tile. All tiles now default to the same neutral gray border.

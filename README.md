@@ -8,7 +8,7 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 
 > The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
 
-> **Status: v0.1.0-alpha.4.** Previous alphas have been exercised in Home Assistant. This release passes 15 Node tests and local Chromium UI checks, but alpha.4 still needs to be verified in a real Home Assistant installation.
+> **Status: v0.1.0-alpha.5.** Previous alphas have been exercised in Home Assistant. This release passes 18 Node tests and local Chromium UI checks, but alpha.5 still needs to be verified in a real Home Assistant installation.
 
 ## What is included?
 
@@ -25,7 +25,7 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.4`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.5`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -131,7 +131,13 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
 
-## Known limitations in alpha.4
+## Outer card border and dashboard stability (alpha.5)
+
+- **Design → Outer border**: Home Assistant theme (default), subtle grey, custom color or none; border width 0–5 px. The border remains visible when the card's background is transparent.
+- To minimize intermittent vertical dashboard jumping, updated HA state objects no longer cause an unconditional full Shadow DOM replacement. Identical HTML is reused, and the card opts out of browser scroll anchoring. Real calendar/event changes can still change card height as expected.
+- If a jump remains, inspect other dashboard cards and the browser console; a local browser test cannot fully reproduce the layout orchestration of a live HA dashboard.
+
+## Known limitations in alpha.5
 
 - Home Assistant runtime and exact version compatibility still require validation on a real installation. Calendar interfaces can differ across releases.
 - No dedicated built-in HA media browser integration yet. Editor upload and URL/image paths are implemented.
