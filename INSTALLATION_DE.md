@@ -1,69 +1,54 @@
-# HA Calendar Hub Card – Installation und Update
+# HA Calendar Hub Card – Update auf v0.1.0-alpha.3
 
-**Version:** `v0.1.0-alpha.2`
+## 1. Bestehendes GitHub-Repository aktualisieren
 
-## 1. Wenn du Alpha 1 schon auf GitHub hast
+Wenn Alpha 2 bereits bei GitHub liegt, **kein neues Repository anlegen**. Das Alpha-3-ZIP entpacken und den gesamten Projektinhalt in dein lokales Repository `ha-calendar-hub-card` kopieren. Der versteckte Ordner `.git` muss erhalten bleiben.
 
-**Kein neues Repository erstellen.** Die Dateien aus dem vollständigen ZIP in dein bestehendes lokales Repository `ha-calendar-hub-card` übernehmen. Den versteckten Ordner `.git` nicht löschen oder überschreiben.
-
-Danach in GitHub Desktop die Änderungen prüfen, mit den vorbereiteten englischen Texten aus `RELEASE_NOTES.md` committen und nach `main` pushen. In Git Bash anschließend aus dem Repository-Ordner:
+In GitHub Desktop mit der vorbereiteten englischen Summary und Description aus `RELEASE_NOTES.md` committen und nach `main` pushen. Anschließend aus dem Repository-Ordner in Git Bash:
 
 ```bash
-git tag -a v0.1.0-alpha.2 -m "Calendar Hub Card alpha.2"
-git push origin v0.1.0-alpha.2
+git tag -a v0.1.0-alpha.3 -m "HA Calendar Hub Card alpha.3"
+git push origin v0.1.0-alpha.3
 ```
 
-Auf GitHub unter **Actions** den Workflow „Validate and publish“ prüfen. Im fertigen Release soll `ha-calendar-hub-card.js` enthalten sein. HACS erkennt das Update eines bereits eingerichteten benutzerdefinierten Repositories normalerweise über das neue GitHub-Release.
+Unter GitHub → Actions den Workflow „Validate and publish“ prüfen. Im neuen GitHub-Release muss die Datei `ha-calendar-hub-card.js` vorhanden sein. HACS erkennt anschließend normalerweise das Update des bereits hinzugefügten **benutzerdefinierten** Dashboard-Repositories. Falls es noch nicht angezeigt wird: HACS aktualisieren und Dashboard/Browser vollständig neu laden.
 
-Wenn die neue Version in HA noch nicht angezeigt wird: HACS aktualisieren, Browser vollständig neu laden und bei Bedarf den Browser-Cache für die Dashboard-Ressource leeren. Versionshinweis unten rechts in der Karte: `0.1.0-alpha.2`.
+Alternativ enthalten `RELEASE_NOTES.md` vollständige Git-Bash-Schritte einschließlich Commit und Push.
 
-## 2. Wenn du GitHub noch nicht eingerichtet hast
+## 2. Bestehende Lovelace-Konfiguration
 
-Ein leeres öffentliches Repository `goto-one/ha-calendar-hub-card` erstellen und die Dateien aus dem ZIP hochladen. GitHub-Desktop-/Git-Bash-Befehle für eine Neuanlage stehen in `RELEASE_NOTES.md`.
+**Keine YAML-Änderungen nötig.** Deine Kalender, Suchbegriffe, Müllarten, selbst hochgeladenen Bilder und bisherigen Größenwerte bleiben bestehen. Die neue Prozent-Skalierung verwendet standardmäßig **100 %** und verändert damit die alte Bildgröße nicht. Auch `background: transparent` und die transparente Darstellung der einzelnen Terminzeilen bleiben erhalten.
 
-Anschließend HACS → Benutzerdefinierte Repositories → `https://github.com/goto-one/ha-calendar-hub-card` → Kategorie **Dashboard** hinzufügen, die Karte installieren und im Dashboard auswählen.
+## 3. Neue Optionen im grafischen Editor
 
-## 3. Bereits angelegte Kalender bleiben erhalten
+Unter **Anzeige → Überschriften**:
 
-Die bisherige Lovelace-Konfiguration ist kompatibel. Kalender, Suchbegriffe, bestehende Benutzerbilder und die ausgewählten Abfallarten bleiben übernommen.
+- Haupttitel ein-/ausblenden und dessen Text ändern.
+- Überschrift der Terminliste ein-/ausblenden oder umbenennen.
+- Überschrift der Müllabfuhr ein-/ausblenden oder umbenennen.
+- Überschrift der horizontalen Tagesleiste ein-/ausblenden oder umbenennen.
 
-Vorhandene Beispiel-Entitäten:
+Ein leeres **eigenes** Feld bei den drei Bereichsüberschriften verwendet automatisch den Standardtitel. Zum vollständigen Ausblenden den jeweiligen Haken entfernen. Ein leerer Haupttitel blendet auch die Hauptüberschrift aus.
 
-- `calendar.deutschland_by`
-- `calendar.geburtstag`
-- `calendar.kalender`
-- `calendar.zeitumstellung`
-- `calendar.waste_collection_schedule_zaw_sr_straubing`
-- `calendar.f1_race_season_calendar`
+Unter **Anzeige → Inhalte der Müllabfuhr-Kacheln**:
 
-Es ist keine neue YAML-Eigenschaft erforderlich.
+- **Tonnenbild** anzeigen oder ausblenden.
+- **Name / Text** anzeigen oder ausblenden.
+- **Countdown (in Tagen)** anzeigen oder ausblenden.
+- **Datum** anzeigen oder ausblenden.
 
-## 4. Neu im grafischen Editor
+Damit sind z. B. „nur Bild“, „Bild + Name“, „Bild + Countdown“ oder „Bild + Name + Countdown + Datum“ möglich.
 
-Unter **Design** befindet sich jetzt die Option **„Transparenz der Termin- und Tageskacheln“**:
+Unter **Design → Größe der Mülltonnenbilder** gibt es den Regler **40–200 %**, Standard 100 %. Der Regler aktualisiert die Vorschau unmittelbar. Die Bildproportionen bleiben erhalten und die Darstellung wird innerhalb der Kachel begrenzt. Die bisherige Bildgröße in Pixeln (`image_size`) bleibt als Basiswert für die Kompatibilität bestehen.
 
-- **Vollständig transparent** (Standard): Termin-, Müll- und Tageskacheln haben keinen festen Hintergrund. Grenzen und farbige Markierungen bleiben erkennbar.
-- **Leicht getönt (transparent)**: sehr dezenter, teiltransparenter Hintergrund.
-- **Theme-Hintergrund**: klassische Hintergrundfarbe des HA-Themes.
+Die Texte „Kalender Hub“, „Nächste Abholungen“ und „14 Tage · wischbar“ erscheinen nicht mehr. Die Versionszeile unten ist standardmäßig weg und kann unter **Design → Versionszeile anzeigen** aktiviert werden.
 
-`background: transparent` für die gesamte Karte kann unverändert bleiben. Die Unterkacheln verwenden ihren eigenen einstellbaren Stil.
+## 4. Offline testen
 
-## 5. Neue Mülltonnenbilder
+Nach dem Entpacken `demo/index.html` in Firefox oder Chrome öffnen. Die Demo enthält Beispieltermine und denselben Editor wie die Custom-Card. Sie braucht keine Home-Assistant-Verbindung.
 
-Alle sechs Standardmotive (Bio, Rest, Papier, Gelbe Tonne, Gelber Sack, Glas) wurden ersetzt. Sie haben echtes Alpha, eine gleichmäßige linksgerichtete Perspektive und passend aufgebrachte Symbole. Sie sind automatisch in der JS-Datei enthalten; du brauchst keine Assets manuell kopieren.
+Die fertige HACS-Datei liegt als `ha-calendar-hub-card.js` im Projektordner. Die Standardbilder werden automatisch darin mitgeliefert; sie müssen nicht separat nach HA kopiert werden.
 
-Eigene Bilder funktionieren unverändert weiter. Im Editor pro Abfallart auswählen: mitgeliefertes Bild, eigenständiger Upload beziehungsweise `/local/...`-Bildpfad oder nur MDI-Icon.
+## 5. Prüfstatus
 
-## 6. Wischbare Tagesleiste
-
-- Am Handy/Tablet horizontal mit dem Finger wischen.
-- Am Desktop bei gedrückter linker Maustaste nach links oder rechts ziehen.
-- Ein einfacher Klick auf einen Tag filtert weiter die obere Terminliste.
-- Es wird kein horizontaler Scrollbalken angezeigt.
-- Die aktuelle Position bleibt beim erneuten Rendern der Karte erhalten.
-
-## 7. Offline testen und Rückmeldung geben
-
-`demo/index.html` kann im Browser aus dem entpackten ZIP geöffnet werden. Termine und Abholdaten dort sind Demonstrationsdaten. Die Bildgrafiken und die Kartenkomponenten sind identisch zum Release-Build.
-
-Vor dem Update die bisherige Karte nicht löschen. Alpha.2 wurde automatisiert und im lokalen Browser getestet, aber noch nicht in deiner eigenen Home-Assistant-Installation bestätigt.
+11/11 automatisierte Tests erfolgreich. Browserprüfung: Editor-Schalter, Titel, Prozent-Regler und mobile Touch-Tagesleiste funktionieren mit Beispieldaten. **Die Alpha 3 wurde noch nicht in deiner tatsächlichen Home-Assistant-Installation getestet.** Bewahre deshalb die bisher funktionierende Alpha 2 bis zur Prüfung auf.

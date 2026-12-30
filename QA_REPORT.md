@@ -1,30 +1,35 @@
-# QA – v0.1.0-alpha.2
+# QA – v0.1.0-alpha.3
 
 ## Automated checks
 
-- `npm run check`: **8/8 tests passed**, JavaScript bundle compiled and syntax checked.
-- Calendar classification and fallback functionality are preserved from alpha.1.
-- The default for the newly added `surface_style` is `transparent`; existing alpha.1 configuration objects remain supported.
+- `npm run check`: **11/11 tests passing**.
+- Single-file JS build compiles, then passes Node JavaScript syntax verification.
+- Previous calendar tests still pass (all-day and exclusive end dates, priority of specific waste patterns, calendar error isolation, safe image URL filtering, after-cutoff pickup detection).
+- New tests check title visibility, custom title strings, content visibility in waste tiles, preserving the selected-day reset action with headings hidden, percentage scaling, input bounds and alpha.2 pixel-size compatibility.
 
-## Local Chromium browser smoke test (not Home Assistant)
+## Chromium browser UI QA (offline demo with sample calendars)
 
-- Agenda row, date badge, waste tile and day tile computed backgrounds: `rgba(0, 0, 0, 0)` with transparent surfaces selected.
-- Four demo waste images loaded successfully (each embedded as 480x480 RGBA PNG).
-- Timeline overflow detected (scroll width greater than viewport), while scrollbar is visually hidden.
-- Desktop mouse drag: `scrollLeft` increased from ~0px to ~155px; no day was selected by accident.
-- Following click on a day: date selection succeeded and horizontal position remained ~155px.
-- Visual editor switched to `subtle` successfully, producing computed translucent tile background `rgba(145, 160, 180, 0.075)`.
-- Emulated mobile touch swipe: timeline scroll position increased to ~483px, without date selection.
-- No JavaScript page errors were seen in the local test.
-- Responsive mobile demo fixed to prevent grid min-content overflow.
+- Opened real card and visual editor in headless Chromium; no JavaScript page errors.
+- Confirmed default header helper, right-side timeline hint, pickup helper and footer are absent.
+- Toggling **Datum**, **Name** and **Countdown** removed their respective DOM elements while keeping the bin artwork.
+- Disabling all three section titles removed them without removing the selected-day reset button.
+- Restored the waste section title and renamed it successfully using the editor.
+- Moved percent slider to **150%**; real rendered CSS set artwork size to **161px** from the demo's **107px** original base.
+- Verified loaded embedded PNG artwork, zero runtime JavaScript exceptions.
+- Emulated mobile touch swipe moved the timeline to `scrollLeft=479` without changing the selected day.
 
-## Image checks
+Screenshots from the **actual offline card**:
 
-- All six standard PNGs are 480x480 RGBA with a genuine alpha channel and transparent outer corners.
-- Original source sheet: `design/waste-source-alpha-v2.png`, generated specifically for the project with transparency, rather than external third-party photographs.
-- Dark, light and colored-background visual QA: `design/waste-transparency-QA-v2.jpg`.
-- Purple-background card preview (captured from the real offline component): `design/demo-purple-alpha2.png`.
+- `design/demo-purple-alpha3.png`: real component against a colored background, transparently rendered waste tiles and 135% image size.
+- `design/demo-editor-alpha3.png`: card and editor with the new 150% size slider.
+- `design/demo-mobile-alpha3.png`: mobile-sized layout before the touch gesture.
 
-## Important remaining validation
+## Artwork and backwards compatibility
 
-This version has **not yet been verified inside the owner's Home Assistant installation**. In particular, calendar event API availability, actual dashboard CSS inheritance, browser caching and HACS update detection still require a live alpha.2 check. The previous alpha.1 installation and configuration are the regression reference.
+- All six transparent PNG art assets are unchanged from alpha.2, with genuine transparent backgrounds and left-facing illustrations.
+- Existing calendar entity lists and waste-type pattern/image arrays continue to normalize without manual YAML updates.
+- Existing `image_size` in pixels is retained as the base size. `waste_image_scale=100` preserves the old result.
+
+## Remaining integration testing
+
+The actual Home Assistant installation has **not** been exercised with alpha.3; its editor rendering, HACS release update and calendar service behavior need one real-world pass. The previous alpha.2 running screenshot is the reference.

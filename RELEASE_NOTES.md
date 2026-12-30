@@ -1,59 +1,56 @@
-# v0.1.0-alpha.2 – Transparent surfaces, refined artwork and touch timeline
+# v0.1.0-alpha.3 – Custom headings, flexible waste tiles and percent sizing
 
 ## GitHub Desktop Summary (English)
 
-`Refine transparent card surfaces, waste artwork and swipeable calendar timeline`
+`Add configurable section titles, waste details and percent-based artwork sizing`
 
 ## GitHub Desktop Description (English)
 
-- Make agenda rows, date blocks, waste pickup tiles and calendar day cells genuinely transparent by default, including on colorful dashboard backgrounds.
-- Add a visual editor control for transparent, subtly tinted, or theme-colored inner surfaces, without requiring YAML changes.
-- Replace all six default waste illustrations with newly generated, genuine-alpha PNG assets in a coordinated left-facing 3D perspective.
-- Improve the pictograms printed on the bins and remove the bright edge artifacts caused by the former extraction method.
-- Allow native horizontal finger swiping on mobile devices and mouse dragging on desktops, without visible timeline/waste scrollbars.
-- Keep day selection working after dragging and preserve the horizontal scroll position when the card re-renders.
-- Use square day tiles and fix an offline-demo layout overflow on narrow screens.
-- Add updated PNG source plate, transparent asset regeneration script, artwork QA and screenshots from the actual offline card.
-- Keep compatibility with existing alpha.1 calendar and waste-type configurations; bump version to v0.1.0-alpha.2.
+- Let users rename or completely hide the main title and each calendar, waste and timeline section heading from the visual editor.
+- Remove redundant header, pickup and swipe helper labels; keep the version footer optional and disabled by default.
+- Add independent visibility switches for waste-bin image, type label, pickup countdown and calendar date, including an image-only layout.
+- Introduce a 40–200% image-size slider with live preview, preserving the existing alpha.2 image size at 100%.
+- Keep existing calendar entities, custom waste patterns, images and YAML settings compatible with the new release.
+- Preserve timeline touch swiping, mouse dragging, day selection and accessible reset controls when headings are disabled.
+- Extend the automated suite to 11 passing tests and verify editor interactions, live percentage sizing and mobile swiping in Chromium.
+- Update documentation, release instructions, QA report and actual offline screenshots.
 
 ## Git Bash – existing repository (recommended)
 
-In the existing `ha-calendar-hub-card` clone, update or replace the project files from the alpha.2 ZIP, **keeping the `.git` directory**.
+Copy **all repository files** from the alpha.3 ZIP over your local `ha-calendar-hub-card` checkout, preserving its hidden `.git` folder. Commit and push from GitHub Desktop using the English texts above, or use these equivalent Git Bash commands:
 
 ```bash
 git status
 git add -A
-git commit -m "Refine Calendar Hub UI and swipe gestures in alpha.2"
+git commit -m "Add configurable headings and waste detail options in alpha.3"
 git push origin main
-git tag -a v0.1.0-alpha.2 -m "Calendar Hub Card alpha.2"
-git push origin v0.1.0-alpha.2
+git tag -a v0.1.0-alpha.3 -m "HA Calendar Hub Card alpha.3"
+git push origin v0.1.0-alpha.3
 ```
 
-GitHub Actions runs the checks and creates the alpha.2 release with `ha-calendar-hub-card.js` attached. Custom HACS users will then see a new version, though browser resource refresh/caching may cause a delay.
+`git tag` must be run only once, after the commit is pushed to the desired branch. The tag must be new; do not overwrite an existing published tag. GitHub Actions creates the release with `ha-calendar-hub-card.js` as the HACS asset.
 
-## Git Bash – only for a brand-new repository
+## Git Bash – brand-new GitHub repository only
 
-After creating an empty public GitHub repository at `https://github.com/goto-one/ha-calendar-hub-card`, run these commands from the extracted ZIP folder:
+Only use this section if you **do not already have** the GitHub repository:
 
 ```bash
 git init
 git branch -M main
 git add -A
-git commit -m "Add HA Calendar Hub Card v0.1.0-alpha.2"
+git commit -m "Add HA Calendar Hub Card v0.1.0-alpha.3"
 git remote add origin https://github.com/goto-one/ha-calendar-hub-card.git
 git push -u origin main
-git tag -a v0.1.0-alpha.2 -m "Calendar Hub Card alpha.2"
-git push origin v0.1.0-alpha.2
+git tag -a v0.1.0-alpha.3 -m "HA Calendar Hub Card alpha.3"
+git push origin v0.1.0-alpha.3
 ```
 
-Do **not** run the repository initialization commands again when the repo already exists.
-
-## Verification
+## Local verification
 
 ```bash
 npm run check
 ```
 
-Expected: all 8 automated tests pass, syntax checks succeed and the single-file build is created. A separate local-browser QA has also verified transparent computed styles, six loaded images, desktop mouse dragging, day selection, persistence of timeline position and simulated mobile touch swiping.
+Expected: 11 of 11 automated tests passing, syntax check green, release JS generated at root and in `dist/`. Screenshots from the actual offline card: `design/demo-purple-alpha3.png`, `design/demo-editor-alpha3.png`, `design/demo-mobile-alpha3.png`.
 
-**Note:** alpha.1 was tested by the project owner in Home Assistant. This specific alpha.2 update still needs an in-Home-Assistant test. Keep the existing Lovelace card config; `surface_style` defaults to `transparent` automatically.
+**Important:** HACS detects the new GitHub release for an existing custom repository, but an update to the running Home Assistant instance and dashboard cache may take a refresh. This release is browser-tested, not yet tested inside the owner's Home Assistant instance. The existing card configuration does not require edits.

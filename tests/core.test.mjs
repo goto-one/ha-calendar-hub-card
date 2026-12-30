@@ -17,6 +17,10 @@ test('config default supports 6 supplied waste types and no yaml-only mandatory 
   assert.equal(config.timeline_days,14);
   assert.equal(config.calendars[0].enabled,true);
   assert.equal(config.surface_style,'transparent');
+  assert.equal(config.waste_image_scale,100);
+  assert.equal(config.show_agenda_title,true);
+  assert.equal(config.waste_show_label,true);
+  assert.equal(config.show_version,false);
   assert.equal(A.normalizeConfig({surface_style:'theme'}).surface_style,'theme');
 });
 test('all-day date is interpreted in local timezone, and end date is exclusive',()=>{
@@ -57,4 +61,13 @@ test('callWS fetch combines calendars while keeping error isolation',async()=>{
   assert.equal(r.events.length,1);
   assert.equal(r.errors.length,1);
   assert.equal(r.events[0].kind,'waste');
+});
+
+test('alpha.2 legacy pixel settings stay intact and new percent is bounded',()=>{
+  const legacy=A.normalizeConfig({image_size:112,calendars:[{entity:'calendar.waste'}]});
+  assert.equal(legacy.image_size,112);
+  assert.equal(legacy.waste_image_scale,100);
+  assert.equal(A.normalizeConfig({waste_image_scale:500}).waste_image_scale,200);
+  assert.equal(A.normalizeConfig({waste_image_scale:10}).waste_image_scale,40);
+  assert.equal(A.normalizeConfig({waste_image_scale:'garbage'}).waste_image_scale,100);
 });

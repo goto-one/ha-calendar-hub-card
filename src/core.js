@@ -1,5 +1,5 @@
 /* HA Calendar Hub - pure configuration, calendar and event helpers. */
-const VERSION = '0.1.0-alpha.2';
+const VERSION = '0.1.0-alpha.3';
 const WASTE_PRESETS = [
   { id: 'bio',        label: 'Biomüll',     patterns: 'bio,biotonne,biomüll,organic',          image: 'builtin:bio',        icon: 'mdi:leaf',                  color: '#986338', enabled: true },
   { id: 'rest',       label: 'Restmüll',    patterns: 'rest,restabfall,restmüll',             image: 'builtin:rest',       icon: 'mdi:delete',                color: '#87909b', enabled: true },
@@ -10,13 +10,19 @@ const WASTE_PRESETS = [
 ];
 const DEFAULT_CONFIG = {
   type: 'custom:ha-calendar-hub-card',
-  title: '📅 Termine',
+  title: '📅 Termine', show_title: true,
+  agenda_title: '', waste_title: '', timeline_title: '',
+  show_agenda_title: true, show_waste_title: true, show_timeline_title: true,
+  show_version: false,
   calendars: [],
   waste_types: WASTE_PRESETS,
   show_agenda: true, show_waste: true, show_timeline: true,
   agenda_days: 14, max_events: 5, timeline_days: 14,
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
   waste_show_in_agenda: false, hide_today_waste_after: '10:00',
+  waste_show_image: true, waste_show_label: true,
+  waste_show_countdown: true, waste_show_date: true,
+  waste_image_scale: 100,
   refresh_seconds: 60, compact: false, image_size: 90,
   background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
@@ -26,7 +32,7 @@ function normalizeConfig(raw) {
   const c = { ...copy(DEFAULT_CONFIG), ...(raw || {}) };
   c.calendars = Array.isArray(c.calendars) ? c.calendars.filter(x => x && typeof x.entity === 'string').map(x => ({ enabled: true, agenda: true, timeline: true, scan_waste: true, ...x })) : [];
   c.waste_types = Array.isArray(c.waste_types) ? c.waste_types.map(x => ({ enabled: true, ...x })) : copy(WASTE_PRESETS);
-  for (const [k,min,max] of [['agenda_days',1,90],['max_events',1,50],['timeline_days',3,60],['waste_days',1,365],['max_waste',1,30],['refresh_seconds',30,3600],['radius',0,40],['image_size',36,180]]) {
+  for (const [k,min,max] of [['agenda_days',1,90],['max_events',1,50],['timeline_days',3,60],['waste_days',1,365],['max_waste',1,30],['refresh_seconds',30,3600],['radius',0,40],['image_size',36,180],['waste_image_scale',40,200]]) {
     c[k] = Math.min(max,Math.max(min,Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
   }
   c.background = ['theme','transparent','gradient'].includes(c.background) ? c.background : 'theme';
