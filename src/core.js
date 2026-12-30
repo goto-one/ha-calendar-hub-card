@@ -30,6 +30,7 @@ const DEFAULT_CONFIG = {
   card_border_mode: 'theme',
   card_border_color: '#858b96',
   card_border_width: 1,
+  card_shadow_mode: 'soft',
   refresh_seconds: 60, compact: false, image_size: 90,
   background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
@@ -52,6 +53,8 @@ function normalizeConfig(raw) {
   c.card_border_mode = ['theme', 'subtle', 'custom', 'none'].includes(c.card_border_mode)
     ? c.card_border_mode : DEFAULT_CONFIG.card_border_mode;
   c.card_border_color = safeColor(c.card_border_color, DEFAULT_CONFIG.card_border_color);
+  c.card_shadow_mode = ['soft', 'theme', 'none'].includes(c.card_shadow_mode)
+    ? c.card_shadow_mode : DEFAULT_CONFIG.card_shadow_mode;
   return c;
 }
 const htmlentities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

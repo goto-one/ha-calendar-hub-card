@@ -160,12 +160,19 @@ test('editor offers all border styles and custom color control only when needed'
 });
 
 
-test('alpha.5 outer border is themed, configurable and works with transparent card', () => {
+test('alpha.6 card has a visible border and shadow even with transparent background', () => {
   const card = new C();
   card.setConfig({ background: 'transparent', card_border_mode: 'theme' });
   assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:1px/);
-  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:var\(--ha-card-border-color/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:color-mix\(in srgb, var\(--ha-card-border-color/);
   assert.match(card.shadowRoot.innerHTML, /ha-card\.transparent\s*\{[^}]*background: transparent;[^}]*\}/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:0 2px 10px rgba\(0,0,0,\.42\)/);
+  assert.match(card.shadowRoot.innerHTML, /box-shadow:\s*var\(--hub-card-shadow/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /ha-card\.transparent\s*\{[^}]*box-shadow:\s*none/);
+  card.setConfig({ background: 'transparent', card_shadow_mode: 'none' });
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:none/);
+  card.setConfig({ background: 'transparent', card_shadow_mode: 'theme' });
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:var\(--ha-card-box-shadow/);
   card.setConfig({ background: 'transparent', card_border_mode: 'custom', card_border_color: '#bb99cc', card_border_width: 3 });
   assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:#bb99cc/);
   assert.match(card.shadowRoot.innerHTML, /--hub-card-border-width:3px/);
@@ -176,6 +183,8 @@ test('alpha.5 outer border is themed, configurable and works with transparent ca
   editor._tab = 'design'; editor._render();
   assert.match(editor.shadowRoot.innerHTML, /data-path="card_border_mode"/);
   assert.match(editor.shadowRoot.innerHTML, /data-path="card_border_width"/);
+  assert.match(editor.shadowRoot.innerHTML, /data-path="card_shadow_mode"/);
+  assert.match(editor.shadowRoot.innerHTML, /value="soft"/);
 });
 
 test('alpha.5 unchanged markup is not rewritten on repeated renders', async () => {
@@ -190,4 +199,14 @@ test('alpha.5 unchanged markup is not rewritten on repeated renders', async () =
   assert.equal(card.shadowRoot.innerHTML, rendered);
   assert.equal(card._renderWrites, writes, 'Redundant render must not replace Shadow DOM');
   assert.match(rendered, /overflow-anchor:\s*none/);
+});
+
+test('alpha.6 old YAML keeps a soft shadow and the new mode can be disabled', () => {
+  const card = new C();
+  card.setConfig({ background: 'transparent', radius: 5, card_border_mode: 'theme', card_border_width: 1 });
+  assert.match(card.shadowRoot.innerHTML, /--hub-radius:5px/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:0 2px 10px rgba\(0,0,0,\.42\)/);
+  card.setConfig({ background: 'transparent', card_border_mode: 'custom', card_border_color: '#858b96', card_shadow_mode: 'none' });
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-border-color:#858b96/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-card-shadow:none/);
 });

@@ -182,7 +182,7 @@ class HaCalendarHubEditor extends HTMLElement {
       <div class="field"><label>Transparenz der Termin- und Tageskacheln</label><select data-path="surface_style"><option value="transparent" ${c.surface_style === 'transparent' ? 'selected' : ''}>Vollständig transparent</option><option value="subtle" ${c.surface_style === 'subtle' ? 'selected' : ''}>Leicht getönt (transparent)</option><option value="theme" ${c.surface_style === 'theme' ? 'selected' : ''}>Theme-Hintergrund</option></select></div>
       <div class="field"><div class="fieldrow"><label>Größe der Mülltonnenbilder</label><strong data-image-percent>${c.waste_image_scale} %</strong></div><input type="range" min="40" max="200" step="5" data-path="waste_image_scale" value="${c.waste_image_scale}" aria-label="Größe der Mülltonnenbilder in Prozent"><div class="scale-marks"><span>40 %</span><span>100 %</span><span>200 %</span></div><div class="hint">100 % entspricht der bisherigen Bildgröße (Alpha 2). Die Kacheln passen sich an und behalten ihre Proportionen.</div></div>
       <div class="item"><div class="title">Außenrahmen der gesamten Card</div>
-        <div class="hint">Auch bei transparentem Hintergrund sichtbar. Standardmäßig wird die Rahmenfarbe des Home-Assistant-Themes verwendet.</div>
+        <div class="hint">Rahmen und Schatten bleiben auch bei transparentem Hintergrund erhalten. Die Theme-Rahmenfarbe wird für besseren Kontrast leicht aufgehellt.</div>
         <div class="field"><label>Rahmenstil</label><select data-path="card_border_mode">
           <option value="theme" ${c.card_border_mode === 'theme' ? 'selected' : ''}>Home-Assistant-Theme (Standard)</option>
           <option value="subtle" ${c.card_border_mode === 'subtle' ? 'selected' : ''}>Dezent / grau</option>
@@ -191,6 +191,11 @@ class HaCalendarHubEditor extends HTMLElement {
         </select></div>
         ${c.card_border_mode === 'custom' ? `<div class="field"><label>Rahmenfarbe</label><input type="color" data-path="card_border_color" value="${esc(safeColor(c.card_border_color, '#858b96'))}"></div>` : ''}
         ${c.card_border_mode === 'none' ? '' : this._num('card_border_width', 'Rahmenstärke (px)', 0, 5)}
+        <div class="field"><label>Außenschatten</label><select data-path="card_shadow_mode">
+          <option value="soft" ${c.card_shadow_mode === 'soft' ? 'selected' : ''}>Dezent (wie andere HA-Cards, Standard)</option>
+          <option value="theme" ${c.card_shadow_mode === 'theme' ? 'selected' : ''}>Home-Assistant-Theme</option>
+          <option value="none" ${c.card_shadow_mode === 'none' ? 'selected' : ''}>Ohne Schatten</option>
+        </select></div>
       </div>
       <div class="item"><div class="title">Rahmen der Müllabfuhr-Kacheln</div>
         <div class="hint">Der erste Abholtermin wird nicht mehr blau hervorgehoben. Standardmäßig verwenden alle Kacheln denselben dezenten grauen Rahmen.</div>

@@ -2,13 +2,13 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Actual offline preview with transparent tiles on a colorful theme](design/demo-purple-alpha4.png)
+![Actual offline Chromium preview: visible frame around a transparent card](design/alpha6-visible-frame-dark.png)
 
 [View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
 
 > The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
 
-> **Status: v0.1.0-alpha.5.** Previous alphas have been exercised in Home Assistant. This release passes 18 Node tests and local Chromium UI checks, but alpha.5 still needs to be verified in a real Home Assistant installation.
+> **Status: v0.1.0-alpha.6.** Previous alphas have been exercised in Home Assistant. This release passes 20 Node tests and a focused offline Chromium check. Alpha.6 still needs to be verified in a real Home Assistant installation.
 
 ## What is included?
 
@@ -20,12 +20,13 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 - **Visual editor:** Add/remove calendars, toggle their involvement in the agenda, timeline and waste detection; customize event rules, artwork, layout and appearance.
 - **Home Assistant themes:** Follow theme variables, use a transparent card or optional subtle gradient; **choose a separate transparent / subtle / theme background for the inner event, waste and day tiles**, and configure image size and corner radius.
 - **Individually configurable borders:** All waste tiles have an understated neutral gray outline by default, with no special blue frame for the next pickup. Select neutral, theme-accent, custom-color or borderless mode; adjust the waste border thickness and radius without changing the overall card.
+- **Visible outer frame even when transparent:** Alpha 6 fixes the transparent-background rule which previously removed the entire card shadow. The card outline now remains visible even if the Home Assistant theme uses a fully transparent card-border color. Select soft / theme / none outer-shadow modes in the editor.
 - **Standalone:** No dependency on Mushroom, Trash Card, Card Mod, or a separate HA integration.
 
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.5`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.6`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -78,7 +79,7 @@ The editor has four panels:
 
 **Display:** Enable/disable agenda, waste and timeline individually. Set each range, entry limit, "today" cut-off time, polling interval, and show-or-hide waste events in the general agenda.
 
-**Design:** Choose theme / transparent / gradient background, **fully transparent / subtly tinted / theme tile surfaces**, image size (40–200%), the overall card radius, and the waste tile border mode (neutral / accent / custom / none), width and radius. **Display** also includes editable, individually hideable headings and independent waste picture/name/countdown/date switches. The default inner surface style remains fully transparent. Waste tile borders are now separately configurable and neutral gray by default.
+**Design:** Choose theme / transparent / gradient background, **fully transparent / subtly tinted / theme tile surfaces**, image size (40–200%), the overall card radius, and the waste tile border mode (neutral / accent / custom / none), width and radius; the **outer card** has independent border mode, width, and soft/theme/none shadow settings. **Display** also includes editable, individually hideable headings and independent waste picture/name/countdown/date switches. The default inner surface style remains fully transparent. Waste tile borders are now separately configurable and neutral gray by default.
 
 Custom image files uploaded via the editor **are embedded in that dashboard configuration**. This supports a pure-editor workflow without a storage integration. To keep the configuration smaller, use a `/local/` image URL for many large custom images. For local images, upload the file separately to `config/www/`.
 
@@ -99,7 +100,7 @@ Important implementation notes:
 
 Styles are maintained in `src/styles/card.css` and `src/styles/editor.css`, and are embedded automatically in the single distributable JavaScript at build time. `src/core.js` contains pure calendar/configuration functions; `src/card.js` and `src/editor.js` contain the card and the graphical editor. The build remains dependency-free. The release version is read from `package.json`.
 
-Run `npm run check` to syntax-check the sources, build the release JS and execute the **15 regression tests**. See `CONTRIBUTING.md` for the coding conventions and maintenance checklist.
+Run `npm run check` to syntax-check the sources, build the release JS and execute the **20 regression tests**. See `CONTRIBUTING.md` for the coding conventions and maintenance checklist.
 
 ## Offline demo
 
@@ -126,18 +127,20 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `design/waste-source-alpha-v2.png`: original six-bin artwork source with RGBA alpha
 - `tools/prepare-waste-assets.py`: reproducibly prepares six transparent PNGs from the artwork source (Pillow needed only for asset editing)
 - `tools/build.mjs`: self-contained JavaScript build
-- `tests/`: 15 automated regression tests
+- `tests/`: 20 automated regression tests
 - `CONTRIBUTING.md` and `.editorconfig`: code-style conventions and formatting settings
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
 
-## Outer card border and dashboard stability (alpha.5)
+## Outer frame, soft shadow, and dashboard stability (alpha.6)
 
-- **Design → Outer border**: Home Assistant theme (default), subtle grey, custom color or none; border width 0–5 px. The border remains visible when the card's background is transparent.
+- **Design → Outer card frame**: Home Assistant theme (default), subtle grey, custom color or none; border width 0–5 px. The border remains visible when the card's background is transparent. The theme border is blended with a subtle neutral tint for visibility if the theme itself specifies a transparent border.
+- **Design → Outer shadow**: soft (default), theme, or none. Alpha.5 accidentally disabled the entire shadow for transparent backgrounds; alpha.6 keeps shadow and background settings independent. For a dashboard with room-climate cards, try `background: transparent`, `card_border_mode: subtle`, `card_border_width: 1`, `card_shadow_mode: soft`, and `radius: 14`.
+- The offline Chromium smoke test injects an explicitly transparent theme card border to validate that the outer frame still has visible computed color and shadow.
 - To minimize intermittent vertical dashboard jumping, updated HA state objects no longer cause an unconditional full Shadow DOM replacement. Identical HTML is reused, and the card opts out of browser scroll anchoring. Real calendar/event changes can still change card height as expected.
 - If a jump remains, inspect other dashboard cards and the browser console; a local browser test cannot fully reproduce the layout orchestration of a live HA dashboard.
 
-## Known limitations in alpha.5
+## Known limitations
 
 - Home Assistant runtime and exact version compatibility still require validation on a real installation. Calendar interfaces can differ across releases.
 - No dedicated built-in HA media browser integration yet. Editor upload and URL/image paths are implemented.

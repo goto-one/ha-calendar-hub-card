@@ -110,3 +110,10 @@ test('alpha.5 outer card border settings are backward-compatible and bounded', (
   assert.equal(invalid.card_border_color, '#858b96');
   assert.equal(A.normalizeConfig({ card_border_mode: 'none' }).card_border_mode, 'none');
 });
+
+test('alpha.6 outer shadow settings are normalized and backward-compatible', () => {
+  assert.equal(A.normalizeConfig({ background: 'transparent' }).card_shadow_mode, 'soft');
+  assert.equal(A.normalizeConfig({ card_shadow_mode: 'none' }).card_shadow_mode, 'none');
+  assert.equal(A.normalizeConfig({ card_shadow_mode: 'theme' }).card_shadow_mode, 'theme');
+  assert.equal(A.normalizeConfig({ card_shadow_mode: 'not-a-shadow' }).card_shadow_mode, 'soft');
+});

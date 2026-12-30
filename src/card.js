@@ -213,15 +213,24 @@ class HaCalendarHubCard extends HTMLElement {
         ? safeColor(c.waste_border_color, '#858b96')
         : 'rgba(150,160,175,.28)';
     const wasteBorderWidth = c.waste_border_mode === 'none' ? 0 : c.waste_border_width;
+    // In some HA themes --ha-card-border-color is fully transparent or too dark.
+    // Blend in a neutral border tint, so the theme outline remains perceptible.
     const cardBorderColor = c.card_border_mode === 'theme'
-      ? 'var(--ha-card-border-color,var(--divider-color,rgba(150,160,175,.28)))'
+      ? 'color-mix(in srgb, var(--ha-card-border-color, var(--divider-color, rgba(150,160,175,.28))) 55%, rgba(180,190,205,.65) 45%)'
       : c.card_border_mode === 'subtle'
-        ? 'rgba(150,160,175,.28)'
+        ? 'rgba(165,175,190,.35)'
         : safeColor(c.card_border_color, '#858b96');
     const cardBorderWidth = c.card_border_mode === 'none' ? 0 : c.card_border_width;
+    // Earlier alphas disabled the whole-card shadow whenever the background was
+    // transparent. This made the card look frameless beside standard HA cards.
+    const cardShadow = c.card_shadow_mode === 'none'
+      ? 'none'
+      : c.card_shadow_mode === 'theme'
+        ? 'var(--ha-card-box-shadow, 0 2px 8px rgba(0,0,0,.3))'
+        : '0 2px 10px rgba(0,0,0,.42), 0 0 6px rgba(0,0,0,.25)';
     const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
     const version = c.show_version ? `<div class="footer">HA Calendar Hub · ${VERSION}</div>` : '';
-    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} ${c.compact ? 'compact' : ''}" style="--hub-radius:${c.radius}px;--img-size:${effectiveImageSize}px;--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px;--hub-card-border-color:${cardBorderColor};--hub-card-border-width:${cardBorderWidth}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} ${c.compact ? 'compact' : ''}" style="--hub-radius:${c.radius}px;--img-size:${effectiveImageSize}px;--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px;--hub-card-border-color:${cardBorderColor};--hub-card-border-width:${cardBorderWidth}px;--hub-card-shadow:${cardShadow}">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
     // Rendering must not jump the horizontal strips back to day one.
     const timelineOffset = this.shadowRoot.querySelector('.timeline')?.scrollLeft || 0;
     const wasteOffset = this.shadowRoot.querySelector('.waste-row')?.scrollLeft || 0;

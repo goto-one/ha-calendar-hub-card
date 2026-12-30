@@ -24,13 +24,14 @@ ha-card {
   border: var(--hub-card-border-width,1px) solid var(--hub-card-border-color,var(--ha-card-border-color,rgba(150,160,175,.28)));
   background: var(--ha-card-background,var(--card-background-color,#202630));
   color: var(--primary-text-color,#e5e9f2);
-  box-shadow: var(--ha-card-box-shadow,0 2px 6px rgba(0,0,0,.12));
+  /* A visible external shadow is essential on transparent, patterned dashboards.
+   * Use a dedicated setting instead of silently turning off the HA card shadow. */
+  box-shadow: var(--hub-card-shadow,0 2px 10px rgba(0,0,0,.42));
 }
 
 ha-card.transparent {
   background: transparent;
-  box-shadow: none;
-  /* A transparent surface may still have the same outer border as other HA cards. */
+  /* Preserve the outer border AND shadow. Transparency affects only the fill. */
 }
 
 ha-card.gradient {

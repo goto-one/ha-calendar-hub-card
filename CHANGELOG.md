@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-alpha.6 – 2026-12-30
+
+- Fix a real transparent-card framing bug: alpha.5 explicitly disabled the card shadow whenever `background: transparent` was selected.
+- Keep an outer drop shadow around transparent cards (separately configurable as soft/theme/none).
+- Make the theme-based border visible on custom dark dashboards, even when `--ha-card-border-color` is transparent, by blending in a neutral border tint.
+- Add **Design → Outer card frame → Shadow** to the visual editor. Preserve all existing YAML: old configurations get the new soft shadow by default.
+- Add tests for border/shadow modes, legacy config and transparent theme borders; verify in offline Chromium with deliberately transparent theme-border variables.
+
 ## 0.1.0-alpha.5 – 2026-12-30
 
 - Add a configurable border around the entire card, defaulting to the Home Assistant theme color, including transparent backgrounds.

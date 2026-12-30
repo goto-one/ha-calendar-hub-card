@@ -1,32 +1,45 @@
-# HA Calendar Hub Card – Update auf v0.1.0-alpha.5
+# HA Calendar Hub Card – Update auf v0.1.0-alpha.6
 
-## Aktualisierung über GitHub und HACS
+## Was wurde korrigiert?
 
-Die Dateien aus dem Alpha-5-ZIP in das **bestehende** GitHub-Repository kopieren. Den vorhandenen `.git`-Ordner nicht löschen. In GitHub Desktop committen und nach `main` pushen. Anschließend aus dem Repository-Ordner:
+Bei Alpha 5 wurde im transparenten Modus durch `box-shadow: none` der Schatten **der gesamten Karte** ausgeschaltet. Zudem konnte der Wert `--ha-card-border-color` im verwendeten Home-Assistant-Theme sehr dunkel oder vollständig transparent sein. Dadurch sah die Card fast rahmenlos aus, obwohl `card_border_width: 1` gesetzt war.
 
-```bash
-git tag -a v0.1.0-alpha.5 -m "HA Calendar Hub Card alpha.5"
-git push origin v0.1.0-alpha.5
+**Alpha 6 korrigiert beide Ursachen:** Der Außenrahmen bekommt einen sichtbaren Kontrast und der transparente Hintergrund schaltet den Außenschatten nicht mehr ab. Über **Editor → Design → Außenrahmen der gesamten Card → Außenschatten** stehen die Modi **Dezent / Theme / Ohne Schatten** zur Verfügung.
+
+## Empfohlene YAML-Einstellungen für das lila Dashboard
+
+Die übrige vorhandene Konfiguration nicht ersetzen; nur diese Werte entsprechend setzen bzw. ergänzen:
+
+```yaml
+background: transparent
+surface_style: transparent
+card_border_mode: subtle
+card_border_width: 1
+card_shadow_mode: soft
+radius: 14
 ```
 
-Unter GitHub → Actions den Workflow `Validate and publish` kontrollieren und das Release-Asset `ha-calendar-hub-card.js` prüfen. HACS erkennt das Release im bereits hinterlegten Custom Dashboard Repository. Danach Home Assistant und Browser-Cache/Ressourcen neu laden.
+`radius: 14` sorgt für ähnlich gerundete Ecken wie bei den benachbarten Room-Climate-Cards. Der bisherige Wert `radius: 5` bleibt weiterhin gültig, hat aber deutlich kantigere Ecken. `card_border_mode: theme` funktioniert in Alpha 6 ebenfalls mit verbessertem Kontrast. Es sind keine `card_mod`-Styles nötig.
 
-## Einstellungen
+## Installation/Update per GitHub und HACS
 
-**Bestehende Lovelace-YAML bleibt gültig.** Neu im grafischen Editor unter **Design → Außenrahmen der gesamten Card**:
+1. Das vollständige Alpha-6-ZIP entpacken und seinen Inhalt in das **bestehende** GitHub-Repository übernehmen, ohne den `.git`-Ordner zu entfernen.
+2. In GitHub Desktop die Änderungen mit der mitgelieferten englischen Summary und Description committen und nach `main` pushen.
+3. Git Bash im Repository-Ordner öffnen und das neue Release taggen:
 
-- Home-Assistant-Theme (Standard, 1 px): farblich passend zu anderen HA-Karten.
-- Dezent / grau: neutrale Kontur.
-- Eigene Farbe: frei wählbare Rahmenfarbe.
-- Kein Außenrahmen.
-- Rahmenstärke (0–5 px), sofern aktiviert.
+```bash
+git tag -a v0.1.0-alpha.6 -m "HA Calendar Hub Card alpha.6"
+git push origin v0.1.0-alpha.6
+```
 
-Der Außenrahmen ist unabhängig vom Rahmen der Mülltonnen-Kacheln und bleibt auch beim transparenten Hintergrund sichtbar.
+4. Den GitHub-Workflow `Validate and publish` und das Release-Asset `ha-calendar-hub-card.js` prüfen.
+5. Das Update im bestehenden benutzerdefinierten HACS-Dashboard-Repository installieren und Home Assistant bzw. Browserressourcen neu laden.
 
-## Unregelmäßiges Springen des Dashboards
+Für einen manuellen Funktionstest liegt auch die fertig gebaute `ha-calendar-hub-card.js` bei.
 
-Alpha 5 vermeidet den unnötigen Komplettaustausch unveränderter DOM-Inhalte und deaktiviert Scroll-Anchoring für die Card. Dadurch sollen die auffälligen vertikalen Seitensprünge reduziert beziehungsweise verhindert werden. **Dies ist eine technisch begründete Korrektur, aber noch keine Bestätigung in deinem realen Home Assistant.** Wenn es weiter springt, bitte einen kurzen Bildschirmmitschnitt und die Browser-Konsole bei einem Sprung erfassen. Echte Änderungen der Anzahl angezeigter Termine können weiterhin die Kartenhöhe verändern.
+## Kompatibilität und Tests
 
-## Tests
-
-`npm run check` führt Syntaxprüfung, Build und automatisierte Regressionstests aus. Der Release-Build enthält weiterhin Grafiken und Styles in einer einzelnen JS-Datei.
+- Vorhandene Kalender, Müllregeln, Prozentgrößen und YAML-Einstellungen bleiben erhalten.
+- `npm run check`: 20 von 20 automatisierten Tests erfolgreich; Syntax- und Buildprüfung ebenfalls erfolgreich.
+- Die transparente Rahmen-/Schattenkonfiguration wurde in einer echten Offline-Chromium-Ansicht überprüft. Die Datei `design/alpha6-visible-frame-dark.png` zeigt dieses Ergebnis.
+- Ein Test innerhalb der tatsächlichen HA-Installation ist noch offen.

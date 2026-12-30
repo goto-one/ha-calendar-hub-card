@@ -1,26 +1,26 @@
-# v0.1.0-alpha.5 – Outer card border and dashboard stability
+# v0.1.0-alpha.6 – Visible outer frame on transparent dashboards
 
 ## GitHub Desktop Summary
 
-Add theme-matched outer border and prevent redundant card rerenders
+Fix transparent card outer frame and add configurable shadow
 
 ## GitHub Desktop Description
 
-- Add a configurable outer border to the complete card, including transparent backgrounds.
-- Default the border to the Home Assistant theme for visual consistency with other dashboard cards.
-- Support subtle gray, custom-color and borderless modes with adjustable width.
-- Avoid rewriting the entire Shadow DOM when the card markup has not changed.
-- Stop calendar entity state notifications from triggering unnecessary full card renders.
-- Disable scroll anchoring inside the card to reduce irregular dashboard page jumps.
-- Preserve all existing calendar, waste-image and editor settings.
-- Extend regression tests for border settings and render stability.
-- Update the German installation guide and development notes.
+- Fix the transparent background rule that unintentionally removed the entire card shadow.
+- Retain the outer frame while keeping the card interior fully transparent.
+- Improve theme border contrast when Home Assistant themes define a transparent or barely visible border.
+- Add three outer-shadow modes: soft (default), theme, and none.
+- Provide the new setting directly in the visual configuration editor.
+- Preserve existing calendar, waste, title, timeline and transparency settings.
+- Add regression tests for border and shadow behavior with legacy YAML configuration.
+- Pass 20 automated Node tests and offline Chromium verification, including deliberately transparent theme borders.
+- Update documentation, screenshots and installation instructions.
 
 ## Publish tag after pushing main
 
 ```bash
-git tag -a v0.1.0-alpha.5 -m "HA Calendar Hub Card alpha.5"
-git push origin v0.1.0-alpha.5
+git tag -a v0.1.0-alpha.6 -m "HA Calendar Hub Card alpha.6"
+git push origin v0.1.0-alpha.6
 ```
 
-Real Home Assistant verification is still required: a normal browser smoke test cannot definitively confirm the page-jump fix across all dashboards.
+This change is verified in the offline browser/demo only. Exact appearance in the user's Home Assistant theme still requires a real dashboard check.
