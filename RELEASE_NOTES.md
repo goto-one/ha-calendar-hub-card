@@ -1,28 +1,28 @@
-# v0.1.0-alpha.10 – Balanced dashboard typography
+# v0.1.0-alpha.11 – Refined date typography
 
 ## GitHub Desktop Summary
 
-Balance agenda typography and improve eight-day timeline readability
+Refine agenda and timeline date typography for dashboard harmony
 
 ## GitHub Desktop Description
 
-- Adjust the agenda's Balanced preset to 52px rows with 46px centered date stamps.
-- Increase agenda title and metadata typography to 15px and 12.5px for readability in real dashboards.
-- Refine event icon alignment and spacing while preserving Compact and Comfortable presets.
-- Show eight responsive square days by default, with 18px date numbers and 11px weekdays on standard-width cards.
-- Add container-aware typography for narrow 44px tiles without losing mobile touch targets.
-- Keep the 14-day swipeable lookahead and existing calendar interactions unchanged.
-- Preserve explicitly saved visible-day settings (for example 9 days in existing alpha.9 cards).
-- Preserve the live-confirmed Room Temp & Humidity Card frame/shadow styling and permanently visible editor version.
-- Keep all waste artwork, calendar data handling, and editable appearance options unchanged.
-- Pass 30 Node tests and Chromium layout, editor, desktop and touch checks.
-- Refresh screenshots, QA notes, and instructions.
+- Refine the date badges on agenda entries with a slightly wider 49px date field.
+- Use lighter 14.5px tabular date figures and clearer 11px weekday captions in the agenda.
+- Adjust timeline day numbers to 17px semibold with 11.5px weekday labels.
+- Improve proportions for both compact and comfortable agenda density presets.
+- Keep eight square timeline days visible by default without changing the 14-day swipeable range.
+- Preserve saved calendar settings, waste artwork and swipe or drag behavior.
+- Preserve the verified Room Temp & Humidity Card outer border/shadow implementation.
+- Keep the installed version visible on every graphical editor tab.
+- Replace hard-coded version assertions in tests with checks against package.json.
+- Pass 32 automated Node regression tests and offline Chromium desktop/mobile/touch checks.
+- Refresh the comparison screenshot, QA report and installation instructions.
 
 ## Git Bash – tag and push after publishing main
 
 ```bash
-git tag -a v0.1.0-alpha.10 -m "HA Calendar Hub Card alpha.10"
-git push origin v0.1.0-alpha.10
+git tag -a v0.1.0-alpha.11 -m "HA Calendar Hub Card alpha.11"
+git push origin v0.1.0-alpha.11
 ```
 
-This is a custom HACS Dashboard repository release. The live Home Assistant test of alpha.10 is still pending.
+This is a custom HACS Dashboard repository release. The live Home Assistant test of alpha.11 is still pending.

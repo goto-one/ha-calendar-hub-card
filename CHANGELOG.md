@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.11 – 2026-12-30
+
+### Date typography polish
+
+- Keep the alpha.10 agenda typography, 52px balanced rows, calendar logic and all artwork unchanged.
+- Refine the vertical date field from 46px to 49px wide (46px high), set weekday labels to 11px, and use 14.5px/600-weight tabular date figures instead of 15px/700.
+- Make square timeline date numbers 17px/600-weight (previously 18px/700), with slightly more readable 11.5px weekday labels; tune the 44px narrow-tile typography without changing touch targets.
+- Apply proportional date-field widths to the Compact and Comfortable density presets.
+- Preserve explicitly saved visible-day settings and recommend eight simultaneous days for a typical dashboard column.
+- Retain the live-confirmed Room Temp & Humidity Card outer-frame/shadow parity and permanent editor version on all tabs.
+- Pass 32 Node regression tests and offline Chromium desktop/mobile/touch checks; verify date text fits and no horizontal document overflow occurs.
+
+
 ## 0.1.0-alpha.10 – 2026-12-30
 
 - Rebalance typography after reviewing the complete main Home Assistant dashboard: 52px **Balanced** agenda rows with 46px date stamps, 15px event titles and 12.5px event details.

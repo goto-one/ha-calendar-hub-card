@@ -1,60 +1,42 @@
-# QA Report – v0.1.0-alpha.10
+# QA Report – v0.1.0-alpha.11
 
 ## Scope
 
-Visual refinement of the agenda and timeline proportions based on the full Home Assistant dashboard screenshot. All other Calendar Hub features and the confirmed Room Temp & Humidity Card border/shadow implementation remain unchanged.
+Targeted refinement of agenda date badges and horizontal day numbers based on the full Home Assistant dashboard screenshot. All HA calendar logic, artwork, editor settings and the proven Room Temp & Humidity Card frame/shadow styling are unchanged.
 
 ## Automated checks
 
-`npm run check` (Node 22-compatible, no external dependencies):
+`npm run check`: syntax validation, self-contained build with six embedded transparent PNGs, built JavaScript syntax verification, **32/32 passing Node regression tests**. Tests cover backwards compatibility, event classification, image fallback, persistent editor version, eight-day timeline and the newly adjusted numeric CSS.
 
-- `npm run lint`: syntax checks of the card, editor, helpers, entrypoint and build tool.
-- `npm run build`: self-contained JavaScript including six transparent PNGs.
-- `node --check ha-calendar-hub-card.js`: built bundle valid.
-- `npm run test`: **30/30** successful regression checks, including old and new visual settings, HA event handling, image fallbacks, YAML compatibility and permanent editor version.
+## Offline Chromium, actual distributable JavaScript
 
-## Real-browser measurements
+Run `python tools/qa-browser-alpha11.py` after `npm run build`. The demo uses sample events, **not live Home Assistant data**.
 
-`python tools/qa-browser-alpha10.py` with offline Chromium and the actual generated HACS bundle (`dist/ha-calendar-hub-card.js`). Calendar entries are demo data, not from a live Home Assistant account.
-
-**Desktop** (450px wide card, 1200px viewport):
+Desktop configuration: 450px card width, 1200px browser viewport, eight target visible days, 14-day timeline range, Balanced agenda layout.
 
 | Property | Measured |
 |---|---:|
-| Complete day squares visible | **8** |
-| Day square width x height | **49 x 49px** |
-| Total timeline days loaded | **14** |
-| Balanced agenda row height | **52px** |
-| Compact agenda row height | **44px** |
-| Comfortable agenda row height | **60px** |
-| When target is 7 visible days | **56.56px** wide |
-| Agenda title / details font | **15 / 12.5px** |
-| Timeline number font | **18px** |
-| Outer card border (Room match) | **0px** |
-| Outer card radius (Room match) | **12px** |
-| Shadow (Room match) | **`0 0 5px black`** |
+| Complete day squares visible | 8 |
+| Day square size | 49 x 49px |
+| Balanced agenda row height | 52px |
+| Agenda date field | 49 x 46px |
+| Agenda date number | 14.5px / weight 600, tabular figures |
+| Agenda weekday | 11px |
+| Agenda title / details | 15px / 12.5px (unchanged) |
+| Timeline number | 17px / weight 600, tabular figures |
+| Timeline weekday | 11.5px |
+| Agenda Compact / Comfortable row heights | 44 / 60px |
+| Outer card border and radius | 0px / 12px (Room parity) |
+| Shadow | 0 0 5px black (Room parity) |
 
-**Mobile** (390px viewport, 324px timeline width):
+Additional assertions: date numbers fit within badge boundaries, no JavaScript page errors, live density/editor updates work, permanent version matches `package.json` in both editor tabs.
 
-- Day squares remain square and at least **44px** wide; six fit completely.
-- The narrow-day CSS container query adjusts typography, not touch target size.
-- No document-level horizontal overflow.
-- Simulated native finger swipe scrolled the timeline while keeping day selection empty.
-- No uncaught JavaScript errors observed in the desktop/editor/mobile runs.
+Mobile: 390px viewport, minimum 44px square day targets; no document-level horizontal overflow. Native touch scrolling changed scrollLeft by 193px with no accidental selected date. Full visual results are in `design/alpha11-refined-purple.png`, `design/alpha11-mobile.png` and `design/alpha10-vs-alpha11.png`.
 
-## Compatibility
+## Existing configurations
 
-- Alpha.7's physically identical Room Temp & Humidity border/shadow CSS preserved.
-- Calendar loading, waste illustrations, selection logic, editor configuration and touch scrolling preserved.
-- If alpha.9 users previously saved `timeline_visible_days: 9`, their explicit selection remains **9** after updating. To use the new balanced default, choose **8** in the visual editor (or YAML).
-
-## Screenshot artifacts
-
-- `design/alpha10-refined-purple.png` – alpha.10 offline card, 450px width, readable balanced agenda rows.
-- `design/alpha9-vs-alpha10.png` – side-by-side offline rendering with the same demo events and card width.
-- `design/alpha10-mobile.png` – touch-sized narrow layout.
-- `design/alpha10-editor-settings.png` – editor controls.
+Explicitly saved `timeline_visible_days: 9` continues to mean nine visible days; the default and recommended value is eight. All existing calendar and waste configuration properties are kept. Installed-version visibility in the editor is permanent.
 
 ## Live Home Assistant verification
 
-User explicitly confirmed alpha.7 outer-frame parity in the real HA dashboard and provided an alpha.9 dashboard screenshot to guide this design correction. **Alpha.10 has passed offline tests but is not yet confirmed on the user's actual Home Assistant installation.**
+User confirmed the alpha.7 Room-style outer frame in the real dashboard and supplied an alpha.10 dashboard screenshot guiding alpha.11. **Alpha.11 is verified offline but not yet confirmed in the live Home Assistant instance.**
