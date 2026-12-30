@@ -1,5 +1,5 @@
 /* HA Calendar Hub - pure configuration, calendar and event helpers. */
-const VERSION = '0.1.0-alpha.1';
+const VERSION = '0.1.0-alpha.2';
 const WASTE_PRESETS = [
   { id: 'bio',        label: 'Biomüll',     patterns: 'bio,biotonne,biomüll,organic',          image: 'builtin:bio',        icon: 'mdi:leaf',                  color: '#986338', enabled: true },
   { id: 'rest',       label: 'Restmüll',    patterns: 'rest,restabfall,restmüll',             image: 'builtin:rest',       icon: 'mdi:delete',                color: '#87909b', enabled: true },
@@ -18,7 +18,7 @@ const DEFAULT_CONFIG = {
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
   waste_show_in_agenda: false, hide_today_waste_after: '10:00',
   refresh_seconds: 60, compact: false, image_size: 90,
-  background: 'theme', radius: 16,
+  background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
 };
 function copy(x) { return JSON.parse(JSON.stringify(x)); }
@@ -30,6 +30,7 @@ function normalizeConfig(raw) {
     c[k] = Math.min(max,Math.max(min,Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
   }
   c.background = ['theme','transparent','gradient'].includes(c.background) ? c.background : 'theme';
+  c.surface_style = ['transparent','subtle','theme'].includes(c.surface_style) ? c.surface_style : 'transparent';
   return c;
 }
 const htmlentities = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };

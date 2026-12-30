@@ -2,27 +2,29 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Visual concept preview – not an actual Home Assistant screenshot](design/preview-concept.png)
+![Actual offline preview with transparent tiles on a colorful theme](design/demo-purple-alpha2.png)
 
-> The illustration above is a **design concept**, not a captured Home Assistant screenshot. Actual UI may vary.
+[View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
 
-> **Status: v0.1.0-alpha.1 — first functional test build.** The offline demonstration and JavaScript tests are supplied. A live Home Assistant/HACS installation has not yet been verified; please report compatibility issues before relying on the card.
+> The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
+
+> **Status: v0.1.0-alpha.2.** Alpha.1 has been exercised by the project owner in Home Assistant. The updated alpha.2 build passed automated tests and local browser QA (mouse dragging and emulated touch swiping), but still needs to be validated inside Home Assistant.
 
 ## What is included?
 
 - **Agenda:** Combine any number of `calendar.*` entities; sort upcoming entries chronologically; show all-day and timed events, birthdays and holiday icons, and a real today/no-events status.
 - **Waste collection:** Recognize configurable event-title patterns in any selected calendar; display the next pickup of each waste category in chronological order with relative countdown and date. The time after which today's pickup disappears is configurable.
-- **Original artwork:** Six coordinated, independently AI-generated waste images in transparent PNG format: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
+- **Original artwork:** Six freshly generated coordinated waste images with genuine-alpha transparent PNG files: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
 - **Custom images:** Choose a built-in illustration, use a `/local/` or HTTP(S) image URL, **or upload a PNG/JPEG/WebP in the editor**. Uploaded files are resized to fit 512 pixels and stored as a WebP data URL in the Lovelace card config. MDI icons are available as fallbacks or an intentional icon-only mode.
-- **Timeline:** Configurable number of square day tiles (default 14), with event icons, color-coded markers and a click-to-filter interaction.
+- **Timeline:** Configurable number of **square** day tiles (default 14), with event icons, color-coded markers, native touch swiping, mouse drag scrolling without a visible scrollbar, and a click-to-filter interaction. Scroll position survives updates.
 - **Visual editor:** Add/remove calendars, toggle their involvement in the agenda, timeline and waste detection; customize event rules, artwork, layout and appearance.
-- **Home Assistant themes:** Follow theme variables, use a transparent card or an optional subtle gradient; configurable image size and card corner radius.
+- **Home Assistant themes:** Follow theme variables, use a transparent card or optional subtle gradient; **choose a separate transparent / subtle / theme background for the inner event, waste and day tiles**, and configure image size and corner radius.
 - **Standalone:** No dependency on Mushroom, Trash Card, Card Mod, or a separate HA integration.
 
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.1`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.2`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -62,6 +64,8 @@ Use the visual editor to select calendar entities and configure waste categories
 | Refresh interval | 60 seconds |
 | Built-in waste images | 6 transparent graphics |
 | Theme mode | Native theme |
+| Inner event/waste/day surfaces | Fully transparent (changeable in visual editor) |
+| Timeline scrolling | Native touch swipe and desktop mouse drag, scrollbar hidden |
 
 ## Visual editor
 
@@ -73,7 +77,7 @@ The editor has four panels:
 
 **Display:** Enable/disable agenda, waste and timeline individually. Set each range, entry limit, "today" cut-off time, polling interval, and show-or-hide waste events in the general agenda.
 
-**Design:** Set title, theme / transparent / gradient background, card corner radius, image size, compact mode.
+**Design:** Set title, theme / transparent / gradient card background, **fully transparent / subtly tinted / theme tile surfaces**, card corner radius, image size and compact mode. With an existing alpha.1 YAML configuration, transparent surfaces are automatically the default.
 
 Custom image files uploaded via the editor **are embedded in that dashboard configuration**. This supports a pure-editor workflow without a storage integration. To keep the configuration smaller, use a `/local/` image URL for many large custom images. For local images, upload the file separately to `config/www/`.
 
@@ -111,17 +115,19 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `src/editor.js`: complete visual editor and custom image upload
 - `src/main.js`: custom element registration
 - `assets/waste/`: original transparent artwork
+- `design/waste-source-alpha-v2.png`: original six-bin artwork source with RGBA alpha
+- `tools/prepare-waste-assets.py`: reproducibly prepares six transparent PNGs from the artwork source (Pillow needed only for asset editing)
 - `tools/build.mjs`: self-contained JavaScript build
 - `tests/`: unit tests
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
 
-## Known limitations in this first alpha
+## Known limitations in alpha.2
 
 - Home Assistant runtime and exact version compatibility still require validation on a real installation. Calendar interfaces can differ across releases.
 - No dedicated built-in HA media browser integration yet. Editor upload and URL/image paths are implemented.
 - Event classification is pattern-based; complex semantic categories, event editing and notification automations are out of scope.
-- Images are extracted from original AI-generated concept artwork; transparent PNGs are checked on colored surfaces, but additional artwork refinement is welcome.
+- The six revised images are generated specifically for the project and exported from an original RGBA source, not cut out from opaque third-party photos. Review on other device themes is still welcome.
 
 ## License
 

@@ -8,7 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const registry=new Map();
 const customElements={get:x=>registry.get(x),define:(x,cls)=>registry.set(x,cls)};
 class MockHTMLElement {
-  attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelectorAll(){return []}};return this.shadowRoot;}
+  attachShadow(){this.shadowRoot={innerHTML:'',addEventListener(){},querySelector(){return null},querySelectorAll(){return []}};return this.shadowRoot;}
   get isConnected(){return false;}
   dispatchEvent(){}
 }
@@ -35,6 +35,10 @@ test('card registers and renders complete layout, including embedded PNG',async(
   assert.ok(html.includes('Biomüll'), 'Waste tile must render');
   assert.ok(html.includes('data:image/png;base64,'), 'Transparent bin must be embedded');
   assert.ok(html.includes('data-day='), 'Interactive timeline days must render');
+  assert.ok(html.includes('tiles-transparent'), 'Transparent subtiles must be the default');
+  assert.ok(html.includes('scrollbar-width:none'), 'Timeline must hide visible scrollbar');
+  assert.ok(html.includes('touch-action:pan-x pan-y'), 'Touch panning must be enabled');
+  assert.ok(html.includes('wischbar'), 'Swipe affordance must replace scrollbar label');
 });
 test('editor has all four tabs and shows discovered calendar entity',()=>{
   const editor=new E();
@@ -46,4 +50,6 @@ test('editor has all four tabs and shows discovered calendar entity',()=>{
   assert.ok(html.includes('data-tab="waste"'));
   assert.ok(html.includes('data-tab="display"'));
   assert.ok(html.includes('data-tab="design"'));
+  editor._tab='design';editor._render();
+  assert.ok(editor.shadowRoot.innerHTML.includes('data-path="surface_style"')); 
 });

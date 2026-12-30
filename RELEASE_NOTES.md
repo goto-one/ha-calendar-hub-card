@@ -1,41 +1,52 @@
-# v0.1.0-alpha.1 – First functional alpha
+# v0.1.0-alpha.2 – Transparent surfaces, refined artwork and touch timeline
 
-## GitHub Desktop Summary
+## GitHub Desktop Summary (English)
 
-`Add Calendar Hub Card alpha with agenda, waste images, timeline and visual editor`
+`Refine transparent card surfaces, waste artwork and swipeable calendar timeline`
 
-## GitHub Desktop Description
+## GitHub Desktop Description (English)
 
-- Add a standalone Lovelace card supporting multiple Home Assistant calendar entities.
-- Implement the upcoming-events agenda, today status, waste pickup countdowns and a scrollable day timeline.
-- Include six original transparent waste-bin/bag illustrations, displayed with per-category labels and fallback MDI icons.
-- Provide a four-tab visual configuration editor covering calendars, waste matching, custom image upload, display and theme settings.
-- Add dependency-free build tooling, automated tests, offline interactive demo and custom HACS repository metadata.
-- Add GitHub Actions to validate main and publish tagged releases with a single JavaScript asset.
+- Make agenda rows, date blocks, waste pickup tiles and calendar day cells genuinely transparent by default, including on colorful dashboard backgrounds.
+- Add a visual editor control for transparent, subtly tinted, or theme-colored inner surfaces, without requiring YAML changes.
+- Replace all six default waste illustrations with newly generated, genuine-alpha PNG assets in a coordinated left-facing 3D perspective.
+- Improve the pictograms printed on the bins and remove the bright edge artifacts caused by the former extraction method.
+- Allow native horizontal finger swiping on mobile devices and mouse dragging on desktops, without visible timeline/waste scrollbars.
+- Keep day selection working after dragging and preserve the horizontal scroll position when the card re-renders.
+- Use square day tiles and fix an offline-demo layout overflow on narrow screens.
+- Add updated PNG source plate, transparent asset regeneration script, artwork QA and screenshots from the actual offline card.
+- Keep compatibility with existing alpha.1 calendar and waste-type configurations; bump version to v0.1.0-alpha.2.
 
-## Git Bash – create / publish repository
+## Git Bash – existing repository (recommended)
 
-Use this once from the extracted project directory, after creating the empty `goto-one/ha-calendar-hub-card` GitHub repository:
+In the existing `ha-calendar-hub-card` clone, update or replace the project files from the alpha.2 ZIP, **keeping the `.git` directory**.
+
+```bash
+git status
+git add -A
+git commit -m "Refine Calendar Hub UI and swipe gestures in alpha.2"
+git push origin main
+git tag -a v0.1.0-alpha.2 -m "Calendar Hub Card alpha.2"
+git push origin v0.1.0-alpha.2
+```
+
+GitHub Actions runs the checks and creates the alpha.2 release with `ha-calendar-hub-card.js` attached. Custom HACS users will then see a new version, though browser resource refresh/caching may cause a delay.
+
+## Git Bash – only for a brand-new repository
+
+After creating an empty public GitHub repository at `https://github.com/goto-one/ha-calendar-hub-card`, run these commands from the extracted ZIP folder:
 
 ```bash
 git init
 git branch -M main
-git add .
-git commit -m "Add HA Calendar Hub Card v0.1.0-alpha.1"
+git add -A
+git commit -m "Add HA Calendar Hub Card v0.1.0-alpha.2"
 git remote add origin https://github.com/goto-one/ha-calendar-hub-card.git
 git push -u origin main
+git tag -a v0.1.0-alpha.2 -m "Calendar Hub Card alpha.2"
+git push origin v0.1.0-alpha.2
 ```
 
-If the repository is already initialized, **do not** repeat `git init` or `git remote add`.
-
-## Git Bash – release tag and push
-
-```bash
-git tag -a v0.1.0-alpha.1 -m "First functional Calendar Hub alpha"
-git push origin v0.1.0-alpha.1
-```
-
-GitHub Actions will run `npm run check` and publish a GitHub Release with `ha-calendar-hub-card.js` attached. Custom HACS users can then install and update the card.
+Do **not** run the repository initialization commands again when the repo already exists.
 
 ## Verification
 
@@ -43,6 +54,6 @@ GitHub Actions will run `npm run check` and publish a GitHub Release with `ha-ca
 npm run check
 ```
 
-Expected results: `ha-calendar-hub-card.js` builds, `node --check` passes, and all unit tests pass.
+Expected: all 8 automated tests pass, syntax checks succeed and the single-file build is created. A separate local-browser QA has also verified transparent computed styles, six loaded images, desktop mouse dragging, day selection, persistence of timeline position and simulated mobile touch swiping.
 
-**Known gap:** No successful runtime validation inside a real Home Assistant installation has been performed yet. Keep your existing calendar setup during the initial test.
+**Note:** alpha.1 was tested by the project owner in Home Assistant. This specific alpha.2 update still needs an in-Home-Assistant test. Keep the existing Lovelace card config; `surface_style` defaults to `transparent` automatically.

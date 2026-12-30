@@ -10,7 +10,7 @@ for(const slug of imageNames){
 }
 const order=['core','card','editor','main'];
 const src=await Promise.all(order.map(x=>readFile(path.join(root,'src',`${x}.js`),'utf8')));
-const script=`/**\n * HA Calendar Hub Card - v0.1.0-alpha.1\n * Self-contained Home Assistant Lovelace card.\n * Project: https://github.com/goto-one/ha-calendar-hub-card\n * Includes original generated transparent waste-bin artwork.\n */\n(()=>{'use strict';\nconst WASTE_IMAGES=Object.freeze(${JSON.stringify(images)});\n${src.join('\n\n')}\n})();\n`;
+const script=`/**\n * HA Calendar Hub Card - v0.1.0-alpha.2\n * Self-contained Home Assistant Lovelace card.\n * Project: https://github.com/goto-one/ha-calendar-hub-card\n * Includes original generated transparent waste-bin artwork.\n */\n(()=>{'use strict';\nconst WASTE_IMAGES=Object.freeze(${JSON.stringify(images)});\n${src.join('\n\n')}\n})();\n`;
 await mkdir(path.join(root,'dist'),{recursive:true});
 await writeFile(path.join(root,'dist','ha-calendar-hub-card.js'),script);
 await writeFile(path.join(root,'ha-calendar-hub-card.js'),script);

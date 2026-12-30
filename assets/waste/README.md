@@ -1,9 +1,11 @@
-# Waste illustrations
+# Waste illustration library – alpha.2
 
-The six PNG graphics in this folder are generated specifically for the Calendar Hub Card project, rather than copied from third-party websites. The source material was a custom AI-generated concept plate created for this project. The images were cut out and processed to have genuine alpha transparency. Each bin shows an original simple category pictogram on its front.
+These six waste-bin/bag illustrations were purpose-generated for this project. They are **not copies of third-party internet images**. Original source: `design/waste-source-alpha-v2.png`, a single six-object sprite sheet with a *real RGBA alpha channel*.
 
-The bin orientation, size and lighting are intentionally coordinated. The build embeds their bytes as data URLs in `ha-calendar-hub-card.js`; users do not need to copy assets into `/local/`.
+Assets: `bio.png`, `rest.png`, `paper.png`, `yellow-bin.png`, `yellow-bag.png`, `glass.png`.
 
-`bio.png`, `rest.png`, `paper.png`, `yellow-bin.png`, `yellow-bag.png`, `glass.png`.
+All default illustrations are front-left-facing three-quarter renderings, with a coherent camera angle, lighting, proportions and pictograms printed onto their surfaces. The sack is deliberately a separate yellow-bag option. No background, checkerboard matte, external logo, or artificial rectangular color fill is baked into the PNGs.
 
-A local asset-extraction reference script is under `tools/extract-assets.py`. The source concept plate is supplied at `design/preview-concept.png` and is **not part of the production build**. Running the extraction script requires Python, Pillow, NumPy and OpenCV, but rebuilding the JS does not. Running `npm run build` only uses the six committed PNG files.
+The `tools/prepare-waste-assets.py` script crops and re-centers these six sprites into equal-size 480x480 transparent PNG files using Pillow. It also creates `design/waste-transparency-QA-v2.jpg` for visual QA against contrasting theme backgrounds. **Running the card build does not require Python or Pillow**; committed PNGs are directly embedded by `tools/build.mjs` into the release JS.
+
+User supplied images always take precedence when configured; the built-in illustration and then the configured MDI icon provide fallback behavior.

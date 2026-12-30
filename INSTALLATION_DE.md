@@ -1,60 +1,69 @@
-# Erste Testversion installieren (Deutsch)
+# HA Calendar Hub Card – Installation und Update
 
-**Version:** `v0.1.0-alpha.1`
+**Version:** `v0.1.0-alpha.2`
 
-## 1. GitHub-Repository anlegen
+## 1. Wenn du Alpha 1 schon auf GitHub hast
 
-Erstelle auf GitHub ein **öffentliches, leeres** Repository mit dem Namen `ha-calendar-hub-card` unter deinem Account `goto-one`. Keine automatische README oder .gitignore erstellen, da beides im ZIP enthalten ist.
+**Kein neues Repository erstellen.** Die Dateien aus dem vollständigen ZIP in dein bestehendes lokales Repository `ha-calendar-hub-card` übernehmen. Den versteckten Ordner `.git` nicht löschen oder überschreiben.
 
-Entpacke das Projekt-ZIP in einen lokalen Ordner. Öffne diesen Ordner mit GitHub Desktop und veröffentliche das Repository. Alternativ nutze Git Bash (siehe `RELEASE_NOTES.md`).
+Danach in GitHub Desktop die Änderungen prüfen, mit den vorbereiteten englischen Texten aus `RELEASE_NOTES.md` committen und nach `main` pushen. In Git Bash anschließend aus dem Repository-Ordner:
 
-## 2. Erste Version veröffentlichen
+```bash
+git tag -a v0.1.0-alpha.2 -m "Calendar Hub Card alpha.2"
+git push origin v0.1.0-alpha.2
+```
 
-1. Alle Dateien committen und nach `main` pushen.
-2. In Git Bash ein Release-Tag setzen und pushen:
+Auf GitHub unter **Actions** den Workflow „Validate and publish“ prüfen. Im fertigen Release soll `ha-calendar-hub-card.js` enthalten sein. HACS erkennt das Update eines bereits eingerichteten benutzerdefinierten Repositories normalerweise über das neue GitHub-Release.
 
-   ```bash
-   git tag -a v0.1.0-alpha.1 -m "First Calendar Hub alpha"
-   git push origin v0.1.0-alpha.1
-   ```
+Wenn die neue Version in HA noch nicht angezeigt wird: HACS aktualisieren, Browser vollständig neu laden und bei Bedarf den Browser-Cache für die Dashboard-Ressource leeren. Versionshinweis unten rechts in der Karte: `0.1.0-alpha.2`.
 
-3. GitHub → **Actions**: Prüfen, ob der Workflow „Validate and publish“ erfolgreich ist.
-4. GitHub → **Releases**: Prüfen, ob `ha-calendar-hub-card.js` als Datei bereitsteht.
+## 2. Wenn du GitHub noch nicht eingerichtet hast
 
-## 3. In HACS einbinden
+Ein leeres öffentliches Repository `goto-one/ha-calendar-hub-card` erstellen und die Dateien aus dem ZIP hochladen. GitHub-Desktop-/Git-Bash-Befehle für eine Neuanlage stehen in `RELEASE_NOTES.md`.
 
-1. Home Assistant → HACS → Menü für **Benutzerdefinierte Repositories**.
-2. URL `https://github.com/goto-one/ha-calendar-hub-card` hinzufügen.
-3. Kategorie **Dashboard** auswählen.
-4. HA Calendar Hub Card installieren.
-5. Browser neu laden und Dashboard bearbeiten.
-6. Karte **HA Calendar Hub Card** hinzufügen.
-7. Im grafischen Editor die gewünschten Kalender und Müllabfuhr-Bezeichnungen auswählen.
+Anschließend HACS → Benutzerdefinierte Repositories → `https://github.com/goto-one/ha-calendar-hub-card` → Kategorie **Dashboard** hinzufügen, die Karte installieren und im Dashboard auswählen.
 
-## 4. Deine bisher verwendeten Kalender
+## 3. Bereits angelegte Kalender bleiben erhalten
 
-Folgende Entitäten aus der bestehenden Konfiguration können im Editor ausgewählt werden, **sofern sie in deinem Home Assistant vorhanden sind**:
+Die bisherige Lovelace-Konfiguration ist kompatibel. Kalender, Suchbegriffe, bestehende Benutzerbilder und die ausgewählten Abfallarten bleiben übernommen.
+
+Vorhandene Beispiel-Entitäten:
 
 - `calendar.deutschland_by`
 - `calendar.geburtstag`
 - `calendar.kalender`
 - `calendar.zeitumstellung`
 - `calendar.waste_collection_schedule_zaw_sr_straubing`
+- `calendar.f1_race_season_calendar`
 
-Die Müllabfuhr wird anhand von **Schlüsselwörtern im Ereignistitel** erkannt, z. B. „bio“ und „rest“. Die Tonne wird mit eigenem Bild und Countdown dargestellt.
+Es ist keine neue YAML-Eigenschaft erforderlich.
 
-## 5. Eigene Mülltonnenbilder
+## 4. Neu im grafischen Editor
 
-Im Editor unter **Müll** pro Abfallart auswählen:
+Unter **Design** befindet sich jetzt die Option **„Transparenz der Termin- und Tageskacheln“**:
 
-- **Mitgeliefertes Bild** (bereits transparent und in der Card enthalten)
-- **Eigenes Bild** → PNG/JPG/WebP über den Editor wählen; das Bild wird komprimiert und in der Dashboard-Konfiguration gespeichert.
-- **Nur Icon** → MDI-Fallback
+- **Vollständig transparent** (Standard): Termin-, Müll- und Tageskacheln haben keinen festen Hintergrund. Grenzen und farbige Markierungen bleiben erkennbar.
+- **Leicht getönt (transparent)**: sehr dezenter, teiltransparenter Hintergrund.
+- **Theme-Hintergrund**: klassische Hintergrundfarbe des HA-Themes.
 
-Alternativ kann ein Bildpfad aus `config/www/` wie `/local/meine-biotonne.png` hinterlegt werden. Mitgelieferte Standardbilder erfordern keinen manuellen Upload.
+`background: transparent` für die gesamte Karte kann unverändert bleiben. Die Unterkacheln verwenden ihren eigenen einstellbaren Stil.
 
-## 6. Ohne Home Assistant vorab ansehen
+## 5. Neue Mülltonnenbilder
 
-`demo/index.html` aus dem entpackten ZIP öffnen. Die Beispieltermine sind fiktiv, aber die verwendete Karten- und Editor-Implementierung ist die echte JavaScript-Version.
+Alle sechs Standardmotive (Bio, Rest, Papier, Gelbe Tonne, Gelber Sack, Glas) wurden ersetzt. Sie haben echtes Alpha, eine gleichmäßige linksgerichtete Perspektive und passend aufgebrachte Symbole. Sie sind automatisch in der JS-Datei enthalten; du brauchst keine Assets manuell kopieren.
 
-**Wichtig:** Das ist ein erster Alpha-Stand. Die automatisierten Kernlogik-Tests laufen durch; der praktische Test in deiner HA-Installation steht noch aus. Bitte die alte Karte zunächst behalten, bis dieser Test erfolgreich war.
+Eigene Bilder funktionieren unverändert weiter. Im Editor pro Abfallart auswählen: mitgeliefertes Bild, eigenständiger Upload beziehungsweise `/local/...`-Bildpfad oder nur MDI-Icon.
+
+## 6. Wischbare Tagesleiste
+
+- Am Handy/Tablet horizontal mit dem Finger wischen.
+- Am Desktop bei gedrückter linker Maustaste nach links oder rechts ziehen.
+- Ein einfacher Klick auf einen Tag filtert weiter die obere Terminliste.
+- Es wird kein horizontaler Scrollbalken angezeigt.
+- Die aktuelle Position bleibt beim erneuten Rendern der Karte erhalten.
+
+## 7. Offline testen und Rückmeldung geben
+
+`demo/index.html` kann im Browser aus dem entpackten ZIP geöffnet werden. Termine und Abholdaten dort sind Demonstrationsdaten. Die Bildgrafiken und die Kartenkomponenten sind identisch zum Release-Build.
+
+Vor dem Update die bisherige Karte nicht löschen. Alpha.2 wurde automatisiert und im lokalen Browser getestet, aber noch nicht in deiner eigenen Home-Assistant-Installation bestätigt.

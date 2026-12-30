@@ -16,6 +16,8 @@ test('config default supports 6 supplied waste types and no yaml-only mandatory 
   assert.equal(config.waste_types.length,6);
   assert.equal(config.timeline_days,14);
   assert.equal(config.calendars[0].enabled,true);
+  assert.equal(config.surface_style,'transparent');
+  assert.equal(A.normalizeConfig({surface_style:'theme'}).surface_style,'theme');
 });
 test('all-day date is interpreted in local timezone, and end date is exclusive',()=>{
   const e=A.normalizeEvent({summary:'Neujahr',start:'2027-01-01',end:'2027-01-02'},'calendar.deutschland_by');
