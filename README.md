@@ -2,17 +2,19 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Offline Chromium: HA Calendar Hub next to the real Room Temp & Humidity Card v1.5.4 and its always-visible editor version](design/alpha7-room-parity-editor.png)
+![Offline Chromium: HA Calendar Hub alpha.8 with clean agenda rows and no right-side color bars](design/alpha8-agenda-without-bars.png)
+
+[Editor preview](design/alpha8-editor-preview.png) · [Previous appearance parity comparison](design/alpha7-room-parity-editor.png)
 
 [View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
 
 > The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
 
-> **Status: v0.1.0-alpha.7.** Previous versions were tested in Home Assistant. This release passes 23 Node tests plus a side-by-side, calculated-style Chromium comparison with the actual Room Temp & Humidity Card v1.5.4 source. Alpha.7 still needs to be verified in the live Home Assistant dashboard.
+> **Status: v0.1.0-alpha.8.** The user confirmed that the Room Temp & Humidity Card outer-frame parity from alpha.7 works in a real Home Assistant dashboard (30 December 2026). Alpha.8 passes **26 Node regression tests and an offline Chromium editor/gesture check**; the new right-hand accent option has not yet been verified in the live dashboard.
 
 ## What is included?
 
-- **Agenda:** Combine any number of `calendar.*` entities; sort upcoming entries chronologically; show all-day and timed events, birthdays and holiday icons, and a real today/no-events status.
+- **Agenda:** Combine any number of `calendar.*` entities; sort upcoming entries chronologically; show all-day and timed events, birthdays and holiday icons, and a real today/no-events status. Right-hand colored event strips are **off by default** and can be re-enabled in the visual editor without losing the colored event icons.
 - **Waste collection:** Recognize configurable event-title patterns in any selected calendar; display the next pickup of each waste category in chronological order with relative countdown and date. The time after which today's pickup disappears is configurable.
 - **Original artwork:** Six freshly generated coordinated waste images with genuine-alpha transparent PNG files: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
 - **Custom images:** Choose a built-in illustration, use a `/local/` or HTTP(S) image URL, **or upload a PNG/JPEG/WebP in the editor**. Uploaded files are resized to fit 512 pixels and stored as a WebP data URL in the Lovelace card config. MDI icons are available as fallbacks or an intentional icon-only mode.
@@ -26,7 +28,7 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.7`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.8`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -67,6 +69,7 @@ Use the visual editor to select calendar entities and configure waste categories
 | Built-in waste images | 6 transparent graphics |
 | Theme mode | Native theme |
 | Inner event/waste/day surfaces | Fully transparent (changeable in visual editor) |
+| Right-hand agenda event color bars | Hidden (`show_event_accents: false`), optionally shown via editor |
 | Timeline scrolling | Native touch swipe and desktop mouse drag, scrollbar hidden |
 
 ## Visual editor
@@ -77,9 +80,9 @@ The editor has four panels:
 
 **Waste:** Define labels, comma-separated title patterns, choose built-in imagery, upload a private image or use an image URL, select a fallback MDI icon and color. The yellow bag has its own illustration; it is disabled by default to avoid duplicate generic yellow-container matches.
 
-**Display:** Enable/disable agenda, waste and timeline individually. Set each range, entry limit, "today" cut-off time, polling interval, and show-or-hide waste events in the general agenda.
+**Display:** Enable/disable agenda, waste and timeline individually. Control the optional vertical event-color bars via **Anzeige → Terminliste**, edit/hide headings, choose visible waste tile details, set date ranges and entry limits, the pickup cut-off time, polling interval, and show/hide waste events in the agenda.
 
-**Design:** Choose theme / transparent / gradient background, **fully transparent / subtly tinted / theme tile surfaces**, image size (40–200%), the overall card radius, and the waste tile border mode (neutral / accent / custom / none), width and radius; the **outer card** has independent border mode, width, and soft/theme/none shadow settings. **Display** also includes editable, individually hideable headings and independent waste picture/name/countdown/date switches. The default inner surface style remains fully transparent. Waste tile borders are now separately configurable and neutral gray by default.
+**Design:** Set transparent / subtly tinted / theme tile surfaces, image size (40–200%), independently configured waste tile border mode/width/radius, and the **exact Room Temp & Humidity Card v1.5.4 appearance model** for the outer card: background and frame colors, independent opacities, border width, radius, and an optional `0 0 5px black` shadow. The default inner surfaces remain fully transparent.
 
 Custom image files uploaded via the editor **are embedded in that dashboard configuration**. This supports a pure-editor workflow without a storage integration. To keep the configuration smaller, use a `/local/` image URL for many large custom images. For local images, upload the file separately to `config/www/`.
 
@@ -100,7 +103,7 @@ Important implementation notes:
 
 Styles are maintained in `src/styles/card.css` and `src/styles/editor.css`, and are embedded automatically in the single distributable JavaScript at build time. `src/core.js` contains pure calendar/configuration functions; `src/card.js` and `src/editor.js` contain the card and the graphical editor. The build remains dependency-free. The release version is read from `package.json`.
 
-Run `npm run check` to syntax-check the sources, build the release JS and execute the **20 regression tests**. See `CONTRIBUTING.md` for the coding conventions and maintenance checklist.
+Run `npm run check` to syntax-check the sources, build the release JS and execute the **26 regression tests**. See `CONTRIBUTING.md` for the coding conventions and maintenance checklist.
 
 ## Offline demo
 
@@ -127,7 +130,7 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `design/waste-source-alpha-v2.png`: original six-bin artwork source with RGBA alpha
 - `tools/prepare-waste-assets.py`: reproducibly prepares six transparent PNGs from the artwork source (Pillow needed only for asset editing)
 - `tools/build.mjs`: self-contained JavaScript build
-- `tests/`: 23 automated regression tests
+- `tests/`: 26 automated regression tests
 - `CONTRIBUTING.md` and `.editorconfig`: code-style conventions and formatting settings
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
@@ -157,7 +160,7 @@ border_radius: 12
 show_shadow: true
 ```
 
-The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows `v0.1.0-alpha.7`; the existing `show_version` option only affects the optional card footer.
+The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows the current built version (`v0.1.0-alpha.8`); the existing `show_version` option only affects the optional card footer.
 
 **Migration:** Calendar entities, waste rules, imagery and layout options are unchanged. Existing `radius` values are retained as a fallback for the new `border_radius`; if `border_radius` is explicitly set, it takes precedence. The old guessed `card_border_mode`, `card_border_color`, `card_border_width`, and `card_shadow_mode` options are deprecated/ignored in favor of the exact Room model. If the old `card_shadow_mode` was `none`, it is mapped to `show_shadow: false` unless a new explicit `show_shadow` value is present. Remove old border options and save the desired appearance once in the editor.
 
@@ -175,3 +178,13 @@ Unchanged Shadow DOM content is still reused to minimize unexpected dashboard ju
 ## License
 
 MIT for repository source and original bundled graphics. This project is independent and is not affiliated with or endorsed by Home Assistant or any waste collection operator.
+
+## Alpha.8 event accent control
+
+To hide or show the colored vertical bars at the far right of each event row, use **Visual editor → Anzeige → Terminliste → Farbige Balken rechts neben Terminen anzeigen**. The corresponding optional YAML setting is:
+
+```yaml
+show_event_accents: false # default: clean event rows, icons still colored
+```
+
+Switch to `true` to restore the previous Alpha.7 appearance. This does **not** affect the colors of the event icons, the event classification, the trash bin illustrations, the timeline or the Room-Card-compatible outer shadow. Existing alpha.7 YAML configurations need no changes.

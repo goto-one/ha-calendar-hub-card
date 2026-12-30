@@ -14,6 +14,8 @@ const DEFAULT_CONFIG = {
   agenda_title: '', waste_title: '', timeline_title: '',
   show_agenda_title: true, show_waste_title: true, show_timeline_title: true,
   show_version: false,
+  // Optional right-hand color stripes on agenda entries. Icons retain their colors.
+  show_event_accents: false,
   calendars: [],
   waste_types: WASTE_PRESETS,
   show_agenda: true, show_waste: true, show_timeline: true,

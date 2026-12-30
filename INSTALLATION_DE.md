@@ -1,60 +1,45 @@
-# HA Calendar Hub Card – Update auf v0.1.0-alpha.7
+# HA Calendar Hub Card – Update auf v0.1.0-alpha.8
 
-## Warum Alpha 7 nötig war
+## Was ist neu?
 
-Der bisherige äußere Kalenderrahmen sah trotz mehrerer YAML-Anpassungen **nicht wie die Room Temp & Humidity Card** aus. Die Ursache: Alpha 5/6 simulierte eine mögliche HA-Theme-Kontur mit anderen Farben und einem anderen Schatten. Das entsprach nicht dem tatsächlichen Room-Card-Code.
+Die zusätzlichen senkrechten Farbbalken rechts neben den Terminen sind jetzt **standardmäßig ausgeblendet**. Die farbigen Termin-Icons bleiben erhalten.
 
-Für Alpha 7 wurde die originale `ha-room-temp-humidity-card` v1.5.4 aus dem Projekt herangezogen. Dort steht die Rahmenbreite standardmäßig auf **0 px**, während der Schatten **`0 0 5px black`** beträgt. Der visuelle Rahmen entsteht also hauptsächlich durch den Schatten.
+Im grafischen Editor unter **Anzeige → Terminliste → Farbige Balken rechts neben Terminen anzeigen** kann der Balken jederzeit wieder eingeschaltet werden. Die Vorschau wird sofort aktualisiert.
 
-Diese Regeln einschließlich der Home-Assistant-Rahmenvariablen sind jetzt in der Kalenderkarte identisch. Wir haben die berechneten CSS-Werte beider echten JavaScript-Cards im selben Chromium-Browser verglichen: Hintergrund, Rahmenbreite/-farbe, Eckenradius und Schatten stimmen bei gleichen Werten überein.
-
-## Versionsnummer im Editor
-
-Die Versionsnummer ist im grafischen Editor rechts oben jetzt **immer** sichtbar, in jedem Reiter. Sie wird direkt aus der `package.json` in den Build übernommen.
-
-`show_version: false` bleibt weiterhin gültig und blendet **nur** die Versionszeile in der sichtbaren Kalenderkarte aus. Es hat **keinen Einfluss auf den Editor**.
-
-## Empfohlene YAML (nur diese Optionen hinzufügen oder ersetzen)
+**Optional in YAML:**
 
 ```yaml
-# Wie Room Temp & Humidity Card v1.5.4
-background_color: '#000000'
-background_opacity: 0
-border_color: '#ffffff'
-border_opacity: 100
-border_width: 0
-border_radius: 12
-show_shadow: true
-
-# Die inneren Kacheln bleiben transparent
-surface_style: transparent
-
-# Versionszeile auf der fertigen Karte ist optional
-show_version: false
+show_event_accents: false  # Standard: keine Balken
 ```
 
-Alle Kalender, Müllregeln, Titel, Bildgrößen und Zeiträume behalten ihre bisherigen Einstellungen. **Alte äußere Rahmenparameter** (`card_border_mode`, `card_border_color`, `card_border_width`, `card_shadow_mode`) können aus der YAML entfernt werden. Sie wurden von der Room-Card-kompatiblen Darstellung abgelöst und haben keine Wirkung mehr. Ein bisheriges `radius: 14` wird als Übergangsregel verwendet, falls `border_radius` nicht gesetzt ist.
+`true` zeigt die bisherigen farbigen Balken wie in Alpha 7. Eine Änderung der bisherigen YAML ist **nicht erforderlich**.
 
-Die sieben neuen Erscheinungsoptionen können vollständig über **Grafischer Editor → Design → Hintergrund & Außenrahmen** geändert werden. Separate `card-mod`-CSS-Regeln sind nicht nötig.
+## Unverändert und wichtig
 
-## GitHub und HACS aktualisieren
+- Der **Außenrahmen und Schatten** entsprechen weiterhin der vom Nutzer getesteten Room Temp & Humidity Card, mit denselben Defaults: `background_opacity: 0`, `border_width: 0`, `border_radius: 12`, `show_shadow: true`. Frühere alpha.5/6 `card_border_*`-Werte werden nicht mehr verwendet.
+- Die **Versionsnummer ist in jedem Editor-Reiter dauerhaft sichtbar**, auch wenn `show_version: false` für die fertige Kalenderkarte gesetzt ist.
+- Alle Kalender, Mülltonnenbilder, Müllregeln, Countdown-Einstellungen und die per Finger wischbare Tagesleiste bleiben unverändert.
 
-1. Das vollständige Alpha-7-ZIP herunterladen, entpacken und den Inhalt in das bestehende GitHub-Repository kopieren (den Ordner `.git` nicht löschen).
-2. In GitHub Desktop die unten stehende englische Summary und Description aus `RELEASE_NOTES.md` verwenden, committen und nach `main` pushen.
-3. Anschließend in Git Bash:
+## Installation / Aktualisierung über GitHub und HACS
+
+1. Das vollständige Alpha-8-Repository-ZIP entpacken und alle Projektdateien ins bestehende GitHub-Repository übernehmen. Den vorhandenen `.git`-Ordner **nicht** entfernen.
+2. In GitHub Desktop committen und nach `main` pushen. Die fertigen englischen Texte stehen in `RELEASE_NOTES.md`.
+3. Git Bash im Repository-Ordner öffnen und den neuen Tag pushen:
 
 ```bash
-git tag -a v0.1.0-alpha.7 -m "HA Calendar Hub Card alpha.7"
-git push origin v0.1.0-alpha.7
+git tag -a v0.1.0-alpha.8 -m "HA Calendar Hub Card alpha.8"
+git push origin v0.1.0-alpha.8
 ```
 
-4. Den GitHub-Workflow **Validate and publish** prüfen und im neuen Release das Asset `ha-calendar-hub-card.js` kontrollieren.
-5. In Home Assistant das Update im bestehenden benutzerdefinierten HACS-Dashboard-Repository installieren und die Dashboard-Ressourcen aktualisieren (bei Bedarf Browsercache neu laden).
+4. Im GitHub-Reiter **Actions** den Workflow **Validate and publish** kontrollieren und im neuen Release das Asset `ha-calendar-hub-card.js` prüfen.
+5. In Home Assistant das Update der benutzerdefinierten HACS-Dashboard-Card installieren. Dashboard neu laden; bei Bedarf Browsercache leeren.
+6. Den grafischen Editor öffnen und die Versionsnummer `v0.1.0-alpha.8` kontrollieren.
+
+**Wichtig:** Das ZIP allein veröffentlicht nichts auf GitHub. Das Release wird erst nach deinem Commit, Push und Tag-Push durch den bestehenden Workflow erstellt.
 
 ## Qualitätssicherung
 
-- **23/23 automatisierte Node-Tests**; Syntax- und Buildprüfung bestanden.
-- **Chromium-Vergleich mit dem originalen Room v1.5.4-Code**: berechnete CSS-Werte bei gleichen Einstellungen vollständig identisch.
-- Grafischer Editor: dauerhaft sichtbare Versionsnummer, Bedienbarkeit aller Erscheinungsfelder.
-- Horizontale Tagesleiste: Wischen über simulierte Fingerbewegung weiterhin erfolgreich.
-- Der Praxistest im tatsächlichen Home-Assistant-Dashboard ist noch offen.
+- `npm run check`: **26/26 Node-Tests bestanden**, inklusive Syntaxkontrolle und Build.
+- Offline-Chromium: Balkenschalter ein/aus, Vorschau, Versionsnummer in allen Editor-Reitern, Room-Card-kompatibler Außenrahmen und Touch-Wischen geprüft; keine JavaScript-Seitenfehler.
+- Screenshots: `design/alpha8-agenda-without-bars.png`, `design/alpha8-agenda-with-bars.png`, `design/alpha8-editor-preview.png`.
+- Die echte Home-Assistant-Installation muss noch mit v0.1.0-alpha.8 getestet werden.

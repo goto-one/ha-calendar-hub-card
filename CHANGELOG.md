@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-alpha.8 – 2026-12-30
+
+- Make the vertical colored accent strips on the **right side of agenda events** optional (`show_event_accents`). The default is `false`, including for existing Alpha 7 configurations.
+- Add **Editor → Anzeige → Terminliste → Farbige Balken rechts neben Terminen anzeigen**. The editor updates the card preview immediately and retains the setting when saved.
+- Keep event icons, their event colors, event data and calendar matching unchanged.
+- Preserve the exact Room Temp & Humidity Card border/shadow behavior confirmed in Alpha 7, and retain the permanently visible editor version on all tabs.
+- Add regression tests for default-off, explicit opt-in, editor visibility, legacy settings and original appearance; **26/26 Node tests passed**.
+- Verify the live toggle, card appearance, version display and horizontal touch scrolling in offline Chromium; no JavaScript page errors.
+
 ## 0.1.0-alpha.7 – 2026-12-30
 
 - Replaced the approximate calendar outer-frame styling with the actual Room Temp & Humidity Card v1.5.4 appearance model. Default actual border is 0 px; the exact default shadow is `0 0 5px black`.

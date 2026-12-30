@@ -89,7 +89,10 @@ class HaCalendarHubCard extends HTMLElement {
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date).replace('.', '');
     const when = event.allDay ? (locale.startsWith('de') ? 'Ganztägig' : 'All day') : new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(event.start);
     const icon = getCalendarIcon(event), color = getCalendarColor(event);
-    return `<div class="event-line" style="--event-color:${color}"><div class="event-date"><div class="weekday">${esc(weekday)}</div><div class="number">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(date))}</div></div><div class="event-symbol"><ha-icon icon="${esc(icon)}"></ha-icon></div><div class="event-body"><div class="event-name">${esc(event.title)}</div><div class="event-meta">${esc(when)}${event.location ? ' · ' + esc(event.location) : ''}</div></div><span class="event-accent"></span></div>`;
+    const accent = this._config.show_event_accents
+      ? '<span class="event-accent" aria-hidden="true"></span>'
+      : '';
+    return `<div class="event-line" style="--event-color:${color}"><div class="event-date"><div class="weekday">${esc(weekday)}</div><div class="number">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(date))}</div></div><div class="event-symbol"><ha-icon icon="${esc(icon)}"></ha-icon></div><div class="event-body"><div class="event-name">${esc(event.title)}</div><div class="event-meta">${esc(when)}${event.location ? ' · ' + esc(event.location) : ''}</div></div>${accent}</div>`;
   }
   _renderAgenda(now, locale) {
     if (!this._config.show_agenda) return '';

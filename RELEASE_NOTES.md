@@ -1,26 +1,26 @@
-# v0.1.0-alpha.7 – Match the Room Temp & Humidity Card appearance
+# v0.1.0-alpha.8 – Optional agenda accent bars
 
 ## GitHub Desktop Summary
 
-Match Room Card frame styling and always show editor version
+Make agenda color bars optional and hidden by default
 
 ## GitHub Desktop Description
 
-- Port the exact background, border, corner radius and shadow model from Room Temp & Humidity Card v1.5.4.
-- Use the original reference shadow (`0 0 5px black`) and 0-pixel default border instead of approximating Home Assistant theme colors.
-- Expose background and border colors, independent opacity controls, border width, corner radius and shadow toggle in the visual editor.
-- Keep the installed version permanently visible in the editor header on every tab, even when the optional on-card version footer is disabled.
-- Migrate previous radius and shadow options while preserving calendar and waste configuration.
-- Preserve transparent appointment tiles, waste-bin images and swipeable calendar timeline.
-- Verify exact computed-style parity with the genuine Room Temp & Humidity Card v1.5.4 in Chromium.
-- Pass all 23 automated regression tests and offline browser checks.
-- Update documentation, screenshots and German installation guide.
+- Make the colored vertical stripes on the right of agenda entries optional and hide them by default.
+- Add a visual editor toggle under Display → Agenda to show or hide the accent bars without YAML.
+- Preserve colorful event icons and calendar-specific event colors.
+- Keep existing configurations compatible and require no Lovelace YAML changes.
+- Preserve the confirmed Room Temp & Humidity Card outer frame and shadow styling from alpha.7.
+- Keep the installed version permanently visible in the editor on every tab.
+- Maintain transparent tiles, waste bin artwork, and swipeable calendar timeline.
+- Pass all 26 automated Node tests plus offline Chromium editor and touch-scroll checks.
+- Update README, installation guidance, changelog, and QA screenshots.
 
 ## Git Bash – tag and push after publishing main
 
 ```bash
-git tag -a v0.1.0-alpha.7 -m "HA Calendar Hub Card alpha.7"
-git push origin v0.1.0-alpha.7
+git tag -a v0.1.0-alpha.8 -m "HA Calendar Hub Card alpha.8"
+git push origin v0.1.0-alpha.8
 ```
 
-The actual user's Home Assistant dashboard remains the final visual acceptance test.
+The repository is for a custom HACS Dashboard installation. The live Home Assistant test of this release is still pending.

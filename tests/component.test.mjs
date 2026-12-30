@@ -194,7 +194,7 @@ test('editor has an always-visible version header on every tab regardless of car
   for (const tab of ['calendars','waste','display','design']) {
     editor._tab = tab; editor._render();
     assert.match(editor.shadowRoot.innerHTML, /class="editor-header"/);
-    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.7/);
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.8/);
   }
   editor._tab = 'design'; editor._render();
   for(const field of ['background_color','background_opacity','border_color','border_opacity','border_width','border_radius','show_shadow'])
@@ -229,4 +229,50 @@ test('previous YAML retains timeline and calendar logic with migrated border rad
   assert.match(html, /touch-action:\s*pan-x pan-y/);
   card.setConfig({show_shadow:false});
   assert.match(card.shadowRoot.innerHTML, /--hub-shadow:none/);
+});
+
+
+test('alpha.8 hides right-hand event color bars by default, keeping colored icons', async () => {
+  const card = new C();
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
+  card.hass = hass;
+  await card._requestEvents(true);
+  await new Promise(resolve => setTimeout(resolve, 25));
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Arzttermin/);
+  assert.doesNotMatch(html, /<span class="event-accent"/);
+  assert.match(html, /class="event-symbol"/);
+  assert.match(html, /--event-color:/);
+  assert.match(html, /class="waste-tile/);
+  assert.match(html, /--hub-shadow:0 0 5px black/);
+});
+
+test('alpha.8 optionally enables bars and preserves older configurations', async () => {
+  const card = new C();
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }], show_event_accents: true });
+  card.hass = hass;
+  await card._requestEvents(true);
+  await new Promise(resolve => setTimeout(resolve, 25));
+  const enabledHtml = card.shadowRoot.innerHTML;
+  assert.match(enabledHtml, /<span class="event-accent" aria-hidden="true"><\/span>/);
+  assert.match(enabledHtml, /class="event-symbol"/);
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }], show_event_accents: false });
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /<span class="event-accent"/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-radius:12px/);
+});
+
+test('alpha.8 graphical editor controls event accent visibility and always shows version', () => {
+  const editor = new E();
+  editor.setConfig({ show_version: false });
+  editor._tab = 'display'; editor._render();
+  assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents"/);
+  assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.8/);
+  assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts neben Terminen anzeigen/);
+  assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" (?!checked)/);
+  editor.setConfig({show_event_accents:true, show_version:false});
+  assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" checked/);
+  for (const tab of ['calendars', 'waste', 'display', 'design']) {
+    editor._tab = tab; editor._render();
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.8/);
+  }
 });

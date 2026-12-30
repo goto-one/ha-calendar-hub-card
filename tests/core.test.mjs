@@ -21,6 +21,7 @@ test('config default supports 6 supplied waste types and no yaml-only mandatory 
   assert.equal(config.show_agenda_title, true);
   assert.equal(config.waste_show_label, true);
   assert.equal(config.show_version, false);
+  assert.equal(config.show_event_accents, false);
   assert.equal(config.waste_border_mode, 'subtle');
   assert.equal(config.waste_border_width, 1);
   assert.equal(config.waste_border_radius, 13);
