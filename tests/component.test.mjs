@@ -194,7 +194,7 @@ test('editor has an always-visible version header on every tab regardless of car
   for (const tab of ['calendars','waste','display','design']) {
     editor._tab = tab; editor._render();
     assert.match(editor.shadowRoot.innerHTML, /class="editor-header"/);
-    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.8/);
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.9/);
   }
   editor._tab = 'design'; editor._render();
   for(const field of ['background_color','background_opacity','border_color','border_opacity','border_width','border_radius','show_shadow'])
@@ -266,13 +266,51 @@ test('alpha.8 graphical editor controls event accent visibility and always shows
   editor.setConfig({ show_version: false });
   editor._tab = 'display'; editor._render();
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents"/);
-  assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.8/);
+  assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.9/);
   assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts neben Terminen anzeigen/);
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" (?!checked)/);
   editor.setConfig({show_event_accents:true, show_version:false});
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" checked/);
   for (const tab of ['calendars', 'waste', 'display', 'design']) {
     editor._tab = tab; editor._render();
-    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.8/);
+    assert.match(editor.shadowRoot.innerHTML, /data-version>v0\.1\.0-alpha\.9/);
   }
+});
+
+
+test('alpha.9 uses adaptive day widths and a balanced event layout by default', async () => {
+  const card = new C();
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }], timeline_days: 14 });
+  card.hass = hass;
+  await card._requestEvents(true);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /agenda-balanced/);
+  assert.match(html, /--hub-day-slot:calc\(\(100% - 32px\) \/ 9\)/);
+  assert.match(html, /flex: 0 0 max\(44px, var\(--hub-day-slot,48px\)\)/);
+  assert.match(html, /min-height: 46px/);
+  assert.match(html, /class="timeline"/);
+  assert.equal((html.match(/data-day="\d{4}-\d{2}-\d{2}"/g) || []).length, 14);
+});
+
+test('alpha.9 editor controls visual day count and event density independently', () => {
+  const editor = new E();
+  editor.setConfig({ timeline_days: 28, timeline_visible_days: 12, agenda_density: 'comfortable' });
+  editor._tab = 'display'; editor._render();
+  let html = editor.shadowRoot.innerHTML;
+  assert.match(html, /data-path="timeline_days" value="28"/);
+  assert.match(html, /data-path="timeline_visible_days" value="12"/);
+  assert.match(html, /data-path="agenda_density"/);
+  assert.match(html, /value="comfortable" selected/);
+  assert.match(html, /data-version>v0\.1\.0-alpha\.9/);
+  const card = new C();
+  card.setConfig({ agenda_density: 'compact', timeline_visible_days: 14 });
+  html = card.shadowRoot.innerHTML;
+  assert.match(html, /agenda-compact/);
+  assert.match(html, /--hub-day-slot:calc\(\(100% - 52px\) \/ 14\)/);
+  card.setConfig({ agenda_density: 'invalid', timeline_visible_days: 99 });
+  html = card.shadowRoot.innerHTML;
+  assert.match(html, /agenda-balanced/);
+  assert.match(html, /--hub-day-slot:calc\(\(100% - 52px\) \/ 14\)/);
+  card.setConfig({ timeline_visible_days: -12 });
+  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 20px\) \/ 6\)/);
 });

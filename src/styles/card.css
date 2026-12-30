@@ -70,7 +70,7 @@ ha-card.tiles-theme {
 
 .header {
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   gap: 8px;
 }
 
@@ -92,7 +92,7 @@ ha-card.tiles-theme {
 .section-head {
   justify-content: space-between;
   gap: 12px;
-  margin: 12px 0 9px;
+  margin: 10px 0 8px;
 }
 
 .section-head strong {
@@ -112,15 +112,15 @@ ha-card.tiles-theme {
 .divider {
   height: 1px;
   background: var(--divider-color,rgba(150,160,175,.22));
-  margin: 12px 0;
+  margin: 11px 0;
 }
 
 .status {
-  gap: 10px;
-  min-height: 51px;
-  border-radius: 12px;
+  gap: 9px;
+  min-height: 48px;
+  border-radius: 10px;
   background: rgba(60,175,111,.09);
-  padding: 10px;
+  padding: 8px 10px;
   border: 1px solid rgba(60,175,111,.20);
   margin-bottom: 10px;
 }
@@ -153,44 +153,46 @@ ha-card.tiles-theme {
 .agenda {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
+/* Compact, alignment-first agenda: one restrained date stamp, one icon, text. */
 .event-line {
-  gap: 9px;
-  min-height: 53px;
-  padding: 5px 7px 5px 4px;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 8px 4px 6px;
   position: relative;
   background: var(--hub-tile-bg,transparent);
   border: 1px solid var(--divider-color,rgba(150,160,175,.20));
-  border-radius: 11px;
+  border-radius: 9px;
 }
 
 .event-date {
-  min-width: 51px;
+  min-width: 43px;
+  width: 43px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--hub-inner-bg,transparent);
-  padding: 5px 2px;
+  padding: 3px 1px;
   text-align: center;
-  border: 1px solid var(--divider-color,rgba(130,150,180,.13));
+  border: 1px solid var(--divider-color,rgba(130,150,180,.10));
 }
 
 .event-date .weekday {
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 .event-date .number {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
 .event-symbol {
-  width: 26px;
+  width: 22px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -198,7 +200,7 @@ ha-card.tiles-theme {
 }
 
 .event-symbol ha-icon {
-  --mdc-icon-size: 23px;
+  --mdc-icon-size: 20px;
 }
 
 .event-body {
@@ -208,16 +210,27 @@ ha-card.tiles-theme {
 
 .event-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
   line-height: 1.25;
 }
 
 .event-meta {
-  font-size: 11px;
-  margin-top: 4px;
+  font-size: 10px;
+  margin-top: 3px;
   color: var(--secondary-text-color,#9ba5b6);
 }
+
+/* Density only affects agenda rows; waste graphics and the frame stay stable. */
+.agenda-compact .event-line { min-height: 40px; padding-block: 2px; }
+.agenda-compact .event-date { padding-block: 1px; }
+.agenda-compact .event-meta { margin-top: 1px; }
+.agenda-comfortable .event-line { min-height: 56px; padding-block: 7px; gap: 10px; }
+.agenda-comfortable .event-date { min-width: 49px; width: 49px; padding-block: 5px; }
+.agenda-comfortable .event-symbol { width: 25px; }
+.agenda-comfortable .event-symbol ha-icon { --mdc-icon-size: 23px; }
+.agenda-comfortable .event-name { font-size: 13px; }
+.agenda-comfortable .event-meta { font-size: 11px; margin-top: 4px; }
 
 .event-accent {
   position: absolute;
@@ -339,7 +352,7 @@ ha-card.tiles-theme {
 
 .timeline {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px 1px 8px;
@@ -365,54 +378,62 @@ ha-card.tiles-theme {
   scroll-snap-type: none;
 }
 
+/* A requested visible-day count controls the ideal width. Do not shrink below
+ * a 44px touch target on small screens; overflow is intentionally swipeable. */
 .day {
   color: inherit;
-  min-width: 72px;
-  width: 72px;
-  height: 72px;
-  flex-shrink: 0;
+  width: max(44px, var(--hub-day-slot,48px));
+  min-width: max(44px, var(--hub-day-slot,48px));
+  aspect-ratio: 1 / 1;
+  height: auto;
+  min-height: 44px;
+  flex: 0 0 max(44px, var(--hub-day-slot,48px));
   touch-action: pan-x pan-y;
-  border: 1px solid var(--divider-color,rgba(150,160,175,.2));
+  border: 1px solid var(--divider-color,rgba(150,160,175,.20));
   background: var(--hub-tile-bg,transparent);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 3px;
+  justify-content: space-between;
+  gap: 0;
   scroll-snap-align: start;
-  padding: 5px 2px 3px;
+  padding: 3px 1px 2px;
   position: relative;
 }
 
 .day .day-week {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
+  line-height: 1.15;
   color: var(--secondary-text-color,#9ba5b6);
 }
 
 .day .day-num {
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
 .day-icons {
   display: flex;
   gap: 1px;
-  height: 20px;
+  min-width: 0;
+  height: 14px;
   align-items: center;
   justify-content: center;
 }
 
 .day-icons ha-icon {
-  --mdc-icon-size: 17px;
+  --mdc-icon-size: 14px;
   color: var(--day-icon-color);
 }
 
 .day .extra {
   font-size: 9px;
+  line-height: 1;
   color: var(--secondary-text-color,#9ba5b6);
 }
 
@@ -466,11 +487,6 @@ ha-card.compact {
   flex-basis: 114px;
 }
 
-.compact .day {
-  height: 64px;
-  min-width: 64px;
-  width: 64px;
-}
 
 @media (max-width:420px) {
   ha-card {
@@ -491,10 +507,5 @@ ha-card.compact {
   }
   .event-meta {
     font-size: 10px;
-  }
-  .day {
-    min-width: 65px;
-    width: 65px;
-    height: 65px;
   }
 }

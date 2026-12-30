@@ -1,26 +1,27 @@
-# v0.1.0-alpha.8 – Optional agenda accent bars
+# v0.1.0-alpha.9 – Refined proportions and responsive timeline
 
 ## GitHub Desktop Summary
 
-Make agenda color bars optional and hidden by default
+Refine calendar proportions and fit more square days in the timeline
 
 ## GitHub Desktop Description
 
-- Make the colored vertical stripes on the right of agenda entries optional and hide them by default.
-- Add a visual editor toggle under Display → Agenda to show or hide the accent bars without YAML.
-- Preserve colorful event icons and calendar-specific event colors.
-- Keep existing configurations compatible and require no Lovelace YAML changes.
-- Preserve the confirmed Room Temp & Humidity Card outer frame and shadow styling from alpha.7.
-- Keep the installed version permanently visible in the editor on every tab.
-- Maintain transparent tiles, waste bin artwork, and swipeable calendar timeline.
-- Pass all 26 automated Node tests plus offline Chromium editor and touch-scroll checks.
-- Update README, installation guidance, changelog, and QA screenshots.
+- Reduce agenda row height and refine date stamps, icon size and text spacing for a cleaner layout.
+- Add Compact, Balanced and Comfortable agenda density presets to the visual editor.
+- Replace fixed 72px day tiles with adaptive square tiles, with 9 visible at a typical 470px card width.
+- Keep a minimum 44px touch target on narrow layouts, with native swipe and mouse drag.
+- Add a separate control for the target number of visible days (6–14) without changing the configured timeline range.
+- Handle crowded days with an icon plus count marker and full event details in tooltips.
+- Keep all six waste illustrations and preserve the confirmed Room Temp & Humidity outer frame and shadow styling.
+- Preserve the always-visible editor version and all existing user settings without YAML migration.
+- Pass 28 Node tests, Chromium desktop/mobile layout checks, editor interactions and touch scrolling.
+- Update screenshots, QA report and documentation.
 
 ## Git Bash – tag and push after publishing main
 
 ```bash
-git tag -a v0.1.0-alpha.8 -m "HA Calendar Hub Card alpha.8"
-git push origin v0.1.0-alpha.8
+git tag -a v0.1.0-alpha.9 -m "HA Calendar Hub Card alpha.9"
+git push origin v0.1.0-alpha.9
 ```
 
 The repository is for a custom HACS Dashboard installation. The live Home Assistant test of this release is still pending.

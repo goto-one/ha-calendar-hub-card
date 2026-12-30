@@ -174,9 +174,19 @@ class HaCalendarHubEditor extends HTMLElement {
         ${heading('show_waste_title', 'waste_title', 'Müllabfuhr')}
         ${heading('show_timeline_title', 'timeline_title', 'Kalenderübersicht')}
       </div>
-      <div class="item"><div class="title">Terminliste</div><div class="hint">Die farbigen Icons bleiben erhalten. Die zusätzlichen senkrechten Farbbalken rechts sind optional und standardmäßig ausgeblendet.</div><div class="row">${this._checkbox('show_event_accents', 'Farbige Balken rechts neben Terminen anzeigen')}</div></div>
+      <div class="item"><div class="title">Terminliste</div>
+        <div class="field"><label>Höhe und Abstände der Terminzeilen</label>
+          <select data-path="agenda_density">
+            <option value="compact" ${c.agenda_density === 'compact' ? 'selected' : ''}>Kompakt</option>
+            <option value="balanced" ${c.agenda_density === 'balanced' ? 'selected' : ''}>Ausgewogen (Standard)</option>
+            <option value="comfortable" ${c.agenda_density === 'comfortable' ? 'selected' : ''}>Großzügig</option>
+          </select>
+        </div>
+        <div class="hint">Die farbigen Icons bleiben erhalten. Die senkrechten Farbbalken rechts sind optional.</div>
+        <div class="row">${this._checkbox('show_event_accents', 'Farbige Balken rechts neben Terminen anzeigen')}</div>
+      </div>
       <div class="item"><div class="title">Inhalte der Müllabfuhr-Kacheln</div><div class="hint">Bild, Name, Countdown und Datum sind einzeln ein- und ausblendbar. Auch nur ein Bild ist möglich.</div><div class="row">${this._checkbox('waste_show_image', 'Tonnenbild')}${this._checkbox('waste_show_label', 'Name / Text')}${this._checkbox('waste_show_countdown', 'Countdown (in Tagen)')}${this._checkbox('waste_show_date', 'Datum')}</div></div>
-      <div class="item"><div class="title">Zeiträume und Anzahl</div>${this._num('agenda_days', 'Vorschau Terminliste (Tage)', 1, 90)}${this._num('max_events', 'Maximale Termine in der Liste', 1, 50)}${this._num('timeline_days', 'Tage in der horizontalen Leiste', 3, 60)}${this._num('waste_days', 'Müllabfuhr-Suchzeitraum (Tage)', 1, 365)}${this._num('max_waste', 'Maximale Müllabholungen', 1, 30)}${this._checkbox('waste_next_per_type', 'Nur nächste Abholung je Abfallart')}</div>
+      <div class="item"><div class="title">Zeiträume und Anzahl</div>${this._num('agenda_days', 'Vorschau Terminliste (Tage)', 1, 90)}${this._num('max_events', 'Maximale Termine in der Liste', 1, 50)}${this._num('timeline_days', 'Zeitraum der Tagesleiste (Tage)', 3, 60)}${this._num('timeline_visible_days', 'Tage gleichzeitig sichtbar (Zielwert)', 6, 14)}<div class="hint">Standard: 9 Tage nebeneinander. Auf schmalen Dashboards bleiben die Tagesfelder mindestens 44 px breit; weitere Tage sind wischbar.</div>${this._num('waste_days', 'Müllabfuhr-Suchzeitraum (Tage)', 1, 365)}${this._num('max_waste', 'Maximale Müllabholungen', 1, 30)}${this._checkbox('waste_next_per_type', 'Nur nächste Abholung je Abfallart')}</div>
       <div class="item"><div class="title">Zeitsteuerung</div><div class="field"><label>Heutige Abholung ausblenden nach</label><input type="time" data-path="hide_today_waste_after" value="${esc(c.hide_today_waste_after)}"></div>${this._num('refresh_seconds', 'Aktualisierungsintervall (Sekunden)', 30, 3600)}</div>
     </div>`;
   }

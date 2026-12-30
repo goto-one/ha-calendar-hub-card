@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-alpha.9 – 2026-12-30
+
+- Refine agenda typography and spacing: balanced rows are approximately **46px high** instead of 53px, with smaller 43px date stamps, 20px icons, narrower gaps and more consistent rhythm.
+- Add **agenda row density** (`agenda_density: compact | balanced | comfortable`) in the visual editor. The three row-height targets are approximately 40 / 46 / 56px.
+- Replace fixed **72px** day tiles with responsive **square** tiles. At a 470px card width the default shows **9 complete days** instead of approximately 6, while retaining a minimum 44px touch target on narrow cards.
+- Add `timeline_visible_days` (default **9**, range 6–14) independently of the timeline range (`timeline_days`, default 14). The timeline remains swipeable and clickable.
+- Improve multiple-event icon handling in small squares: one icon plus `+N` when more than two event kinds share a day; the day tooltip includes event titles.
+- Preserve the live-confirmed Room Temp & Humidity outer-frame CSS, permanent editor version, waste graphics, transparency, and image scaling. Existing YAML needs no changes.
+- Extend automated coverage to **28 passing Node tests** and Chromium desktop/mobile layout, configuration, frame-parity and touch-interaction checks.
+
 ## 0.1.0-alpha.8 – 2026-12-30
 
 - Make the vertical colored accent strips on the **right side of agenda events** optional (`show_event_accents`). The default is `false`, including for existing Alpha 7 configurations.

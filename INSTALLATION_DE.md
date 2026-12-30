@@ -1,45 +1,50 @@
-# HA Calendar Hub Card – Update auf v0.1.0-alpha.8
+# HA Calendar Hub Card – Update auf v0.1.0-alpha.9
 
 ## Was ist neu?
 
-Die zusätzlichen senkrechten Farbbalken rechts neben den Terminen sind jetzt **standardmäßig ausgeblendet**. Die farbigen Termin-Icons bleiben erhalten.
+Die Version konzentriert sich ausschließlich auf die **Proportionen und die Lesbarkeit** der Terminliste und der horizontalen Tagesübersicht.
 
-Im grafischen Editor unter **Anzeige → Terminliste → Farbige Balken rechts neben Terminen anzeigen** kann der Balken jederzeit wieder eingeschaltet werden. Die Vorschau wird sofort aktualisiert.
+- **Kompaktere Terminzeilen**: weniger Innenabstand, kleinere Datumsfelder und ruhigere Icons. Standardhöhe rund 46 statt bisher 53 Pixel.
+- **Drei Dichtestufen** im grafischen Editor unter **Anzeige → Terminliste → Höhe und Abstände der Terminzeilen**: Kompakt (ca. 40px), Ausgewogen (ca. 46px), Großzügig (ca. 56px).
+- **Mehr Kalendertage nebeneinander**: Die bisherigen festen 72px-Kacheln sind jetzt responsive quadratische Felder. Bei etwa 470px Kartenbreite sind standardmäßig **9 statt ungefähr 6 Tage** vollständig sichtbar.
+- **Einstellbare Tagesanzahl**: unter **Anzeige → Zeiträume und Anzahl → Tage gleichzeitig sichtbar (Zielwert)**, Werte 6–14. Auf schmalen Dashboards wird die minimale Touchgröße 44px bevorzugt; die anderen Tage bleiben wischbar.
+- **Mehrere Ereignisse am Tag**: zwei Symbole oder bei größerer Anzahl ein Symbol und eine zusätzliche Zählmarkierung. Über dem Tagesfeld bleiben die Titel als Tooltip verfügbar.
 
-**Optional in YAML:**
+**Deine bestehende YAML muss nicht geändert werden.** Die neuen Standardwerte greifen automatisch, solange nicht ausdrücklich andere Werte gesetzt werden.
+
+Optional:
 
 ```yaml
-show_event_accents: false  # Standard: keine Balken
+agenda_density: balanced        # compact / balanced / comfortable
+timeline_visible_days: 9       # Zielwert nebeneinander (6–14)
+timeline_days: 14              # gesamter wischbarer Zeitraum
 ```
 
-`true` zeigt die bisherigen farbigen Balken wie in Alpha 7. Eine Änderung der bisherigen YAML ist **nicht erforderlich**.
+## Bewusst unverändert
 
-## Unverändert und wichtig
+- Die in deinem echten Home Assistant bestätigte **Außenrahmen- und Schattenlogik aus Alpha 7** bleibt exakt erhalten, einschließlich der 0px-Rahmenbreite und `0 0 5px black` Schatten als Standard.
+- Die **aktuelle Versionsnummer bleibt auf jedem Tab im grafischen Editor dauerhaft sichtbar**.
+- Mülltonnenbilder, Kalenderabfrage, Mustererkennung, Auswahl von Tagen, Transparenz und benutzerdefinierte Bilder bleiben bestehen.
 
-- Der **Außenrahmen und Schatten** entsprechen weiterhin der vom Nutzer getesteten Room Temp & Humidity Card, mit denselben Defaults: `background_opacity: 0`, `border_width: 0`, `border_radius: 12`, `show_shadow: true`. Frühere alpha.5/6 `card_border_*`-Werte werden nicht mehr verwendet.
-- Die **Versionsnummer ist in jedem Editor-Reiter dauerhaft sichtbar**, auch wenn `show_version: false` für die fertige Kalenderkarte gesetzt ist.
-- Alle Kalender, Mülltonnenbilder, Müllregeln, Countdown-Einstellungen und die per Finger wischbare Tagesleiste bleiben unverändert.
+## GitHub und HACS aktualisieren
 
-## Installation / Aktualisierung über GitHub und HACS
-
-1. Das vollständige Alpha-8-Repository-ZIP entpacken und alle Projektdateien ins bestehende GitHub-Repository übernehmen. Den vorhandenen `.git`-Ordner **nicht** entfernen.
-2. In GitHub Desktop committen und nach `main` pushen. Die fertigen englischen Texte stehen in `RELEASE_NOTES.md`.
-3. Git Bash im Repository-Ordner öffnen und den neuen Tag pushen:
+1. Das vollständige **Alpha-9-Repository-ZIP** entpacken und den Inhalt in dein bestehendes GitHub-Repository kopieren. Die bestehenden `.git`-Daten nicht überschreiben oder löschen.
+2. In GitHub Desktop die Änderungen committen (Summary und Description stehen in `RELEASE_NOTES.md`) und auf `main` pushen.
+3. Anschließend Git Bash im Repository-Ordner öffnen:
 
 ```bash
-git tag -a v0.1.0-alpha.8 -m "HA Calendar Hub Card alpha.8"
-git push origin v0.1.0-alpha.8
+git tag -a v0.1.0-alpha.9 -m "HA Calendar Hub Card alpha.9"
+git push origin v0.1.0-alpha.9
 ```
 
-4. Im GitHub-Reiter **Actions** den Workflow **Validate and publish** kontrollieren und im neuen Release das Asset `ha-calendar-hub-card.js` prüfen.
-5. In Home Assistant das Update der benutzerdefinierten HACS-Dashboard-Card installieren. Dashboard neu laden; bei Bedarf Browsercache leeren.
-6. Den grafischen Editor öffnen und die Versionsnummer `v0.1.0-alpha.8` kontrollieren.
+4. Den GitHub-Actions-Workflow und das Release-Asset `ha-calendar-hub-card.js` prüfen. Erst ein erfolgreicher Tag-Workflow erstellt das GitHub-Release für HACS.
+5. Das Update über das benutzerdefinierte HACS-Dashboard-Repository installieren und Home Assistant bzw. das Dashboard neu laden. Falls die Anzeige noch wie Alpha 8 aussieht, Browsercache kontrollieren.
+6. Den grafischen Editor öffnen und die Versionsnummer **v0.1.0-alpha.9** prüfen.
 
-**Wichtig:** Das ZIP allein veröffentlicht nichts auf GitHub. Das Release wird erst nach deinem Commit, Push und Tag-Push durch den bestehenden Workflow erstellt.
+## Tests
 
-## Qualitätssicherung
-
-- `npm run check`: **26/26 Node-Tests bestanden**, inklusive Syntaxkontrolle und Build.
-- Offline-Chromium: Balkenschalter ein/aus, Vorschau, Versionsnummer in allen Editor-Reitern, Room-Card-kompatibler Außenrahmen und Touch-Wischen geprüft; keine JavaScript-Seitenfehler.
-- Screenshots: `design/alpha8-agenda-without-bars.png`, `design/alpha8-agenda-with-bars.png`, `design/alpha8-editor-preview.png`.
-- Die echte Home-Assistant-Installation muss noch mit v0.1.0-alpha.8 getestet werden.
+- `npm run check`: **28/28 Tests erfolgreich**, inklusive Syntaxkontrolle und Build.
+- Offline-Chromium: 470px breite Card → 9 vollständige quadratische Tage, rund 46px hohe Terminzeilen; alle Editor-Dichtestufen und sichtbarere Tagesanzahl reagieren sofort.
+- Mobilansicht (390px Viewport): Tagesquadrate bleiben mindestens 44px breit, kein horizontales Dokument-Overflow, simuliertes Fingerwischen funktioniert ohne versehentliche Tagesauswahl.
+- Raumkarten-Rahmen und Schatten unverändert: 0px echter Rahmen, 12px Radius, `0 0 5px black`.
+- Ein praktischer Test der neuen Alpha 9 in deinem Home Assistant steht noch aus.

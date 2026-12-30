@@ -143,10 +143,14 @@ class HaCalendarHubCard extends HTMLElement {
       const events = this._events.filter(e => e.calendar?.timeline !== false && matchesEventDay(e, day));
       const distinct = []; const seen = new Set();
       for (const ev of events) { const ic = getCalendarIcon(ev) + getCalendarColor(ev); if (!seen.has(ic)) { seen.add(ic); distinct.push(ev); } }
-      const icons = distinct.slice(0, 2).map(e => `<ha-icon icon="${esc(getCalendarIcon(e))}" style="--day-icon-color:${getCalendarColor(e)}" title="${esc(e.title)}"></ha-icon>`).join('');
-      const extra = distinct.length > 2 ? `<span class="extra">+${distinct.length - 2}</span>` : '';
+      // Small day cells must not become crowded when several calendars have
+      // events on the same day. One icon + count is more legible than 3 icons.
+      const visibleIcons = distinct.length > 2 ? distinct.slice(0, 1) : distinct;
+      const icons = visibleIcons.map(e => `<ha-icon icon="${esc(getCalendarIcon(e))}" style="--day-icon-color:${getCalendarColor(e)}" title="${esc(e.title)}"></ha-icon>`).join('');
+      const extra = distinct.length > 2 ? `<span class="extra">+${distinct.length - 1}</span>` : '';
       const label = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: 'long' }).format(day);
-      return `<button type="button" class="day ${isToday ? 'today' : ''} ${this._selectedDate === key ? 'selected' : ''}" data-day="${key}" aria-label="${esc(label)}, ${events.length} ${locale.startsWith('de') ? 'Termine' : 'events'}" title="${esc(label)}"><span class="day-week">${esc(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', ''))}</span><span class="day-num">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit' }).format(day))}</span><span class="day-icons">${icons || '<span class="extra">–</span>'}${extra}</span></button>`;
+      const tooltip = [label, ...events.map(e => e.title)].join(' — ');
+      return `<button type="button" class="day ${isToday ? 'today' : ''} ${this._selectedDate === key ? 'selected' : ''}" data-day="${key}" aria-label="${esc(label)}, ${events.length} ${locale.startsWith('de') ? 'Termine' : 'events'}" title="${esc(tooltip)}"><span class="day-week">${esc(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', ''))}</span><span class="day-num">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit' }).format(day))}</span><span class="day-icons">${icons || '<span class="extra">–</span>'}${extra}</span></button>`;
     });
     const title = String(this._config.timeline_title || '').trim() || (locale.startsWith('de') ? 'Kalenderübersicht' : 'Calendar timeline');
     const heading = this._config.show_timeline_title ? `<div class="section-head timeline-head"><strong class="section-title"><ha-icon icon="mdi:calendar-range"></ha-icon>${esc(title)}</strong></div>` : '';
@@ -224,7 +228,11 @@ class HaCalendarHubCard extends HTMLElement {
     const cardShadow = c.show_shadow ? '0 0 5px black' : 'none';
     const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
     const version = c.show_version ? `<div class="footer">HA Calendar Hub · ${VERSION}</div>` : '';
-    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    // Nine visible days at a typical dashboard-card width, with a 44px
+    // minimum touch target on narrow screens. Keep the 14-day range separate.
+    const visibleDays = c.timeline_visible_days;
+    const slotSpacing = (visibleDays - 1) * 4;
+    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
     // Rendering must not jump the horizontal strips back to day one.
     const timelineOffset = this.shadowRoot.querySelector('.timeline')?.scrollLeft || 0;
     const wasteOffset = this.shadowRoot.querySelector('.waste-row')?.scrollLeft || 0;
