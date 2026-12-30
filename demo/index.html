@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HA Calendar Hub – Offline Demo</title>
+<style>
+:root{--primary-text-color:#edf0f7;--secondary-text-color:#99a8bd;--primary-color:#5aabf2;--divider-color:#3a4655;--card-background-color:#222b37;--ha-card-background:#222b37;--secondary-background-color:#263343;--ha-card-box-shadow:0 12px 40px rgba(0,0,0,.25)}
+*{box-sizing:border-box}body{background:radial-gradient(at 20% 5%,#1d3540,transparent 45%),#121923;font-family:Arial,sans-serif;color:var(--primary-text-color);margin:0;padding:24px}.wrap{max-width:1280px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}.top h1{font-size:23px;margin:0}.top span{color:var(--secondary-text-color);font-size:12px}.top button{background:#324454;border:1px solid #536a7b;border-radius:8px;color:#fff;padding:8px 12px;cursor:pointer}.grid{display:grid;grid-template-columns:minmax(320px,470px) minmax(340px,1fr);gap:22px;align-items:start}.editorbox{background:#212936;border:1px solid #3a4554;border-radius:16px;padding:17px}.editorbox h2{margin:0 0 14px;font-size:16px}.note{font-size:12px;color:var(--secondary-text-color);margin-top:14px;line-height:1.55}.light{--primary-text-color:#222d3b;--secondary-text-color:#617084;--primary-color:#2874bf;--divider-color:#dbe2eb;--card-background-color:#fff;--ha-card-background:#fff;--secondary-background-color:#f5f7fb;--ha-card-box-shadow:0 8px 30px rgba(0,0,0,.08);background:#e8eef5}.light .editorbox{background:#fff;border-color:#d4deeb}.light .top button{background:#d9e8f7;color:#233b56;border-color:#afc5da}
+ha-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:inherit;font-size:18px}ha-icon::after{content:attr(data-fallback-icon)}@media(max-width:850px){.grid{grid-template-columns:1fr}.wrap{max-width:540px}}
+</style>
+</head><body><div class="wrap"><div class="top"><div><h1>📅 HA Calendar Hub</h1><span>Offline-Demo mit Beispielterminen · kein Home Assistant erforderlich</span></div><button id="theme">☀ Hell / Dunkel</button></div><div class="grid"><div><ha-calendar-hub-card id="card"></ha-calendar-hub-card><p class="note">Die Demo enthält Testtermine relativ zum heutigen Datum. Mit einem Klick auf die Tagesfelder werden die oberen Termine gefiltert.</p></div><div class="editorbox"><h2>⚙ Grafischer Editor</h2><ha-calendar-hub-card-editor id="editor"></ha-calendar-hub-card-editor><p class="note">Änderungen werden sofort in der Vorschau übernommen. Der Editor bietet die gleichen Bereiche wie später Home Assistant.</p></div></div></div>
+<script src="../dist/ha-calendar-hub-card.js"></script>
+<script>
+  // Minimal icon mock: Home Assistant itself supplies actual ha-icon elements.
+  const icons={'mdi:calendar-check-outline':'✅','mdi:calendar-clock':'📅','mdi:calendar-text-outline':'🗓','mdi:calendar-range':'📆','mdi:recycle':'♻️','mdi:star-outline':'⭐','mdi:leaf':'🍃','mdi:delete':'🗑','mdi:file-document-outline':'📄','mdi:clock-outline':'🕒','mdi:cake-variant':'🎂','mdi:calendar-outline':'🗓','mdi:trash-can-outline':'🗑','mdi:alert-outline':'⚠️'};
+  customElements.define('ha-icon',class extends HTMLElement{static get observedAttributes(){return ['icon'];}connectedCallback(){this.attributeChangedCallback();}attributeChangedCallback(){this.textContent=icons[this.getAttribute('icon')]||'📅';}});
+  const day=(offset)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+  const dayEvent=(summary,from,to=from+1)=>({summary,start:day(from),end:day(to)});
+  const fixtures={
+    'calendar.deutschland_by':[dayEvent('Feiertag – Neujahr',2),dayEvent('Heilige Drei Könige',7)],
+    'calendar.geburtstag':[dayEvent('Geburtstag Stefanie',4)],
+    'calendar.kalender':[dayEvent('Werkstatttermin',1),{summary:'Besprechung',start:new Date(Date.now()+3*86400000).toISOString(),end:new Date(Date.now()+3*86400000+3600000).toISOString()}],
+    'calendar.zeitumstellung':[dayEvent('Beginn der Sommerzeit',20)],
+    'calendar.waste_collection_schedule_zaw_sr_straubing':[dayEvent('Biomüll',3),dayEvent('Restmüll',8),dayEvent('Papier',12),dayEvent('Gelbe Tonne',16),dayEvent('Biomüll',18)],
+  };
+  const hass={language:'de',states:Object.fromEntries(Object.keys(fixtures).map(k=>[k,{attributes:{friendly_name:({'calendar.deutschland_by':'Feiertage Bayern','calendar.geburtstag':'Geburtstage','calendar.kalender':'Persönlicher Kalender','calendar.zeitumstellung':'Zeitumstellung','calendar.waste_collection_schedule_zaw_sr_straubing':'Müllabfuhr'})[k]},last_updated:'2026-12-30T00:00:00Z'}])),callWS:async req=>fixtures[req.entity_id]||[]};
+  const card=document.querySelector('#card'),editor=document.querySelector('#editor');
+  let config={type:'custom:ha-calendar-hub-card',calendars:Object.keys(fixtures).map(entity=>({entity,enabled:true,agenda:true,timeline:true,scan_waste:true})),agenda_days:18,timeline_days:14,waste_days:60,max_events:5,image_size:107,background:'gradient'};
+  function apply(){card.setConfig(config);card.hass=hass;editor.setConfig(config);editor.hass=hass;}
+  editor.addEventListener('config-changed',evt=>{config=evt.detail.config;card.setConfig(config);card.hass=hass;});
+  apply();
+  document.querySelector('#theme').onclick=()=>document.body.classList.toggle('light');
+</script></body></html>

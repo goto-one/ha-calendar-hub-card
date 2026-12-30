@@ -1,0 +1,180 @@
+/* HA Calendar Hub - pure configuration, calendar and event helpers. */
+const VERSION = '0.1.0-alpha.1';
+const WASTE_PRESETS = [
+  { id: 'bio',        label: 'Biomüll',     patterns: 'bio,biotonne,biomüll,organic',          image: 'builtin:bio',        icon: 'mdi:leaf',                  color: '#986338', enabled: true },
+  { id: 'rest',       label: 'Restmüll',    patterns: 'rest,restabfall,restmüll',             image: 'builtin:rest',       icon: 'mdi:delete',                color: '#87909b', enabled: true },
+  { id: 'paper',      label: 'Papier',      patterns: 'papier,papiertonne,altpapier,paper',   image: 'builtin:paper',      icon: 'mdi:file-document-outline',color: '#2196f3', enabled: true },
+  { id: 'yellow-bin', label: 'Gelbe Tonne',patterns: 'gelbe tonne,gelb,wertstoff',image: 'builtin:yellow-bin', icon: 'mdi:recycle',               color: '#e4b822', enabled: true },
+  { id: 'yellow-bag', label: 'Gelber Sack',patterns: 'gelber sack,gelbsack',                 image: 'builtin:yellow-bag', icon: 'mdi:recycle',               color: '#e4b822', enabled: false },
+  { id: 'glass',      label: 'Glas',        patterns: 'altglas,glascontainer,glasabholung',   image: 'builtin:glass',      icon: 'mdi:bottle-wine-outline',    color: '#459b55', enabled: false },
+];
+const DEFAULT_CONFIG = {
+  type: 'custom:ha-calendar-hub-card',
+  title: '📅 Termine',
+  calendars: [],
+  waste_types: WASTE_PRESETS,
+  show_agenda: true, show_waste: true, show_timeline: true,
+  agenda_days: 14, max_events: 5, timeline_days: 14,
+  waste_days: 60, max_waste: 6, waste_next_per_type: true,
+  waste_show_in_agenda: false, hide_today_waste_after: '10:00',
+  refresh_seconds: 60, compact: false, image_size: 90,
+  background: 'theme', radius: 16,
+  show_today_status: true,
+};
+function copy(x) { return JSON.parse(JSON.stringify(x)); }
+function normalizeConfig(raw) {
+  const c = { ...copy(DEFAULT_CONFIG), ...(raw || {}) };
+  c.calendars = Array.isArray(c.calendars) ? c.calendars.filter(x => x && typeof x.entity === 'string').map(x => ({ enabled: true, agenda: true, timeline: true, scan_waste: true, ...x })) : [];
+  c.waste_types = Array.isArray(c.waste_types) ? c.waste_types.map(x => ({ enabled: true, ...x })) : copy(WASTE_PRESETS);
+  for (const [k,min,max] of [['agenda_days',1,90],['max_events',1,50],['timeline_days',3,60],['waste_days',1,365],['max_waste',1,30],['refresh_seconds',30,3600],['radius',0,40],['image_size',36,180]]) {
+    c[k] = Math.min(max,Math.max(min,Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
+  }
+  c.background = ['theme','transparent','gradient'].includes(c.background) ? c.background : 'theme';
+  return c;
+}
+const htmlentities = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, ch => htmlentities[ch]); }
+function safeColor(value, fallback = '#8b94a5') {
+  return /^#[\da-fA-F]{3}(?:[\da-fA-F]{3})?$/.test(String(value||'')) ? value : fallback;
+}
+function clamp(n, min,max) { return Math.min(max,Math.max(min,n)); }
+function localDateKey(d) {
+  const v = new Date(d);
+  if (!Number.isFinite(v.getTime())) return '';
+  return [v.getFullYear(),String(v.getMonth()+1).padStart(2,'0'),String(v.getDate()).padStart(2,'0')].join('-');
+}
+function dateFromKey(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(key))) return new Date(NaN);
+  const [y,m,d]=key.split('-').map(Number);
+  return new Date(y,m-1,d,0,0,0);
+}
+function midnight(d) { const result=new Date(d); result.setHours(0,0,0,0); return result; }
+function addDays(d,days) { const result=new Date(d); result.setDate(result.getDate()+days); return result; }
+function parseHAEventDate(input) {
+  if (!input) return null;
+  if (typeof input === 'object' && input.dateTime) input=input.dateTime;
+  else if (typeof input === 'object' && input.date) input=input.date;
+  const allDay = /^\d{4}-\d{2}-\d{2}$/.test(String(input));
+  const parsed = allDay ? dateFromKey(String(input)) : new Date(input);
+  return Number.isNaN(parsed.getTime()) ? null : { date: parsed, allDay };
+}
+function normalizeEvent(raw, entity) {
+  if (!raw || typeof raw!=='object') return null;
+  const start = parseHAEventDate(raw.start || raw.start_time || raw.start_date);
+  if (!start) return null;
+  const end = parseHAEventDate(raw.end || raw.end_time || raw.end_date);
+  const endDate = end && end.date > start.date ? end.date : addDays(start.date,start.allDay?1:0) > start.date ? addDays(start.date,1) : new Date(start.date.getTime()+60000);
+  return {
+    entity, title: String(raw.summary || raw.title || raw.message || 'Termin'),
+    start: start.date, end: endDate, allDay: start.allDay,
+    description: String(raw.description || ''), location: String(raw.location || ''),
+  };
+}
+function matchesEventDay(event, date) {
+  const begin=midnight(date), end=addDays(begin,1);
+  return event.start < end && event.end > begin;
+}
+function normText(s) { return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function splitPatterns(s) { return String(s || '').split(/[,;\n]+/).map(x=>normText(x.trim())).filter(Boolean); }
+function classifyEvent(ev, calendar, wasteTypes) {
+  if (calendar && calendar.scan_waste !== false) {
+    const title=normText(ev.title);
+    // Longest match first so "gelber sack" wins over generic "gelb".
+    const candidates=[];
+    for (const w of wasteTypes.filter(x=>x.enabled !== false)) {
+      for (const pattern of splitPatterns(w.patterns)) if(title.includes(pattern)) candidates.push({type:w,length:pattern.length});
+    }
+    candidates.sort((a,b)=>b.length-a.length);
+    if (candidates.length) return { ...ev, kind:'waste', wasteType:candidates[0].type, calendar };
+  }
+  const title=normText(ev.title);
+  const entity=normText(calendar?.entity||'');
+  let icon = calendar?.icon || 'mdi:calendar-outline';
+  let color = safeColor(calendar?.color,'#6fa8dc');
+  if (!calendar?.icon) {
+    if (/geburtstag|birthday/.test(title+entity)) { icon='mdi:cake-variant'; color='#e68cc2'; }
+    else if (/feiertag|deutschland_by|holiday/.test(entity) || /neujahr|weihnacht|pfingst|karfreitag|ostern|himmelfahrt|fronleichnam|einheit|allerheiligen|könige/.test(title)) { icon='mdi:star-outline'; color='#edbc47'; }
+    else if (/zeitumstellung|sommerzeit|winterzeit/.test(title+entity)) { icon='mdi:clock-outline'; color='#8f95ab'; }
+  }
+  return { ...ev, kind:'event', icon, color, calendar };
+}
+async function fetchCalendarEvents(hass, config, start, end) {
+  const calendars=config.calendars.filter(c=>c.enabled !== false && hass.states?.[c.entity]);
+  if (!calendars.length) return {events:[], errors:[]};
+  const startIso=start.toISOString(), endIso=end.toISOString();
+  const responses=await Promise.all(calendars.map(async cal=>{
+    try {
+      let rows;
+      try {
+        if(typeof hass.callWS!=='function') throw new Error('callWS unavailable');
+        rows = await hass.callWS({type:'calendar/event/list',entity_id:cal.entity,start_time:startIso,end_time:endIso});
+        if (!Array.isArray(rows)) throw new Error('calendar/event/list did not return an array');
+      } catch (wsError) {
+        if (typeof hass.callService !== 'function') throw wsError;
+        // Home Assistant supports response data for calendar.get_events; use the supported frontend callService returnResponse parameter.
+        const response = await hass.callService('calendar','get_events',{start_date_time:startIso,end_date_time:endIso},{entity_id:cal.entity},false,true);
+        rows = response?.[cal.entity]?.events || response?.response?.[cal.entity]?.events || response?.events;
+        if(!Array.isArray(rows)) throw wsError;
+      }
+      return {events:rows.map(ev=>normalizeEvent(ev,cal.entity)).filter(Boolean).map(ev=>classifyEvent(ev,cal,config.waste_types)),errors:[]};
+    } catch (err) {
+      return {events:[],errors:[`${cal.name || cal.entity}: ${err?.message || String(err)}`]};
+    }
+  }));
+  const errors=responses.flatMap(x=>x.errors);
+  const events=responses.flatMap(x=>x.events).filter(e=>e.end>start && e.start<end)
+    .sort((a,b)=>a.start-b.start || a.title.localeCompare(b.title));
+  // Avoid repeated identical entries from identical integrations; keep separate calendars otherwise.
+  const seen=new Set();
+  return { events: events.filter(e=>{
+    const k=`${e.entity}|${e.title}|${e.start.toISOString()}|${e.end.toISOString()}`;
+    if(seen.has(k))return false; seen.add(k); return true;
+  }), errors };
+}
+function nextWasteEvents(events, config, now) {
+  const today=midnight(now);
+  const [hh,mm]=String(config.hide_today_waste_after||'10:00').split(':').map(Number);
+  const cutoff=new Date(today); cutoff.setHours(clamp(hh||0,0,23),clamp(mm||0,0,59),0,0);
+  const rows=events.filter(e=>e.kind==='waste'&&e.wasteType.enabled!==false&&e.end>today)
+   .filter(e=> e.start>=addDays(today,1) || now<cutoff)
+   .sort((a,b)=>a.start-b.start || a.title.localeCompare(b.title));
+  const seen=new Set(), out=[];
+  for(const e of rows){
+    const id=e.wasteType.id;
+    const key=config.waste_next_per_type ? id : `${id}|${localDateKey(e.start)}`;
+    if (seen.has(key))continue;
+    seen.add(key); out.push(e);
+    if(out.length>=config.max_waste)break;
+  }
+  return out;
+}
+function getAgendaEvents(events,config,now,selectedKey='') {
+  const anchor=selectedKey?dateFromKey(selectedKey):midnight(now);
+  const limit=selectedKey?addDays(anchor,1):addDays(anchor,config.agenda_days);
+  return events.filter(e=>e.calendar?.agenda !== false && (e.kind!=='waste' || config.waste_show_in_agenda))
+    .filter(e=>e.end>anchor && e.start<limit && (!selectedKey || matchesEventDay(e,anchor)))
+    .slice(0,config.max_events);
+}
+function formatDaysUntil(date,now,locale='de') {
+  const days=Math.round((midnight(date)-midnight(now))/86400000);
+  if(locale.startsWith('de'))return days<=0?'Heute':days===1?'Morgen':`In ${days} Tagen`;
+  return days<=0?'Today':days===1?'Tomorrow':`In ${days} days`;
+}
+function safeImgUrl(path) {
+  const s=String(path||'').trim();
+  return /^(\/(?!\/)[^\s]*|https?:\/\/[^\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/i.test(s) ? s : '';
+}
+function resolveBuiltinImg(image) {
+  const slug=String(image||'').replace(/^builtin:/,'');
+  return Object.prototype.hasOwnProperty.call(WASTE_IMAGES,slug) ? WASTE_IMAGES[slug] : '';
+}
+function resolveWasteImage(type) {
+  const s=String(type.image||'');
+  return s.startsWith('builtin:') ? resolveBuiltinImg(s) : safeImgUrl(s);
+}
+function getBuiltinFallback(type) { return resolveBuiltinImg(`builtin:${type.id}`); }
+function getCalendarIcon(ev) {
+  return ev.kind==='waste' ? (ev.wasteType.icon||'mdi:trash-can-outline') : (ev.icon||'mdi:calendar');
+}
+function getCalendarColor(ev) { return safeColor(ev.kind==='waste'?ev.wasteType.color:ev.color,'#8e98a5'); }
+function localeFromHass(hass) { return (hass?.language || 'de').toLowerCase(); }
