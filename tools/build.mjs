@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packageJson = JSON.parse(await readFile(path.join(projectRoot, 'package.json'), 'utf8'));
 const imageNames = ['bio', 'rest', 'paper', 'yellow-bin', 'yellow-bag', 'glass'];
-const moduleNames = ['core', 'card', 'editor', 'main'];
+const moduleNames = ['core', 'theme', 'card', 'editor', 'main'];
 
 const images = {};
 for (const name of imageNames) {

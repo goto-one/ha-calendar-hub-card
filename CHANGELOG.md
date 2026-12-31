@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.0-alpha.16 — Comprehensive light/dark presets and organized settings
+
+- Complete Light/Dark appearance palettes for text, metadata, dividers, accents, status and shadows; Auto preserves the user's existing Home Assistant styling.
+- Configurable glass, solid, transparent and custom surfaces; custom foreground and accent colors validated as safe hex values.
+- Visual editor reorganized into five tabs with collapsible groups and compact calendar/waste entries.
+- Individual controls for 18 sizing/typography/spacing/radius values with safe bounds and layout reset.
+- Retain the proven Room Temp & Humidity outer border, animated transparent arrows, stable timeline, all original waste images and existing YAML.
+- 49 Node tests and offline Chromium checks of light/dark/auto, theme switches, custom colors, editor and mobile layout passed.
+
+
 ## 0.1.0-alpha.15 - 2026-12-31
 
 ### Transparent timeline arrows with soft visibility transitions

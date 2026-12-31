@@ -53,7 +53,7 @@ test('card registers and renders complete layout, including embedded PNG', async
   assert.ok(!html.includes('Kalender Hub</span>'), 'Unnecessary header hint must not be shown');
   assert.ok(!html.includes('<div class="footer">'), 'Footer should be hidden by default');
 });
-test('editor has all four tabs and shows discovered calendar entity', () => {
+test('editor provides five organized tabs and discovered calendar entities', () => {
   const editor = new E();
   editor.setConfig({ calendars: [{ entity: 'calendar.waste', name: 'Müll' }] });
   editor.hass = hass;
@@ -63,8 +63,10 @@ test('editor has all four tabs and shows discovered calendar entity', () => {
   assert.ok(html.includes('data-tab="waste"'));
   assert.ok(html.includes('data-tab="display"'));
   assert.ok(html.includes('data-tab="design"'));
+  assert.ok(html.includes('data-tab="layout"'));
   editor._tab = 'design'; editor._render();
   assert.ok(editor.shadowRoot.innerHTML.includes('data-path="surface_style"'));
+  editor._tab = 'layout'; editor._render();
   assert.ok(editor.shadowRoot.innerHTML.includes('data-path="waste_image_scale"'));
   editor._tab = 'display'; editor._render();
   const display = editor.shadowRoot.innerHTML;
@@ -267,11 +269,11 @@ test('alpha.8 graphical editor controls event accent visibility and always shows
   editor._tab = 'display'; editor._render();
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents"/);
   assert.match(editor.shadowRoot.innerHTML, new RegExp(`data-version>v${projectVersion.replace(/\\./g, "\\\\.")}`));
-  assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts neben Terminen anzeigen/);
+  assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts neben Terminen/);
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" (?!checked)/);
   editor.setConfig({show_event_accents:true, show_version:false});
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" checked/);
-  for (const tab of ['calendars', 'waste', 'display', 'design']) {
+  for (const tab of ['calendars', 'waste', 'display', 'layout', 'design']) {
     editor._tab = tab; editor._render();
     assert.match(editor.shadowRoot.innerHTML, new RegExp(`data-version>v${projectVersion.replace(/\\./g, "\\\\.")}`));
   }
@@ -295,7 +297,7 @@ test('alpha.11 keeps eight balanced day tiles and readable agenda typography by 
 test('alpha.11 editor controls visual day count and event density independently', () => {
   const editor = new E();
   editor.setConfig({ timeline_days: 28, timeline_visible_days: 12, agenda_density: 'comfortable' });
-  editor._tab = 'display'; editor._render();
+  editor._tab = 'layout'; editor._render();
   let html = editor.shadowRoot.innerHTML;
   assert.match(html, /data-path="timeline_days" value="28"/);
   assert.match(html, /data-path="timeline_visible_days" value="12"/);
@@ -320,11 +322,11 @@ test('alpha.12 keeps the readable appointment typography and the balanced layout
   card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
   const html = card.shadowRoot.innerHTML;
   for (const [label, expected] of [
-    ['event title', /\.event-name\s*\{[^}]*font-size:\s*15px/],
-    ['event details', /\.event-meta\s*\{[^}]*font-size:\s*12\.5px/],
+    ['event title', /\.event-name\s*\{[^}]*font-size:\s*var\(--hub-event-title-size,15px\)/],
+    ['event details', /\.event-meta\s*\{[^}]*font-size:\s*var\(--hub-event-meta-size,12\.5px\)/],
     ['event date size', /\.event-date\s*\{[^}]*width:\s*49px/],
-    ['day number', /\.day \.day-num\s*\{[^}]*font-size:\s*16px/],
-    ['weekday', /\.day \.day-week\s*\{[^}]*font-size:\s*11\.5px/],
+    ['day number', /\.day \.day-num\s*\{[^}]*font-size:\s*var\(--hub-day-number-size,16px\)/],
+    ['weekday', /\.day \.day-week\s*\{[^}]*font-size:\s*var\(--hub-day-weekday-size,11\.5px\)/],
     ['small-tile adjustment', /@container \(max-width:\s*48px\)/],
   ]) assert.match(html, expected, `Missing readable style for ${label}`);
 });
@@ -337,7 +339,7 @@ test('alpha.11 respects explicitly saved nine-day alpha.9 user settings', () => 
   assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
   const editor = new E();
   editor.setConfig({});
-  editor._tab = 'display'; editor._render();
+  editor._tab = 'layout'; editor._render();
   assert.match(editor.shadowRoot.innerHTML, /data-path="timeline_visible_days" value="8"/);
 });
 
@@ -347,9 +349,9 @@ test('alpha.12 uses calm regular-weight date figures in both calendar regions', 
   card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
   const css = card.shadowRoot.innerHTML;
   assert.match(css, /\.event-date \.weekday\s*\{[^}]*font-size:\s*11px/);
-  assert.match(css, /\.event-date \.number\s*\{[^}]*font-size:\s*14px;\s*font-weight:\s*400;\s*opacity:\s*\.88;\s*font-variant-numeric:\s*tabular-nums lining-nums/);
-  assert.match(css, /\.day \.day-num\s*\{[^}]*font-size:\s*16px;\s*font-weight:\s*400;\s*opacity:\s*\.88;[^}]*font-variant-numeric:\s*tabular-nums lining-nums/);
-  assert.match(css, /@container \(max-width:\s*48px\)[\s\S]*?\.day-num \{ font-size: 15px; \}/);
+  assert.match(css, /\.event-date \.number\s*\{[^}]*font-size:\s*var\(--hub-agenda-date-size,14px\);\s*font-weight:\s*400;\s*opacity:\s*\.88;\s*font-variant-numeric:\s*tabular-nums lining-nums/);
+  assert.match(css, /\.day \.day-num\s*\{[^}]*font-size:\s*var\(--hub-day-number-size,16px\);\s*font-weight:\s*400;\s*opacity:\s*\.88;[^}]*font-variant-numeric:\s*tabular-nums lining-nums/);
+  assert.match(css, /@container \(max-width:\s*48px\)[\s\S]*?\.day-num \{ font-size: calc\(var\(--hub-day-number-size,16px\) \* \.9375\); \}/);
   assert.match(css, /\.agenda-compact \.event-date\s*\{[^}]*width:\s*42px/);
   assert.match(css, /\.agenda-comfortable \.event-date\s*\{[^}]*width:\s*53px/);
 });
@@ -358,8 +360,8 @@ test('alpha.11 preserves appointment typography and the proven outer-frame CSS',
   const card = new C();
   card.setConfig({});
   const css = card.shadowRoot.innerHTML;
-  assert.match(css, /\.event-name\s*\{[^}]*font-size:\s*15px/);
-  assert.match(css, /\.event-meta\s*\{[^}]*font-size:\s*12\.5px/);
+  assert.match(css, /\.event-name\s*\{[^}]*font-size:\s*var\(--hub-event-title-size,15px\)/);
+  assert.match(css, /\.event-meta\s*\{[^}]*font-size:\s*var\(--hub-event-meta-size,12\.5px\)/);
   assert.match(css, /box-shadow:\s*var\(--hub-shadow,0 0 5px black\)/);
   assert.match(css, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
 });
@@ -371,7 +373,7 @@ test('alpha.12 numeric refinement does not change eight-day layout or frame pari
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
   assert.match(html, /\.event-line\s*\{[^}]*min-height:\s*52px/);
-  assert.match(html, /\.event-name\s*\{[^}]*font-size:\s*15px/);
+  assert.match(html, /\.event-name\s*\{[^}]*font-size:\s*var\(--hub-event-title-size,15px\)/);
   assert.match(html, /--hub-shadow:0 0 5px black/);
   assert.match(html, /--hub-border-width:0px/);
 });
@@ -393,7 +395,7 @@ test('alpha.13 timeline navigation arrows are enabled by default, optional, and 
   assert.ok(!card.shadowRoot.innerHTML.includes('data-timeline-nav='));
   const editor = new E();
   editor.setConfig({ timeline_show_arrows: true });
-  editor._tab = 'display'; editor._render();
+  editor._tab = 'layout'; editor._render();
   assert.ok(editor.shadowRoot.innerHTML.includes('data-path="timeline_show_arrows"'));
   assert.ok(editor.shadowRoot.innerHTML.includes(`v${projectVersion}`));
 });
@@ -460,10 +462,10 @@ test('alpha.14 supports legacy day counts and full width with arrows disabled', 
 test('alpha.14 documents fixed navigation gutters while retaining editor version', () => {
   const editor = new E();
   editor.setConfig({timeline_show_arrows:true});
-  editor._tab = 'display'; editor._render();
+  editor._tab = 'layout'; editor._render();
   const html = editor.shadowRoot.innerHTML;
-  assert.match(html,/7 Tage gleichzeitig sichtbar/);
-  assert.match(html,/Pfeile stehen in eigenen Feldern/);
+  assert.match(html,/Tagesplatz für die beiden seitlichen Navigationstasten/);
+  assert.match(html,/Transparente Navigationspfeile/);
   assert.match(html,new RegExp(`data-version>v${projectVersion.replace(/\./g,"\\.")}`));
 });
 
@@ -489,4 +491,80 @@ test('alpha.15 keeps stable navigation gutters and reduced-motion accessibility'
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /\.timeline-arrow, \.timeline-arrow\.is-visible\s*\{ transition:\s*none;/);
   assert.match(html, /touch-action:\s*pan-x pan-y/);
+});
+
+
+test('alpha.16 editor exposes five organized tabs, responsive layout and theme palettes', () => {
+  const editor = new E();
+  editor.setConfig({calendars:[{entity:'calendar.waste'}]});
+  for (const id of ['calendars','waste','display','layout','design'])
+    assert.match(editor.shadowRoot.innerHTML,new RegExp(`data-tab="${id}"`));
+  editor._tab='design';editor._render();
+  const html=editor.shadowRoot.innerHTML;
+  for(const key of ['theme_surface','use_custom_colors'])
+    assert.ok(html.includes(key),`Missing ${key} editor setting`);
+  assert.match(html,/data-theme="auto"/);
+  assert.match(html,/data-theme="light"/);
+  assert.match(html,/data-theme="dark"/);
+  assert.match(html,/data-version>v0\.1\.0-alpha\.16/);
+  editor._tab='layout';editor._render();
+  for(const key of ['event_title_size','timeline_number_size','card_padding','waste_tile_min_width','agenda_gap'])
+    assert.ok(editor.shadowRoot.innerHTML.includes(`data-path="${key}"`),key);
+  editor._tab='waste';editor._render();
+  assert.match(editor.shadowRoot.innerHTML,/data-group="waste-bio"/);
+  assert.match(editor.shadowRoot.innerHTML,/data-group="waste-rest"/);
+});
+
+test('alpha.16 fixed modes provide scoped palette variables without changing Room-style frame in auto',()=>{
+  const card=new C();
+  card.setConfig({background:'transparent',theme_mode:'auto',border_width:0,border_radius:14,show_shadow:true});
+  let html=card.shadowRoot.innerHTML;
+  assert.match(html,/hub-auto/);
+  assert.match(html,/--hub-background:rgba\(0, 0, 0, 0\)/);
+  assert.match(html,/--hub-shadow:0 0 5px black/);
+  assert.ok(!html.includes('--hub-text:'),'No forced text variables in auto');
+  card.setConfig({theme_mode:'light'});
+  html=card.shadowRoot.innerHTML;
+  assert.match(html,/hub-light/);
+  assert.match(html,/--hub-text:#223047/);
+  assert.match(html,/--hub-background:rgba\(248, 250, 254, \.94\)/);
+  card.setConfig({theme_mode:'dark'});
+  html=card.shadowRoot.innerHTML;
+  assert.match(html,/--hub-text:#edf2fb/);
+  assert.match(html,/--hub-palette-status-bg:rgba\(66, 185, 132, \.10\)/);
+});
+
+test('alpha.16 sizing controls update CSS without resizing timeline gutters',()=>{
+  const card=new C();
+  card.setConfig({event_title_size:17,timeline_number_size:19,day_radius:13,
+    card_padding:20,waste_tile_min_width:164,timeline_show_arrows:true,timeline_visible_days:8});
+  const html=card.shadowRoot.innerHTML;
+  for(const [key,value] of [['--hub-event-title-size','17px'],['--hub-day-number-size','19px'],
+    ['--hub-day-radius','13px'],['--hub-padding-top','20px'],['--hub-waste-width','164px']])
+    assert.ok(html.includes(`${key}:${value}`),key);
+  assert.match(html,/grid-template-columns: 30px minmax\(0,1fr\) 30px/);
+  assert.match(html,/--hub-day-slot-nav:calc\(\(100% - 24px\) \/ 7\)/);
+});
+
+test('alpha.16 theme and layout reset actions preserve calendar and waste configuration',()=>{
+  const editor=new E();
+  editor.setConfig({theme_mode:'light',card_padding:24,calendars:[{entity:'calendar.waste'}],
+    waste_types:[{id:'bio',enabled:true,label:'Eigene Biotonne',patterns:'bio',image:'builtin:bio'}]});
+  editor._onClick({target:{closest:()=>({dataset:{action:'reset-theme'}})}});
+  assert.equal(editor._config.theme_mode,'auto');
+  assert.equal(editor._config.calendars[0].entity,'calendar.waste');
+  assert.equal(editor._config.waste_types[0].label,'Eigene Biotonne');
+  editor._onClick({target:{closest:()=>({dataset:{action:'reset-layout'}})}});
+  assert.equal(editor._config.card_padding,15);
+  assert.equal(editor._config.calendars.length,1);
+});
+
+test('alpha.16 enabling custom colors starts with active light palette instead of dark text',()=>{
+  const editor=new E();
+  editor.setConfig({theme_mode:'light',use_custom_colors:false});
+  editor._updateField({dataset:{path:'use_custom_colors'},type:'checkbox',checked:true},false);
+  assert.equal(editor._config.use_custom_colors,true);
+  assert.equal(editor._config.theme_text_color,'#223047');
+  assert.equal(editor._config.theme_accent_color,'#3578c9');
+  assert.equal(editor._config.theme_secondary_color,'#56677f');
 });

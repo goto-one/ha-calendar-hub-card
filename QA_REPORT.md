@@ -1,37 +1,34 @@
-# QA Report – HA Calendar Hub Card v0.1.0-alpha.15
+# QA Report — HA Calendar Hub Card v0.1.0-alpha.16
 
-**Status:** Offline checks passed; live Home Assistant installation test pending.
+**Status:** All automated/offline browser checks passed. Live Home Assistant confirmation is pending.
 
-## Automated checks
+## Automated regression checks
 
-- `npm run check` – PASS: JavaScript syntax, self-contained build and **40/40** Node regression tests.
-- `python3 tools/qa-browser-alpha15.py` – PASS: compiled card in headless Chromium with fixture data; no JavaScript page errors.
+- `npm run check` — PASS: JavaScript syntax, single-file HACS build and **49/49 Node tests**.
+- `python3 tools/qa-browser-alpha16.py` — PASS: Chromium using the actual bundled card and fixture calendars; no runtime JavaScript exceptions.
 
-## Verified in Chromium
+## What was verified in Chromium
 
-- The nav buttons have `background-color: rgba(0, 0, 0, 0)` in the purple theme and light theme.
-- A newly revealed left arrow smoothly changes opacity from 0 to 0.84 (240ms); a hidden arrow fades back to 0. The button simultaneously moves/scales over 260ms.
-- Hidden direction buttons are disabled, have `aria-hidden=true`, tab index -1 and `visibility:hidden` after the transition; visible ones are keyboard accessible.
-- `prefers-reduced-motion: reduce` disables the transition and transform.
-- Side gutters stay 30px, seven square days are visible at 450px card width, day tiles do not overlap arrows.
-- Right arrow scrolls; left arrow appears; unavailable directions fade out at either end.
-- Selecting a day beyond the initially visible seven preserves the same timeline node and its offset; unchanged renders preserve the offset too.
-- Six dates fitting without overflow releases navigation gutters; resizing the card toggles gutters correctly.
-- Touch scrolling works at 390px mobile viewport with no page-wide horizontal overflow.
-- Editor shows the correct installed version on the Display tab, independent of dashboard footer.
+1. **Legacy Auto appearance:** Purple user-style dashboard stays transparent (`rgba(0,0,0,0)`) with the unchanged Room-style `0 0 5px black` shadow and native HA text colors.
+2. **Forced Light:** Glass background `rgba(248,250,254,.94)`, foreground `#223047`, muted text `#56677f`, blue accent and restrained dark shadow.
+3. **Forced Dark:** Glass background `rgba(17,24,42,.89)`, foreground `#edf2fb`, muted text `#b0bfd5`, lighter blue accent and restrained dark shadow.
+4. **Custom appearance:** Independent text/accent/divider colors, opaque background and dynamically adjustable card padding, event font size, day numeral size and tile radius all alter computed CSS.
+5. **Editor:** Five configuration tabs; independent theme selection controls; collapsible calendar and waste-type entries; persistently visible installed version in all tabs; theme changes reach card preview through config-changed.
+6. **Safe initial color choices:** When custom colors are enabled from a fixed light preset, the color inputs first inherit the active light palette (no light text on light background).
+7. **HA theme changes:** Auto + glass follows `hass.themes.darkMode` updates while leaving the underlying YAML unchanged.
+8. **Timeline regression:** Scrolling to a later day and selecting it does not replace the timeline DOM or reset its scroll position.
+9. **Mobile:** 390px viewport renders without page-wide horizontal overflow; light mode remains legible.
+10. **Legacy visuals:** The previously verified outer-frame CSS, waste-bin assets, transparent arrow gradients and minimum day touch-target sizes remain in the bundle.
 
-## Unchanged functional baseline
+## Screenshots
 
-- Room Temp & Humidity Card outer background/border/shadow implementation from alpha.7.
-- Waste bin graphics, event querying, 14-day timeline range, date typography, read-only calendar features and existing Lovelace YAML compatibility.
+- `design/alpha16-auto-purple.png` — backward-compatible transparent Auto appearance
+- `design/alpha16-light.png` — explicit Light palette
+- `design/alpha16-dark.png` — explicit Dark palette
+- `design/alpha16-custom.png` — custom colors, sizes and opaque background
+- `design/alpha16-editor-theme.png` — visual theme picker
+- `design/alpha16-editor-layout.png` — structured layout options
+- `design/alpha16-editor-waste.png` — collapsed waste categories
+- `design/alpha16-mobile-light.png` — mobile layout
 
-## Generated review screenshots
-
-- `design/alpha15-timeline-first.png`
-- `design/alpha15-timeline-after-scroll.png`
-- `design/alpha15-light.png`
-- `design/alpha15-mobile.png`
-- `design/alpha15-editor.png`
-- `design/alpha14-vs-alpha15-navigation.png`
-
-The offline demo uses sample events rather than the user's live calendars.
+The fixture/demo uses example dates and does not access the user's Home Assistant instance.

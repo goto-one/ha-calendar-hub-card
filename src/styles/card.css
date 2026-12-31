@@ -27,11 +27,37 @@ ha-card {
   box-shadow: var(--hub-shadow,0 0 5px black);
   border: var(--hub-border-width,0px) solid var(--hub-border-color,transparent);
   border-radius: var(--hub-radius,12px);
-  padding: 15px 14px 14px;
+  padding: var(--hub-padding-top,15px) var(--hub-padding-x,14px) var(--hub-padding-bottom,14px);
   overflow: hidden;
   --ha-card-border-width: var(--hub-border-width,0px);
   --ha-card-border-color: var(--hub-border-color,transparent);
   --ha-card-border-radius: var(--hub-radius,12px);
+}
+
+/* Explicit palettes override Home Assistant colors only inside this card.
+ * Auto leaves HA variables untouched: proven transparent dashboards keep their
+ * alpha.15 appearance, but users can choose light/dark independently. */
+ha-card.hub-light, ha-card.hub-dark, ha-card.hub-custom-colors {
+  --primary-text-color: var(--hub-text);
+  --secondary-text-color: var(--hub-muted);
+  --divider-color: var(--hub-divider-color);
+  --primary-color: var(--hub-accent);
+  color: var(--hub-text);
+}
+ha-card.hub-light, ha-card.hub-dark {
+  --card-background-color: var(--hub-panel-strong);
+  --secondary-background-color: var(--hub-panel-subtle);
+  --hub-status-bg: var(--hub-palette-status-bg);
+  --hub-status-border: var(--hub-palette-status-border);
+  --hub-success-color: var(--hub-palette-success);
+}
+ha-card.hub-light.tiles-theme, ha-card.hub-dark.tiles-theme {
+  --hub-tile-bg: var(--hub-theme-tile);
+  --hub-inner-bg: var(--hub-theme-inner);
+}
+ha-card.hub-light.tiles-subtle, ha-card.hub-dark.tiles-subtle {
+  --hub-tile-bg: var(--hub-subtle-tile);
+  --hub-inner-bg: var(--hub-subtle-inner);
 }
 
 /* Keep the optional Calendar Hub gradient without changing the Room-style
@@ -76,7 +102,7 @@ ha-card.tiles-theme {
 
 .header h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--hub-header-size,19px);
   font-weight: 650;
   line-height: 1.28;
 }
@@ -96,7 +122,7 @@ ha-card.tiles-theme {
 }
 
 .section-head strong {
-  font-size: 14px;
+  font-size: var(--hub-section-font-size,14px);
 }
 
 .section-title {
@@ -112,21 +138,21 @@ ha-card.tiles-theme {
 .divider {
   height: 1px;
   background: var(--divider-color,rgba(150,160,175,.22));
-  margin: 11px 0;
+  margin: var(--hub-section-spacing,11px) 0;
 }
 
 .status {
   gap: 9px;
   min-height: 48px;
-  border-radius: 10px;
-  background: rgba(60,175,111,.09);
+  border-radius: var(--hub-status-radius,10px);
+  background: var(--hub-status-bg,rgba(60,175,111,.09));
   padding: 8px 10px;
-  border: 1px solid rgba(60,175,111,.20);
+  border: 1px solid var(--hub-status-border,rgba(60,175,111,.20));
   margin-bottom: 10px;
 }
 
 .status ha-icon {
-  color: #55c483;
+  color: var(--hub-success-color,#55c483);
   --mdc-icon-size: 28px;
 }
 
@@ -153,7 +179,7 @@ ha-card.tiles-theme {
 .agenda {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--hub-agenda-gap,5px);
 }
 
 /* Keep the 52px event row and readable appointment text unchanged.
@@ -166,7 +192,7 @@ ha-card.tiles-theme {
   position: relative;
   background: var(--hub-tile-bg,transparent);
   border: 1px solid var(--divider-color,rgba(150,160,175,.20));
-  border-radius: 9px;
+  border-radius: var(--hub-event-radius,9px);
 }
 
 .event-date {
@@ -193,7 +219,7 @@ ha-card.tiles-theme {
 }
 
 .event-date .number {
-  font-size: 14px;
+  font-size: var(--hub-agenda-date-size,14px);
   font-weight: 400;
   opacity: .88;
   font-variant-numeric: tabular-nums lining-nums;
@@ -221,13 +247,13 @@ ha-card.tiles-theme {
 
 .event-name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--hub-event-title-size,15px);
   overflow-wrap: anywhere;
   line-height: 1.2;
 }
 
 .event-meta {
-  font-size: 12.5px;
+  font-size: var(--hub-event-meta-size,12.5px);
   line-height: 1.2;
   margin-top: 2px;
   color: var(--secondary-text-color,#9ba5b6);
@@ -237,17 +263,17 @@ ha-card.tiles-theme {
 .agenda-compact .event-line { min-height: 44px; padding-block: 2px; gap: 7px; }
 .agenda-compact .event-date { width: 42px; min-width: 42px; height: 38px; }
 .agenda-compact .event-date .weekday { font-size: 10px; }
-.agenda-compact .event-date .number { font-size: 13px; }
+.agenda-compact .event-date .number { font-size: calc(var(--hub-agenda-date-size,14px) * .929); }
 .agenda-compact .event-symbol { width: 21px; }
 .agenda-compact .event-symbol ha-icon { --mdc-icon-size: 19px; }
-.agenda-compact .event-name { font-size: 13px; }
-.agenda-compact .event-meta { font-size: 10.5px; }
+.agenda-compact .event-name { font-size: calc(var(--hub-event-title-size,15px) * .867); }
+.agenda-compact .event-meta { font-size: calc(var(--hub-event-meta-size,12.5px) * .84); }
 .agenda-comfortable .event-line { min-height: 60px; padding-block: 4px; gap: 10px; }
 .agenda-comfortable .event-date { width: 53px; min-width: 53px; height: 50px; }
 .agenda-comfortable .event-symbol { width: 25px; }
 .agenda-comfortable .event-symbol ha-icon { --mdc-icon-size: 23px; }
-.agenda-comfortable .event-name { font-size: 16px; }
-.agenda-comfortable .event-meta { font-size: 13px; margin-top: 3px; }
+.agenda-comfortable .event-name { font-size: calc(var(--hub-event-title-size,15px) * 1.067); }
+.agenda-comfortable .event-meta { font-size: calc(var(--hub-event-meta-size,12.5px) * 1.04); margin-top: 3px; }
 
 .event-accent {
   position: absolute;
@@ -302,8 +328,8 @@ ha-card.tiles-theme {
 }
 
 .waste-tile {
-  min-width: 138px;
-  flex: 1 0 138px;
+  min-width: var(--hub-waste-width,138px);
+  flex: 1 0 var(--hub-waste-width,138px);
   max-width: 225px;
   padding: 10px 7px 11px;
   background: var(--hub-tile-bg,transparent);
@@ -343,14 +369,14 @@ ha-card.tiles-theme {
 }
 
 .waste-tile .waste-name {
-  font-size: 12px;
+  font-size: var(--hub-waste-title-size,12px);
   font-weight: 650;
   min-height: 16px;
   line-height: 1.15;
 }
 
 .waste-when {
-  font-size: 12px;
+  font-size: var(--hub-waste-countdown-size,12px);
   font-weight: 750;
   color: var(--primary-text-color,#e5e9f2);
   background: var(--hub-inner-bg,transparent);
@@ -362,7 +388,7 @@ ha-card.tiles-theme {
 }
 
 .waste-date {
-  font-size: 10px;
+  font-size: var(--hub-waste-date-size,10px);
   color: var(--secondary-text-color,#9ba5b6);
   margin-top: 4px;
 }
@@ -495,7 +521,7 @@ ha-card.tiles-theme {
   touch-action: pan-x pan-y;
   border: 1px solid var(--divider-color,rgba(150,160,175,.20));
   background: var(--hub-tile-bg,transparent);
-  border-radius: 8px;
+  border-radius: var(--hub-day-radius,8px);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -509,14 +535,14 @@ ha-card.tiles-theme {
 }
 
 .day .day-week {
-  font-size: 11.5px;
+  font-size: var(--hub-day-weekday-size,11.5px);
   font-weight: 600;
   line-height: 1.1;
   color: var(--secondary-text-color,#9ba5b6);
 }
 
 .day .day-num {
-  font-size: 16px;
+  font-size: var(--hub-day-number-size,16px);
   font-weight: 400;
   opacity: .88;
   line-height: 1.05;
@@ -533,7 +559,7 @@ ha-card.tiles-theme {
 }
 
 .day-icons ha-icon {
-  --mdc-icon-size: 14px;
+  --mdc-icon-size: var(--hub-day-icon-size,14px);
   color: var(--day-icon-color);
 }
 
@@ -546,15 +572,15 @@ ha-card.tiles-theme {
 /* On narrow dashboard columns, preserve square touch targets. Only the
  * typography gets smaller; the swipeable 44px minimum stays intact. */
 @container (max-width: 48px) {
-  .day-week { font-size: 10.5px; }
-  .day-num { font-size: 15px; }
+  .day-week { font-size: calc(var(--hub-day-weekday-size,11.5px) * .913); }
+  .day-num { font-size: calc(var(--hub-day-number-size,16px) * .9375); }
   .day-icons { height: 12px; }
-  .day-icons ha-icon { --mdc-icon-size: 12px; }
+  .day-icons ha-icon { --mdc-icon-size: calc(var(--hub-day-icon-size,14px) * .857); }
   .day .extra { font-size: 8px; }
 }
 
 .day.today {
-  border-color: #5cc58a;
+  border-color: var(--hub-success-color,#5cc58a);
   box-shadow: inset 0 0 0 1px rgba(65,180,120,.5);
 }
 
@@ -599,8 +625,8 @@ ha-card.compact {
 }
 
 .compact .waste-tile {
-  min-width: 114px;
-  flex-basis: 114px;
+  min-width: max(100px, calc(var(--hub-waste-width,138px) - 24px));
+  flex-basis: max(100px, calc(var(--hub-waste-width,138px) - 24px));
 }
 
 
@@ -612,16 +638,16 @@ ha-card.compact {
     font-size: 17px;
   }
   .waste-tile {
-    min-width: 122px;
-    flex-basis: 122px;
+    min-width: max(110px, calc(var(--hub-waste-width,138px) - 16px));
+    flex-basis: max(110px, calc(var(--hub-waste-width,138px) - 16px));
   }
   .event-line {
     gap: 6px;
   }
   .event-name {
-    font-size: 12px;
+    font-size: calc(var(--hub-event-title-size,15px) * .80);
   }
   .event-meta {
-    font-size: 10px;
+    font-size: calc(var(--hub-event-meta-size,12.5px) * .80);
   }
 }

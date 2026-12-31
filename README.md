@@ -2,15 +2,36 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Offline Chromium: HA Calendar Hub alpha.15 with transparent animated timeline arrows](design/alpha15-timeline-first.png)
+![HA Calendar Hub alpha.16 with the full Dark palette](design/alpha16-dark.png)
 
-[Transparent timeline arrows](design/alpha15-timeline-first.png) · [Before/after arrow styling](design/alpha14-vs-alpha15-navigation.png) · [Navigation after scrolling](design/alpha15-timeline-after-scroll.png) · [Graphical editor](design/alpha15-editor.png) · [Mobile touch view](design/alpha15-mobile.png) · [Light theme](design/alpha15-light.png) · [Alpha 11 vs Alpha 12 comparison](design/alpha11-vs-alpha12.png) · [Editor settings](design/alpha12-editor-settings.png) · [Mobile screenshot](design/alpha12-mobile.png) · [Previous appearance parity comparison](design/alpha7-room-parity-editor.png)
+[Light theme](design/alpha16-light.png) · [Dark theme](design/alpha16-dark.png) · [Auto on custom purple dashboard](design/alpha16-auto-purple.png) · [Visual theme editor](design/alpha16-editor-theme.png) · [Layout settings](design/alpha16-editor-layout.png) · [Collapsible waste settings](design/alpha16-editor-waste.png) · [Mobile light theme](design/alpha16-mobile-light.png) · [Original bin assets](design/waste-transparency-QA-v2.jpg)
 
-[View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
+> Screenshots show the **actual compiled card in its offline demo**, using sample events. They are not captures of a live Home Assistant instance.
 
-> The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
+> **Status: v0.1.0-alpha.16.** The user confirmed the Room Temp & Humidity Card frame styling in alpha.7 and the in-flow scrolling arrow behavior in later Home Assistant screenshots. Alpha.16 introduces the theme/editor features without changing the existing Auto appearance. **49 Node tests and headless Chromium light/dark/mobile/editor checks passed; live verification of alpha.16 is still pending.**
 
-> **Status: v0.1.0-alpha.15.** The user confirmed the Room Temp & Humidity Card outer-frame parity in alpha.7 and the working context-sensitive arrows / stable timeline selection in alpha.13 on a real Home Assistant dashboard. Alpha.14 established dedicated side gutters; alpha.15 changes only the arrow look and show/hide motion. All 40 Node regression tests and dedicated Chromium desktop/mobile/touch/theme/reduced-motion checks passed. Live Home Assistant verification of alpha.15 is still pending.
+## New in alpha.16 — complete visual appearance and settings
+
+The visual editor is now organized into **five tabs**: Calendars, Waste, Content, Layout and Design. Calendar and waste categories as well as detailed options are collapsible to avoid long configuration forms. The installed version number stays visible at the top of **every editor tab**.
+
+**Three independent appearance modes:**
+
+- **Auto** (default): Uses Home Assistant's theme variables and keeps existing transparent `background_color`, `background_opacity`, border, shadow and custom dashboard settings exactly as before.
+- **Light:** A complete coordinated light color palette with dark readable text, separate subdued metadata, soft dividers, blue accent, suitable status colors and a subtle panel shadow.
+- **Dark:** A separate full dark palette with light text, coordinated borders, subdued labels, softer accent and a restrained shadow.
+
+**Surfaces:** Choose *Automatic*, *Frosted glass*, *Solid*, *Transparent* or *Custom background*. Automatic retains the legacy background in Auto mode and picks a legible glass panel in fixed Light/Dark mode. Subtiles also independently support transparent, subtle and theme surfaces. Advanced users can override main text, metadata text, accent and divider colors.
+
+**More visual controls:** The layout tab exposes numeric settings for header/agenda/timeline/waste typography, card padding, section and row spacing, tile radii, waste minimum tile width and existing image scale. All values are clamped to documented safe ranges. Reset buttons affect only the related theme or layout settings, never calendar selections or waste rules.
+
+Full instructions: [Visual editor](docs/EDITOR.md) · [German configuration and defaults](docs/CONFIGURATION_DE.md) · [German update guide](INSTALLATION_DE.md)
+
+```yaml
+# Optional; the graphical editor can configure all of this.
+theme_mode: auto                 # auto | light | dark
+theme_surface: auto              # auto | glass | solid | transparent | custom
+surface_style: transparent      # transparent | subtle | theme
+```
 
 ## What is included?
 
@@ -20,8 +41,8 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 - **Original artwork:** Six freshly generated coordinated waste images with genuine-alpha transparent PNG files: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
 - **Custom images:** Choose a built-in illustration, use a `/local/` or HTTP(S) image URL, **or upload a PNG/JPEG/WebP in the editor**. Uploaded files are resized to fit 512 pixels and stored as a WebP data URL in the Lovelace card config. MDI icons are available as fallbacks or an intentional icon-only mode.
 - **Timeline:** Configurable 14-day lookahead and independent target for simultaneously visible **square** day tiles (8 by default). **When scrolling arrows are enabled and needed, two fixed 30px side gutters take the place of one day**: seven full day squares fit at a typical 450px card width. The arrows never overlap or obscure a day; the empty gutter remains reserved when the corresponding directional arrow is hidden. When all dates fit, the gutters disappear and the full-width strip returns. With arrows disabled, eight days fit as before. Tiles do not shrink below 44px on narrow devices; typography retains the restrained 16px regular-weight date figures. More than two icons collapse to one icon plus count. Transparent navigation buttons have restrained borders/shadows; they gently fade and shift into view only for reachable directions, with reduced-motion support. Native touch swipe, mouse drag, keyboard focus and click-to-filter remain supported. Selecting a later day updates the agenda without rebuilding the timeline, so the scroll position remains fixed; unchanged background refreshes also keep it intact.
-- **Visual editor:** Add/remove calendars, toggle their involvement in the agenda, timeline and waste detection; customize event rules, artwork, layout and appearance.
-- **Home Assistant themes:** Follow theme variables, use a transparent card or optional subtle gradient; **choose a separate transparent / subtle / theme background for the inner event, waste and day tiles**, and configure image size and corner radius.
+- **Visual editor:** Five organized tabs, collapsible calendars/waste types and advanced setting groups. Configure event rules, artwork, full light/dark appearance, typography, layout and colors without YAML.
+- **Home Assistant themes:** Auto preserves native HA variables and the transparent Room-style card; fixed Light and Dark modes use independent, coherent contrast-aware palettes. Glass, opaque, transparent and custom surfaces are available, alongside separately configured inner tile backgrounds.
 - **Individually configurable borders:** All waste tiles have an understated neutral gray outline by default, with no special blue frame for the next pickup. Select neutral, theme-accent, custom-color or borderless mode; adjust the waste border thickness and radius without changing the overall card.
 - **Appearance parity with Room Temp & Humidity Card v1.5.4:** Same configurable background and border RGB colors, independent opacities, border width, corner radius, and exact `0 0 5px black` shadow. The *default actual border width is 0 px*; the shadow creates the subtle visible perimeter. The visual editor always displays its own version, even if the card footer is disabled.
 - **Standalone:** No dependency on Mushroom, Trash Card, Card Mod, or a separate HA integration.
@@ -43,7 +64,7 @@ Arrows occupy dedicated 30px side gutters *inside the card*, never overlaying ca
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.15`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.16`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -84,7 +105,7 @@ Use the visual editor to select calendar entities and configure waste categories
 | Hide today's waste pickup | 10:00 local time |
 | Refresh interval | 60 seconds |
 | Built-in waste images | 6 transparent graphics |
-| Theme mode | Native theme |
+| Theme mode | Auto / native theme (fixed Light and Dark available) |
 | Inner event/waste/day surfaces | Fully transparent (changeable in visual editor) |
 | Right-hand agenda event color bars | Hidden (`show_event_accents: false`), optionally shown via editor |
 | Timeline scrolling | Native touch swipe and desktop mouse drag, scrollbar hidden |

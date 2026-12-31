@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(path.join(root, 'src', 'core.js'), 'utf8');
+const themeSrc = readFileSync(path.join(root, 'src', 'theme.js'), 'utf8');
 const ctx = { console, Date, Intl, JSON, Set, String, Number };
 vm.createContext(ctx);
-vm.runInContext(`const WASTE_IMAGES={bio:'data:image/png;base64,xxx'};${src}\nglobalThis.api={normalizeConfig,parseHAEventDate,normalizeEvent,localDateKey,matchesEventDay,splitPatterns,classifyEvent,nextWasteEvents,getAgendaEvents,formatDaysUntil,safeImgUrl,fetchCalendarEvents};`, ctx);
+vm.runInContext(`const WASTE_IMAGES={bio:'data:image/png;base64,xxx'};${src}\n${themeSrc}\nglobalThis.api={normalizeConfig,parseHAEventDate,normalizeEvent,localDateKey,matchesEventDay,splitPatterns,classifyEvent,nextWasteEvents,getAgendaEvents,formatDaysUntil,safeImgUrl,fetchCalendarEvents,isHassDark,themeSignature,resolveCardAppearance};`, ctx);
 const A = ctx.api;
 const config = A.normalizeConfig({ calendars: [{ entity: 'calendar.waste' }] });
 const date = s => new Date(`${s}T12:00:00`);
@@ -146,4 +147,61 @@ test('old Calendar Hub configurations keep content and migrate radius; old shado
   assert.equal(A.normalizeConfig({card_shadow_mode:'none'}).show_shadow,false);
   assert.equal(A.normalizeConfig({card_shadow_mode:'none',show_shadow:true}).show_shadow,true);
   assert.equal(A.normalizeConfig({radius:23,border_radius:8}).border_radius,8);
+});
+
+
+test('alpha.16 preserves the existing auto/transparent appearance by default', () => {
+  const c = A.normalizeConfig({ background: 'transparent', background_opacity: 0,
+    border_width: 0, border_radius: 14, show_shadow: true });
+  assert.equal(c.theme_mode, 'auto');
+  assert.equal(c.theme_surface, 'auto');
+  assert.equal(c.use_custom_colors, false);
+  const a = A.resolveCardAppearance(c, { themes: { darkMode: true } });
+  assert.equal(a.fullPalette, false, 'Native HA text colors must remain inherited');
+  assert.equal(a.background, 'rgba(0, 0, 0, 0)');
+  assert.equal(a.shadow, '0 0 5px black');
+});
+
+test('alpha.16 supplies complete high-contrast forced light and dark palettes', () => {
+  const light = A.resolveCardAppearance(A.normalizeConfig({theme_mode:'light'}), {themes:{darkMode:true}});
+  const dark = A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark'}), {themes:{darkMode:false}});
+  assert.equal(light.background, 'rgba(248, 250, 254, .94)');
+  assert.equal(light.text, '#223047');
+  assert.equal(light.accent, '#3578c9');
+  assert.equal(dark.background, 'rgba(17, 24, 42, .89)');
+  assert.equal(dark.text, '#edf2fb');
+  assert.equal(dark.accent, '#83baff');
+  assert.ok(light.fullPalette && dark.fullPalette);
+  assert.equal(light.surface, 'glass');
+  assert.equal(dark.surface, 'glass');
+  assert.notEqual(light.shadow, dark.shadow);
+});
+
+test('alpha.16 auto follows HA darkMode and supports independent surface choices', () => {
+  assert.equal(A.isHassDark({themes:{darkMode:true}}),true);
+  assert.equal(A.isHassDark({themes:{darkMode:false}}),false);
+  assert.notEqual(A.themeSignature({themes:{darkMode:true}}), A.themeSignature({themes:{darkMode:false}}));
+  const custom = A.resolveCardAppearance(A.normalizeConfig({theme_mode:'light', theme_surface:'custom',
+    background_color:'#13579b', background_opacity:40}),{});
+  assert.equal(custom.background, 'rgba(19, 87, 155, 0.4)');
+  assert.equal(A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark',theme_surface:'transparent'}),{}).background,'transparent');
+  assert.equal(A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark',theme_surface:'solid'}),{}).background,'#111b2e');
+});
+
+test('alpha.16 validates all new appearance and layout controls', () => {
+  const c = A.normalizeConfig({theme_mode:'rainbow',theme_surface:'javascript:alert(1)',
+    use_custom_colors:true, theme_text_color:'red;position:absolute',
+    theme_accent_color:'#123',event_title_size:900,event_meta_size:0,
+    card_padding:-50,timeline_number_size:'not-a-number',day_radius:99,
+    waste_tile_min_width:500});
+  assert.equal(c.theme_mode,'auto');
+  assert.equal(c.theme_surface,'auto');
+  assert.equal(c.theme_text_color,'#edf2fb');
+  assert.equal(c.theme_accent_color,'#123');
+  assert.equal(c.event_title_size,19);
+  assert.equal(c.event_meta_size,10);
+  assert.equal(c.card_padding,8);
+  assert.equal(c.timeline_number_size,16);
+  assert.equal(c.day_radius,24);
+  assert.equal(c.waste_tile_min_width,220);
 });

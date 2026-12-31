@@ -5,6 +5,7 @@ These conventions apply to **HA Calendar Hub Card**, especially when adding feat
 ## Architecture
 
 - `src/core.js`: pure configuration normalization, validation, calendar event processing and reusable helpers. Keep it independent of the DOM.
+- `src/theme.js`: full light/dark palettes and theme resolution, independent of HA for explicit modes. Auto must continue to preserve legacy Room-style appearance.
 - `src/card.js`: read-only Lovelace card UI, event visualization, gesture handling and per-card lifecycle. The card does not modify HA calendar entities.
 - `src/editor.js`: the visual configuration editor, including calendar selection and waste image uploads. A user must not need YAML to configure a feature.
 - `src/styles/card.css` and `src/styles/editor.css`: readable stylesheets, kept out of JavaScript source files.
@@ -12,7 +13,7 @@ These conventions apply to **HA Calendar Hub Card**, especially when adding feat
 - `tools/build.mjs`: deterministic, dependency-free single-file bundling. It embeds both stylesheets and all six transparent waste images in `ha-calendar-hub-card.js`. The version comes from `package.json`.
 - `tests/`: Node regression tests. `tools/qa-browser.py` provides optional local Chromium UI smoke tests using sample events; it is **not** a substitute for testing in Home Assistant.
 
-Do not change the established configuration keys without a migration strategy. Old dashboard configurations must keep working. If an option is added, update `DEFAULT_CONFIG`, `normalizeConfig()`, the visual editor, the render path, tests, and documentation together.
+Do not change the established configuration keys without a migration strategy. Old dashboard configurations must keep working. If an option is added, update `DEFAULT_CONFIG`, `normalizeConfig()`, the visual editor, the render path, tests, and documentation together. New appearance modes must not change previously installed Auto/transparent styling.
 
 ## JavaScript and CSS style
 

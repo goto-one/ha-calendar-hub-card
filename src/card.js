@@ -14,6 +14,7 @@ class HaCalendarHubCard extends HTMLElement {
     this._dragInfo = null; this._suppressClicksUntil = 0;
     this._timelineScrollLeft = 0;
     this._timelineResizeObserver = null;
+    this._lastThemeSignature = '';
     this.shadowRoot.addEventListener('click', event => {
       const target = event.target.closest('button[data-day]');
       // A swipe must not select a day, but it should never disable the new
@@ -36,7 +37,9 @@ class HaCalendarHubCard extends HTMLElement {
   set hass(value) {
     if (!value) return;
     const previousLocale = localeFromHass(this._hass);
+    const previousThemeSignature = this._lastThemeSignature;
     this._hass = value;
+    this._lastThemeSignature = themeSignature(value);
     const relevant = this._config.calendars
       .filter(x => x.enabled !== false)
       .map(x => `${x.entity}:${value.states?.[x.entity]?.last_updated || ''}`)
@@ -47,7 +50,7 @@ class HaCalendarHubCard extends HTMLElement {
     // Calendar state updates can happen at irregular times. Never invalidate
     // the previous results or rebuild the DOM just because HA supplied a new
     // hass object. Refresh the data while keeping existing content visible.
-    if (previousLocale !== localeFromHass(value)) this._render();
+    if (previousLocale !== localeFromHass(value) || previousThemeSignature !== this._lastThemeSignature) this._render();
     const stale = Date.now() - this._lastLoad > 20_000;
     this._requestEvents(calendarChanged && stale);
   }
@@ -318,9 +321,49 @@ class HaCalendarHubCard extends HTMLElement {
     // Identical color/opacity model and shadow geometry to the Room Temp &
     // Humidity Card v1.5.4. The shadow is the normal visual perimeter;
     // the actual border is optional and is 0px in that card's defaults.
-    const backgroundColor = rgba(c.background_color, c.background_opacity);
+    const appearance = resolveCardAppearance(c, this._hass);
+    const backgroundColor = appearance.background;
     const borderColor = rgba(c.border_color, c.border_opacity);
-    const cardShadow = c.show_shadow ? '0 0 5px black' : 'none';
+    const cardShadow = appearance.shadow;
+    // Palette variables are scoped to this ha-card. In auto mode without user
+    // overrides, HA theme variables are inherited unchanged (alpha.15 parity).
+    const themeVariables = appearance.fullPalette ? [
+      `--hub-text:${appearance.text}`,
+      `--hub-muted:${appearance.muted}`,
+      `--hub-accent:${appearance.accent}`,
+      `--hub-divider-color:${appearance.divider}`,
+      `--hub-panel-strong:${appearance.palette.strong}`,
+      `--hub-panel-subtle:${appearance.palette.subtle}`,
+      `--hub-theme-tile:${appearance.palette.themeTile}`,
+      `--hub-theme-inner:${appearance.palette.themeInner}`,
+      `--hub-subtle-tile:${appearance.palette.subtleTile}`,
+      `--hub-subtle-inner:${appearance.palette.subtleInner}`,
+      `--hub-palette-status-bg:${appearance.palette.successBackground}`,
+      `--hub-palette-status-border:${appearance.palette.successBorder}`,
+      `--hub-palette-success:${appearance.palette.success}`,
+    ].join(';') + ';' : '';
+    const sizes = [
+      ['--hub-padding-top', c.card_padding, 'px'],
+      ['--hub-padding-x', Math.max(6, c.card_padding - 1), 'px'],
+      ['--hub-padding-bottom', Math.max(6, c.card_padding - 1), 'px'],
+      ['--hub-section-spacing', c.section_spacing, 'px'],
+      ['--hub-agenda-gap', c.agenda_gap, 'px'],
+      ['--hub-header-size', c.header_font_size, 'px'],
+      ['--hub-section-font-size', c.section_font_size, 'px'],
+      ['--hub-event-title-size', c.event_title_size, 'px'],
+      ['--hub-event-meta-size', c.event_meta_size, 'px'],
+      ['--hub-agenda-date-size', c.agenda_date_size, 'px'],
+      ['--hub-day-number-size', c.timeline_number_size, 'px'],
+      ['--hub-day-weekday-size', c.timeline_weekday_size, 'px'],
+      ['--hub-day-icon-size', c.timeline_icon_size, 'px'],
+      ['--hub-waste-title-size', c.waste_title_size, 'px'],
+      ['--hub-waste-countdown-size', c.waste_countdown_size, 'px'],
+      ['--hub-waste-date-size', c.waste_date_size, 'px'],
+      ['--hub-event-radius', c.event_radius, 'px'],
+      ['--hub-day-radius', c.day_radius, 'px'],
+      ['--hub-status-radius', c.status_radius, 'px'],
+      ['--hub-waste-width', c.waste_tile_min_width, 'px'],
+    ].map(([name,value,unit]) => `${name}:${value}${unit}`).join(';');
     const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
     const version = c.show_version ? `<div class="footer">HA Calendar Hub · ${VERSION}</div>` : '';
     // When arrows are needed, reserve one day slot for the navigation gutters.
@@ -329,7 +372,7 @@ class HaCalendarHubCard extends HTMLElement {
     const slotSpacing = (visibleDays - 1) * 4;
     const navigationDays = Math.max(1, visibleDays - 1);
     const navigationSpacing = (navigationDays - 1) * 4;
-    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-day-slot-nav:calc((100% - ${navigationSpacing}px) / ${navigationDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} hub-${appearance.forced ? appearance.preset : 'auto'} ${c.use_custom_colors ? 'hub-custom-colors' : ''} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="${themeVariables}${sizes};--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-day-slot-nav:calc((100% - ${navigationSpacing}px) / ${navigationDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
   }
   _render() {
     if (!this.shadowRoot) return;

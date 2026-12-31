@@ -43,6 +43,21 @@ const DEFAULT_CONFIG = {
   refresh_seconds: 60, compact: false, image_size: 90,
   background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
+  // Auto inherits Home Assistant's appearance and preserves alpha.15 YAML.
+  // Explicit light/dark use complete, accessible palettes and a readable
+  // glass background unless the user deliberately chooses another surface.
+  theme_mode: 'auto', theme_surface: 'auto', use_custom_colors: false,
+  theme_text_color: '#edf2fb', theme_secondary_color: '#b0bfd5',
+  theme_accent_color: '#83baff', theme_divider_color: '#8fa3c0',
+  // Fine-grained layout settings; their defaults preserve alpha.15 exactly.
+  card_padding: 15, section_spacing: 11, agenda_gap: 5,
+  header_font_size: 19, section_font_size: 14,
+  event_title_size: 15, event_meta_size: 12.5,
+  agenda_date_size: 14, timeline_number_size: 16,
+  timeline_weekday_size: 11.5, timeline_icon_size: 14,
+  waste_title_size: 12, waste_countdown_size: 12, waste_date_size: 10,
+  event_radius: 9, day_radius: 8, status_radius: 10,
+  waste_tile_min_width: 138,
 };
 function copy(x) { return JSON.parse(JSON.stringify(x)); }
 function normalizeConfig(raw) {
@@ -52,6 +67,28 @@ function normalizeConfig(raw) {
   for (const [k, min, max] of [['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60], ['timeline_visible_days', 6, 14], ['waste_days', 1, 365], ['max_waste', 1, 30], ['refresh_seconds', 30, 3600], ['radius', 0, 40], ['image_size', 36, 180], ['waste_image_scale', 40, 200],
   ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40]]) {
     c[k] = Math.min(max, Math.max(min, Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
+  }
+  // All numeric inputs are clamped before they are interpolated into CSS.
+  for (const [key, min, max] of [
+    ['card_padding', 8, 24], ['section_spacing', 5, 24], ['agenda_gap', 2, 14],
+    ['header_font_size', 14, 26], ['section_font_size', 11, 20],
+    ['event_title_size', 12, 19], ['event_meta_size', 10, 16],
+    ['agenda_date_size', 12, 18], ['timeline_number_size', 13, 22],
+    ['timeline_weekday_size', 9, 15], ['timeline_icon_size', 10, 20],
+    ['waste_title_size', 10, 17], ['waste_countdown_size', 10, 18],
+    ['waste_date_size', 9, 15], ['event_radius', 0, 24],
+    ['day_radius', 0, 24], ['status_radius', 0, 24],
+    ['waste_tile_min_width', 105, 220],
+  ]) {
+    c[key] = clamp(Number.isFinite(Number(c[key])) ? Number(c[key]) : DEFAULT_CONFIG[key], min, max);
+  }
+  c.theme_mode = ['auto', 'light', 'dark'].includes(c.theme_mode) ? c.theme_mode : 'auto';
+  c.theme_surface = ['auto', 'glass', 'solid', 'transparent', 'custom'].includes(c.theme_surface)
+    ? c.theme_surface : 'auto';
+  c.use_custom_colors = c.use_custom_colors === true;
+  for (const key of ['theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color']) {
+    // Explicit, hex-only colors protect the card's inline CSS from injection.
+    c[key] = safeColor(c[key], DEFAULT_CONFIG[key]);
   }
   c.timeline_visible_days = Math.round(c.timeline_visible_days);
   c.agenda_density = ['compact', 'balanced', 'comfortable'].includes(c.agenda_density)
