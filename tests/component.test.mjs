@@ -387,7 +387,8 @@ test('alpha.13 timeline navigation arrows are enabled by default, optional, and 
   assert.ok(html.includes('data-timeline-nav="1"'));
   assert.ok(html.includes('aria-label="Frühere Tage anzeigen"'));
   assert.ok(html.includes('aria-label="Weitere Tage anzeigen"'));
-  assert.match(html, /\.timeline-arrow\[hidden\]\s*\{\s*display:\s*none !important;/);
+  assert.match(html, /\.timeline-arrow\.is-visible\s*\{/);
+  assert.match(html, /visibility:\s*hidden/);
   card.setConfig({ timeline_show_arrows: false });
   assert.ok(!card.shadowRoot.innerHTML.includes('data-timeline-nav='));
   const editor = new E();
@@ -436,7 +437,7 @@ test('alpha.14 reserves arrow gutters and one day slot without covering dates', 
   assert.match(html, /grid-template-columns: 30px minmax\(0,1fr\) 30px/);
   assert.match(html, /\.timeline-wrap\.with-navigation\.has-overflow \.day\s*\{/);
   assert.doesNotMatch(html, /\.timeline-arrow\s*\{[^}]*position: absolute/);
-  assert.match(html, /inset 0 1px 0 rgba\(255,255,255,\.13\)/);
+  assert.match(html, /inset 0 1px 0 rgba\(255,255,255,\.07\)/);
   // Only 7 visible days after reserving two arrow gutters, but all 14
   // calendar dates remain selectable within the swipeable DOM.
   assert.equal((html.match(/data-day="\d{4}-\d{2}-\d{2}"/g)||[]).length,14);
@@ -464,4 +465,28 @@ test('alpha.14 documents fixed navigation gutters while retaining editor version
   assert.match(html,/7 Tage gleichzeitig sichtbar/);
   assert.match(html,/Pfeile stehen in eigenen Feldern/);
   assert.match(html,new RegExp(`data-version>v${projectVersion.replace(/\./g,"\\.")}`));
+});
+
+
+test('alpha.15 navigation arrows are transparent and fade rather than being display-hidden', () => {
+  const card = new C();
+  card.setConfig({ timeline_days: 14, timeline_visible_days: 8, timeline_show_arrows: true });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /\.timeline-arrow\s*\{[^}]*background:\s*transparent;/);
+  assert.match(html, /\.timeline-arrow\s*\{[^}]*opacity:\s*0;/);
+  assert.match(html, /\.timeline-arrow\.is-visible\s*\{[^}]*opacity:\s*\.84;/);
+  assert.match(html, /transition:[^}]*opacity 240ms ease-out/);
+  assert.doesNotMatch(html, /\.timeline-arrow\[hidden\]\s*\{\s*display:\s*none/);
+  assert.match(html, /data-timeline-nav="-1"[^>]*aria-hidden="true" disabled tabindex="-1"/);
+  assert.match(html, /data-timeline-nav="1"[^>]*aria-hidden="true" disabled tabindex="-1"/);
+});
+
+test('alpha.15 keeps stable navigation gutters and reduced-motion accessibility', () => {
+  const card = new C();
+  card.setConfig({ timeline_days: 14, timeline_visible_days: 8 });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /grid-template-columns:\s*30px minmax\(0,1fr\) 30px/);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /\.timeline-arrow, \.timeline-arrow\.is-visible\s*\{ transition:\s*none;/);
+  assert.match(html, /touch-action:\s*pan-x pan-y/);
 });

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.15 - 2026-12-31
+
+### Transparent timeline arrows with soft visibility transitions
+
+- Use transparent backgrounds for the timeline navigation buttons in both Home Assistant light and dark themes. Remove the alpha.14 tinted gradient and blur treatment so custom dashboard backgrounds remain visible through each button.
+- Keep the 30px dedicated navigation gutters and restrained 3D contour: a subtle neutral border plus very light inset highlight/shadow instead of a filled button.
+- Fade arrow opacity over 240ms and shift/scale gently over 260ms when a direction becomes available or unavailable. Unlike `display:none`, the CSS visibility state permits real transitions.
+- Keep hidden directions inaccessible to keyboard focus, prevent pointer interactions with unavailable arrows, and respect `prefers-reduced-motion`.
+- Preserve seven fully visible day squares with gutters, no scroll reset on day selection, touch swipe, mouse drag, calendar logic, artwork, and Room Temp & Humidity outer-frame parity.
+- Show version `v0.1.0-alpha.15` permanently in the visual editor. No YAML migration is necessary.
+- Pass 40/40 Node tests and Chromium checks for actual fade-in/out, theme transparency, 30px gutters, selection, resize, reduced motion, and mobile touch.
+
+
 ## 0.1.0-alpha.14 - 2026-12-31
 
 ### Dedicated arrow gutters and restrained 3D navigation

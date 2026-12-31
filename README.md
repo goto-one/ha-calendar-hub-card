@@ -2,15 +2,15 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![Offline Chromium: HA Calendar Hub alpha.14 with dedicated timeline navigation gutters](design/alpha14-timeline-first.png)
+![Offline Chromium: HA Calendar Hub alpha.15 with transparent animated timeline arrows](design/alpha15-timeline-first.png)
 
-[Seven days with a dedicated right-arrow button](design/alpha14-timeline-first.png) · [Navigation after scrolling](design/alpha14-timeline-after-scroll.png) · [Graphical editor](design/alpha14-editor.png) · [Mobile touch view](design/alpha14-mobile.png) · [Alpha 11 vs Alpha 12 comparison](design/alpha11-vs-alpha12.png) · [Editor settings](design/alpha12-editor-settings.png) · [Mobile screenshot](design/alpha12-mobile.png) · [Previous appearance parity comparison](design/alpha7-room-parity-editor.png)
+[Transparent timeline arrows](design/alpha15-timeline-first.png) · [Before/after arrow styling](design/alpha14-vs-alpha15-navigation.png) · [Navigation after scrolling](design/alpha15-timeline-after-scroll.png) · [Graphical editor](design/alpha15-editor.png) · [Mobile touch view](design/alpha15-mobile.png) · [Light theme](design/alpha15-light.png) · [Alpha 11 vs Alpha 12 comparison](design/alpha11-vs-alpha12.png) · [Editor settings](design/alpha12-editor-settings.png) · [Mobile screenshot](design/alpha12-mobile.png) · [Previous appearance parity comparison](design/alpha7-room-parity-editor.png)
 
 [View the original concept illustration](design/preview-concept.png) · [View the updated artwork on contrasting colors](design/waste-transparency-QA-v2.jpg)
 
 > The screenshot above is captured from the **real card in its offline demo**, using sample events and a colorful page background. It is not a screenshot of a real Home Assistant instance.
 
-> **Status: v0.1.0-alpha.14.** The user confirmed the Room Temp & Humidity Card outer-frame parity in alpha.7 and the working context-sensitive arrows / stable timeline selection in alpha.13 on a real Home Assistant dashboard. Alpha.14 gives the arrows their own side gutters, a subtle 3D treatment and one fewer day when navigation is required. All 38 Node regression tests and dedicated Chromium desktop/mobile/touch checks passed. Live Home Assistant verification of alpha.14 is still pending.
+> **Status: v0.1.0-alpha.15.** The user confirmed the Room Temp & Humidity Card outer-frame parity in alpha.7 and the working context-sensitive arrows / stable timeline selection in alpha.13 on a real Home Assistant dashboard. Alpha.14 established dedicated side gutters; alpha.15 changes only the arrow look and show/hide motion. All 40 Node regression tests and dedicated Chromium desktop/mobile/touch/theme/reduced-motion checks passed. Live Home Assistant verification of alpha.15 is still pending.
 
 ## What is included?
 
@@ -19,7 +19,7 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 - **Waste collection:** Recognize configurable event-title patterns in any selected calendar; display the next pickup of each waste category in chronological order with relative countdown and date. The time after which today's pickup disappears is configurable.
 - **Original artwork:** Six freshly generated coordinated waste images with genuine-alpha transparent PNG files: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
 - **Custom images:** Choose a built-in illustration, use a `/local/` or HTTP(S) image URL, **or upload a PNG/JPEG/WebP in the editor**. Uploaded files are resized to fit 512 pixels and stored as a WebP data URL in the Lovelace card config. MDI icons are available as fallbacks or an intentional icon-only mode.
-- **Timeline:** Configurable 14-day lookahead and independent target for simultaneously visible **square** day tiles (8 by default). **When scrolling arrows are enabled and needed, two fixed 30px side gutters take the place of one day**: seven full day squares fit at a typical 450px card width. The arrows never overlap or obscure a day; the empty gutter remains reserved when the corresponding directional arrow is hidden. When all dates fit, the gutters disappear and the full-width strip returns. With arrows disabled, eight days fit as before. Tiles do not shrink below 44px on narrow devices; typography retains the restrained 16px regular-weight date figures. More than two icons collapse to one icon plus count. Subtle raised, theme-aware navigation buttons appear only in directions with more days. Native touch swipe, mouse drag, keyboard focus and click-to-filter remain supported. Selecting a later day updates the agenda without rebuilding the timeline, so the scroll position remains fixed; unchanged background refreshes also keep it intact.
+- **Timeline:** Configurable 14-day lookahead and independent target for simultaneously visible **square** day tiles (8 by default). **When scrolling arrows are enabled and needed, two fixed 30px side gutters take the place of one day**: seven full day squares fit at a typical 450px card width. The arrows never overlap or obscure a day; the empty gutter remains reserved when the corresponding directional arrow is hidden. When all dates fit, the gutters disappear and the full-width strip returns. With arrows disabled, eight days fit as before. Tiles do not shrink below 44px on narrow devices; typography retains the restrained 16px regular-weight date figures. More than two icons collapse to one icon plus count. Transparent navigation buttons have restrained borders/shadows; they gently fade and shift into view only for reachable directions, with reduced-motion support. Native touch swipe, mouse drag, keyboard focus and click-to-filter remain supported. Selecting a later day updates the agenda without rebuilding the timeline, so the scroll position remains fixed; unchanged background refreshes also keep it intact.
 - **Visual editor:** Add/remove calendars, toggle their involvement in the agenda, timeline and waste detection; customize event rules, artwork, layout and appearance.
 - **Home Assistant themes:** Follow theme variables, use a transparent card or optional subtle gradient; **choose a separate transparent / subtle / theme background for the inner event, waste and day tiles**, and configure image size and corner radius.
 - **Individually configurable borders:** All waste tiles have an understated neutral gray outline by default, with no special blue frame for the next pickup. Select neutral, theme-accent, custom-color or borderless mode; adjust the waste border thickness and radius without changing the overall card.
@@ -28,9 +28,9 @@ A configurable Home Assistant dashboard card that combines **upcoming events**, 
 
 > **Upgrade note:** Saved values are preserved. `timeline_visible_days: 8` is the eight-day **full-width target**, which yields seven full squares while automatic navigation gutters are in use. A previously saved value of `9` yields eight squares when arrows are needed. No YAML migration is necessary.
 
-### Timeline arrow configuration (alpha.14)
+### Timeline arrow configuration (alpha.15)
 
-The visual editor defaults to automatic arrows. No YAML changes are needed for existing cards:
+The visual editor defaults to automatic arrows. No YAML changes are needed when upgrading from alpha.14:
 
 ```yaml
 timeline_days: 14
@@ -38,12 +38,12 @@ timeline_visible_days: 8
 timeline_show_arrows: true
 ```
 
-Arrows occupy dedicated 30px side gutters *inside the card*, never overlaying calendar days. With default `timeline_visible_days: 8`, seven complete days fit while arrows are needed. The buttons use a subtle theme-aware beveled gradient and inset highlights/shadows. Only the reachable direction's button is shown; the opposite gutter stays reserved so the days do not jump sideways. When no overflow exists, both gutters disappear and the full width becomes available again. Set `timeline_show_arrows: false` to restore the previous full-width day count while retaining touch swipe and mouse drag. Selecting a later day never recreates the timeline DOM or resets its scroll offset.
+Arrows occupy dedicated 30px side gutters *inside the card*, never overlaying calendar days. With default `timeline_visible_days: 8`, seven complete days fit while arrows are needed. The buttons have **fully transparent backgrounds** in light and dark themes, gentle inset highlights/shadows and a soft 240–260ms opacity/movement transition. Only the reachable direction's button is shown; the opposite gutter stays reserved so the days do not jump sideways. When no overflow exists, both gutters disappear and the full width becomes available again. Set `timeline_show_arrows: false` to restore the previous full-width day count while retaining touch swipe and mouse drag. Selecting a later day never recreates the timeline DOM or resets its scroll offset.
 
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.14`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-alpha.15`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).
@@ -132,7 +132,7 @@ Important implementation notes:
 
 Styles are maintained in `src/styles/card.css` and `src/styles/editor.css`, and are embedded automatically in the single distributable JavaScript at build time. `src/core.js` contains pure calendar/configuration functions; `src/card.js` and `src/editor.js` contain the card and the graphical editor. The build remains dependency-free. The release version is read from `package.json`. The visual editor always displays the installed version, independently of the card footer.
 
-Run `npm run check` to syntax-check the sources, build the release JS and execute the 35 regression tests. See `CONTRIBUTING.md` for the coding conventions and maintenance checklist.
+Run `npm run check` to syntax-check the sources, build the release JS and execute the 40 regression tests. See `CONTRIBUTING.md` for the coding conventions and maintenance checklist.
 
 ## Offline demo
 
@@ -159,7 +159,7 @@ The command rebuilds both `dist/ha-calendar-hub-card.js` and the root-level `ha-
 - `design/waste-source-alpha-v2.png`: original six-bin artwork source with RGBA alpha
 - `tools/prepare-waste-assets.py`: reproducibly prepares six transparent PNGs from the artwork source (Pillow needed only for asset editing)
 - `tools/build.mjs`: self-contained JavaScript build
-- `tests/`: 35 regression tests
+- `tests/`: 40 regression tests
 - `CONTRIBUTING.md` and `.editorconfig`: code-style conventions and formatting settings
 - `.github/workflows/release.yml`: build/test and tagged GitHub Release automation
 - `demo/index.html`: offline sample preview
@@ -189,7 +189,7 @@ border_radius: 12
 show_shadow: true
 ```
 
-The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows the current built version (`v0.1.0-alpha.14`); the existing `show_version` option only affects the optional card footer.
+The visual editor exposes all seven options in **Design → Hintergrund & Außenrahmen**. The editor header always shows the current built version (`v0.1.0-alpha.15`); the existing `show_version` option only affects the optional card footer.
 
 **Migration:** Calendar entities, waste rules, imagery and layout options are unchanged. Existing `radius` values are retained as a fallback for the new `border_radius`; if `border_radius` is explicitly set, it takes precedence. The old guessed `card_border_mode`, `card_border_color`, `card_border_width`, and `card_shadow_mode` options are deprecated/ignored in favor of the exact Room model. If the old `card_shadow_mode` was `none`, it is mapped to `show_shadow: false` unless a new explicit `show_shadow` value is present. Remove old border options and save the desired appearance once in the editor.
 

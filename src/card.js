@@ -193,8 +193,8 @@ class HaCalendarHubCard extends HTMLElement {
     // Navigation has its own side gutters. Hidden direction buttons keep their
     // slots so the visible days never shift sideways as arrows appear/disappear.
     // Without overflow (or with arrows disabled), the scroller uses full width.
-    const leftNav = arrows ? `<div class="timeline-nav-slot timeline-nav-prev"><button type="button" class="timeline-arrow timeline-arrow-left" data-timeline-nav="-1" aria-label="${previousLabel}" title="${previousLabel}" hidden><ha-icon icon="mdi:chevron-left"></ha-icon></button></div>` : '';
-    const rightNav = arrows ? `<div class="timeline-nav-slot timeline-nav-next"><button type="button" class="timeline-arrow timeline-arrow-right" data-timeline-nav="1" aria-label="${nextLabel}" title="${nextLabel}" hidden><ha-icon icon="mdi:chevron-right"></ha-icon></button></div>` : '';
+    const leftNav = arrows ? `<div class="timeline-nav-slot timeline-nav-prev"><button type="button" class="timeline-arrow timeline-arrow-left" data-timeline-nav="-1" aria-label="${previousLabel}" title="${previousLabel}" aria-hidden="true" disabled tabindex="-1"><ha-icon icon="mdi:chevron-left"></ha-icon></button></div>` : '';
+    const rightNav = arrows ? `<div class="timeline-nav-slot timeline-nav-next"><button type="button" class="timeline-arrow timeline-arrow-right" data-timeline-nav="1" aria-label="${nextLabel}" title="${nextLabel}" aria-hidden="true" disabled tabindex="-1"><ha-icon icon="mdi:chevron-right"></ha-icon></button></div>` : '';
     const initialOverflow = arrows && days.length > this._config.timeline_visible_days;
     return `<div class="divider"></div>${heading}<div class="timeline-wrap${arrows ? ' with-navigation' : ''}${initialOverflow ? ' has-overflow' : ''}">${leftNav}<div class="timeline" tabindex="0" role="region" aria-label="${locale.startsWith('de') ? 'Kalendertage horizontal wischen oder mit der Maus ziehen' : 'Swipe calendar days or drag with the mouse'}">${items.join('')}</div>${rightNav}</div>`;
   }
@@ -217,8 +217,20 @@ class HaCalendarHubCard extends HTMLElement {
     const canScroll = remaining > 2;
     const previous = wrap?.querySelector('.timeline-arrow-left');
     const next = wrap?.querySelector('.timeline-arrow-right');
-    if (previous) previous.hidden = !canScroll || timeline.scrollLeft <= 2;
-    if (next) next.hidden = !canScroll || timeline.scrollLeft >= remaining - 2;
+    // Keep each button in its fixed gutter and animate opacity/position instead
+    // of using display:none. Repeated scroll events do not restart transitions.
+    const updateArrow = (button, visible) => {
+      if (!button) return;
+      if (!visible && this.shadowRoot.activeElement === button) {
+        timeline.focus({ preventScroll: true });
+      }
+      button.classList.toggle('is-visible', visible);
+      button.disabled = !visible;
+      button.setAttribute('aria-hidden', String(!visible));
+      button.tabIndex = visible ? 0 : -1;
+    };
+    updateArrow(previous, canScroll && timeline.scrollLeft > 2);
+    updateArrow(next, canScroll && timeline.scrollLeft < remaining - 2);
   }
   _wireTimelineGestures() {
     const timeline = this.shadowRoot.querySelector('.timeline');

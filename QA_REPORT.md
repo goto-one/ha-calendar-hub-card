@@ -1,44 +1,37 @@
-# QA Report – v0.1.0-alpha.14
+# QA Report – HA Calendar Hub Card v0.1.0-alpha.15
 
-## Scope
+**Status:** Offline checks passed; live Home Assistant installation test pending.
 
-Visual refinement of alpha.13's working timeline arrows: dedicated in-flow side gutters, seven visible calendar squares at typical width when navigation is enabled, and subtle theme-colored raised buttons. Existing appointment typography, waste assets, verified outer border/shadow, stable in-place date selection, and all user YAML settings are maintained.
+## Automated checks
 
-## Node syntax, build, and regression tests
+- `npm run check` – PASS: JavaScript syntax, self-contained build and **40/40** Node regression tests.
+- `python3 tools/qa-browser-alpha15.py` – PASS: compiled card in headless Chromium with fixture data; no JavaScript page errors.
 
-`npm run check`: **38 / 38 tests passed**, JavaScript syntax validated, single self-contained HACS JavaScript bundle rebuilt with six embedded original transparent waste-bin PNG images.
+## Verified in Chromium
 
-Three additional focused regression tests confirm that:
-- With the default eight-day target, arrows have their own 30px gutters and the inner scroller fits seven full squares; no absolute positioning can overlap dates.
-- Explicitly saved alternate day counts and disabled arrows retain backward-compatible layout calculations.
-- The editor correctly documents the new behavior and keeps the built version permanently visible.
+- The nav buttons have `background-color: rgba(0, 0, 0, 0)` in the purple theme and light theme.
+- A newly revealed left arrow smoothly changes opacity from 0 to 0.84 (240ms); a hidden arrow fades back to 0. The button simultaneously moves/scales over 260ms.
+- Hidden direction buttons are disabled, have `aria-hidden=true`, tab index -1 and `visibility:hidden` after the transition; visible ones are keyboard accessible.
+- `prefers-reduced-motion: reduce` disables the transition and transform.
+- Side gutters stay 30px, seven square days are visible at 450px card width, day tiles do not overlap arrows.
+- Right arrow scrolls; left arrow appears; unavailable directions fade out at either end.
+- Selecting a day beyond the initially visible seven preserves the same timeline node and its offset; unchanged renders preserve the offset too.
+- Six dates fitting without overflow releases navigation gutters; resizing the card toggles gutters correctly.
+- Touch scrolling works at 390px mobile viewport with no page-wide horizontal overflow.
+- Editor shows the correct installed version on the Display tab, independent of dashboard footer.
 
-## Offline Chromium – actual compiled bundle
+## Unchanged functional baseline
 
-Run `python tools/qa-browser-alpha14.py` after `npm run check`. The browser loads the repository's offline demo calendar fixtures, without network access or live HA data.
+- Room Temp & Humidity Card outer background/border/shadow implementation from alpha.7.
+- Waste bin graphics, event querying, 14-day timeline range, date typography, read-only calendar features and existing Lovelace YAML compatibility.
 
-| Check | Result |
-|---|---|
-| 450px-wide card; 14 loaded days; arrow mode enabled | Seven complete 46.84px square dates between separate 30px gutters |
-| Initially | Left arrow hidden; right arrow shown; empty left gutter still reserved |
-| After right-arrow navigation | Left arrow becomes visible; inner scroller keeps the same X-position and width |
-| In-flow buttons | No overlay (`position: static`); CSS gradient, subtle border and inset highlights/shadow verified |
-| Select later day after scrolling | Same timeline DOM node, no additional full-card writes, no scroll-position reset |
-| Unchanged refresh | Same scroller and scroll offset |
-| End of range | Forward arrow hidden; right gutter remains reserved to avoid reflow |
-| All days fit | Arrows and gutters disappear, day strip restores full width |
-| Arrow setting disabled | No arrow slots or buttons; original eight-day width rule remains |
-| Graphical editor | Setting present under Display, correct permanent `v0.1.0-alpha.14` header |
-| Native simulated touch swipe | Scroll moves without accidental day selection and without dashboard overflow |
-| JavaScript exceptions | None |
+## Generated review screenshots
 
-## Output screenshots
+- `design/alpha15-timeline-first.png`
+- `design/alpha15-timeline-after-scroll.png`
+- `design/alpha15-light.png`
+- `design/alpha15-mobile.png`
+- `design/alpha15-editor.png`
+- `design/alpha14-vs-alpha15-navigation.png`
 
-- `design/alpha14-timeline-first.png` – initial seven-day layout with right arrow.
-- `design/alpha14-timeline-after-scroll.png` – both arrows and later-day selection.
-- `design/alpha14-editor.png` – graphical configuration and permanent version label.
-- `design/alpha14-mobile.png` – swipeable mobile version.
-
-## Live Home Assistant verification
-
-Alpha.14 has not yet been installed and verified in the user's Home Assistant instance. The alpha.13 timeline selection behavior was confirmed functional by the user; alpha.14 preserves that logic and changes the arrow layout and appearance only.
+The offline demo uses sample events rather than the user's live calendars.
