@@ -1,44 +1,44 @@
-# QA Report – v0.1.0-alpha.13
+# QA Report – v0.1.0-alpha.14
 
 ## Scope
 
-Context-sensitive timeline arrows and a targeted fix for the reported jump back to the beginning after selecting a later day. The existing alpha.12 typography, dimensions, waste assets, event logic, outer-card shadow/frame styling and permanent editor version remain unchanged.
+Visual refinement of alpha.13's working timeline arrows: dedicated in-flow side gutters, seven visible calendar squares at typical width when navigation is enabled, and subtle theme-colored raised buttons. Existing appointment typography, waste assets, verified outer border/shadow, stable in-place date selection, and all user YAML settings are maintained.
 
 ## Node syntax, build, and regression tests
 
-`npm run check`: **35 of 35 tests pass.** The standalone distributable includes six embedded transparent waste PNGs and requires no extra runtime dependencies.
+`npm run check`: **38 / 38 tests passed**, JavaScript syntax validated, single self-contained HACS JavaScript bundle rebuilt with six embedded original transparent waste-bin PNG images.
 
-New focused regression tests confirm:
-- The optional timeline-arrow setting defaults to `true`, is editable and appears as accessible labeled buttons.
-- Selecting and deselecting later dates updates the agenda without replacing the full card or moving the timeline position.
-- Previous alpha.7 border parity, alpha.12 typography and all calendar/waste components retain their existing automated checks.
+Three additional focused regression tests confirm that:
+- With the default eight-day target, arrows have their own 30px gutters and the inner scroller fits seven full squares; no absolute positioning can overlap dates.
+- Explicitly saved alternate day counts and disabled arrows retain backward-compatible layout calculations.
+- The editor correctly documents the new behavior and keeps the built version permanently visible.
 
 ## Offline Chromium – actual compiled bundle
 
-Run `python tools/qa-browser-alpha13.py` after `npm run check`. The browser loads the repository's offline demo with sample events only.
+Run `python tools/qa-browser-alpha14.py` after `npm run check`. The browser loads the repository's offline demo calendar fixtures, without network access or live HA data.
 
-| Test | Result |
+| Check | Result |
 |---|---|
-| 450px-wide card, 14 days, 8 visible days | 49 × 49px square tiles, existing dimensions preserved |
-| Initial state | Left arrow hidden; right arrow shown only because more days remain |
-| Click right arrow | Horizontal scroll moves and left arrow appears |
-| Select a day beyond original viewport | Selected date changes, **same timeline DOM node**, scrollLeft unchanged, no extra render write |
-| Force another unchanged card update | DOM and scroll position unchanged |
-| Reset day filter | Selection clears without scrolling |
-| Scroll to end | Right arrow hidden; left arrow shown |
-| Show only 6 calendar days | Both arrows hidden automatically because content fits |
-| Disable arrow setting | Both arrow buttons omitted; hidden scrollbar/touch gestures unaffected |
-| Editor | New checkbox available under Anzeige; version remains `v0.1.0-alpha.13` |
-| Native simulated mobile finger swipe | Timeline moves; no unwanted day selection; no dashboard-wide horizontal overflow |
-| Browser runtime | No JavaScript page errors |
+| 450px-wide card; 14 loaded days; arrow mode enabled | Seven complete 46.84px square dates between separate 30px gutters |
+| Initially | Left arrow hidden; right arrow shown; empty left gutter still reserved |
+| After right-arrow navigation | Left arrow becomes visible; inner scroller keeps the same X-position and width |
+| In-flow buttons | No overlay (`position: static`); CSS gradient, subtle border and inset highlights/shadow verified |
+| Select later day after scrolling | Same timeline DOM node, no additional full-card writes, no scroll-position reset |
+| Unchanged refresh | Same scroller and scroll offset |
+| End of range | Forward arrow hidden; right gutter remains reserved to avoid reflow |
+| All days fit | Arrows and gutters disappear, day strip restores full width |
+| Arrow setting disabled | No arrow slots or buttons; original eight-day width rule remains |
+| Graphical editor | Setting present under Display, correct permanent `v0.1.0-alpha.14` header |
+| Native simulated touch swipe | Scroll moves without accidental day selection and without dashboard overflow |
+| JavaScript exceptions | None |
 
 ## Output screenshots
 
-- `design/alpha13-right-arrow.png`: initial position with only the right arrow.
-- `design/alpha13-timeline-arrows.png`: selected later day, both arrows available.
-- `design/alpha13-editor-navigation.png`: new graphical-editor navigation option.
-- `design/alpha13-mobile.png`: mobile touchscreen layout after a simulated swipe.
+- `design/alpha14-timeline-first.png` – initial seven-day layout with right arrow.
+- `design/alpha14-timeline-after-scroll.png` – both arrows and later-day selection.
+- `design/alpha14-editor.png` – graphical configuration and permanent version label.
+- `design/alpha14-mobile.png` – swipeable mobile version.
 
-## Live HA verification
+## Live Home Assistant verification
 
-Alpha.13 has not yet been verified in the user's Home Assistant installation. The reported problem could vary with frontend/device behavior, so the next practical check should swipe several days right, tap one, then verify the strip retains its exact position, including after a refresh.
+Alpha.14 has not yet been installed and verified in the user's Home Assistant instance. The alpha.13 timeline selection behavior was confirmed functional by the user; alpha.14 preserves that logic and changes the arrow layout and appearance only.

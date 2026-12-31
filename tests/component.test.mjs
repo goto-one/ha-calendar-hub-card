@@ -380,7 +380,9 @@ test('alpha.13 timeline navigation arrows are enabled by default, optional, and 
   const card = new C();
   card.setConfig({ timeline_days: 14, timeline_visible_days: 8 });
   const html = card.shadowRoot.innerHTML;
-  assert.ok(html.includes('class="timeline-wrap"'));
+  assert.ok(html.includes('class="timeline-wrap with-navigation has-overflow"'));
+  assert.match(html, /class="timeline-nav-slot timeline-nav-prev"/);
+  assert.match(html, /class="timeline-nav-slot timeline-nav-next"/);
   assert.ok(html.includes('data-timeline-nav="-1"'));
   assert.ok(html.includes('data-timeline-nav="1"'));
   assert.ok(html.includes('aria-label="Frühere Tage anzeigen"'));
@@ -421,4 +423,45 @@ test('alpha.13 clicking a later day updates agenda without replacing the timelin
   assert.equal(card._selectedDate, '');
   assert.equal(timeline.scrollLeft, 220);
   assert.equal(button.attributes['aria-pressed'], 'false');
+});
+
+
+test('alpha.14 reserves arrow gutters and one day slot without covering dates', () => {
+  const card = new C();
+  card.setConfig({timeline_days:14, timeline_visible_days:8, timeline_show_arrows:true});
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /class="timeline-wrap with-navigation has-overflow"/);
+  assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  assert.match(html, /--hub-day-slot-nav:calc\(\(100% - 24px\) \/ 7\)/);
+  assert.match(html, /grid-template-columns: 30px minmax\(0,1fr\) 30px/);
+  assert.match(html, /\.timeline-wrap\.with-navigation\.has-overflow \.day\s*\{/);
+  assert.doesNotMatch(html, /\.timeline-arrow\s*\{[^}]*position: absolute/);
+  assert.match(html, /inset 0 1px 0 rgba\(255,255,255,\.13\)/);
+  // Only 7 visible days after reserving two arrow gutters, but all 14
+  // calendar dates remain selectable within the swipeable DOM.
+  assert.equal((html.match(/data-day="\d{4}-\d{2}-\d{2}"/g)||[]).length,14);
+});
+
+test('alpha.14 supports legacy day counts and full width with arrows disabled', () => {
+  const card = new C();
+  card.setConfig({timeline_days:14,timeline_visible_days:9,timeline_show_arrows:true});
+  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot-nav:calc\(\(100% - 28px\) \/ 8\)/);
+  card.setConfig({timeline_days:14,timeline_visible_days:8,timeline_show_arrows:false});
+  const withoutArrows = card.shadowRoot.innerHTML;
+  assert.match(withoutArrows, /class="timeline-wrap"/);
+  assert.doesNotMatch(withoutArrows, /data-timeline-nav=/);
+  assert.match(withoutArrows, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  card.setConfig({timeline_days:6,timeline_visible_days:8,timeline_show_arrows:true});
+  assert.match(card.shadowRoot.innerHTML, /class="timeline-wrap with-navigation"/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="timeline-wrap with-navigation has-overflow"/);
+});
+
+test('alpha.14 documents fixed navigation gutters while retaining editor version', () => {
+  const editor = new E();
+  editor.setConfig({timeline_show_arrows:true});
+  editor._tab = 'display'; editor._render();
+  const html = editor.shadowRoot.innerHTML;
+  assert.match(html,/7 Tage gleichzeitig sichtbar/);
+  assert.match(html,/Pfeile stehen in eigenen Feldern/);
+  assert.match(html,new RegExp(`data-version>v${projectVersion.replace(/\./g,"\\.")}`));
 });

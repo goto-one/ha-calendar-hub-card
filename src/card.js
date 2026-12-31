@@ -190,15 +190,33 @@ class HaCalendarHubCard extends HTMLElement {
     const arrows = this._config.timeline_show_arrows !== false;
     const previousLabel = locale.startsWith('de') ? 'Frühere Tage anzeigen' : 'Show earlier days';
     const nextLabel = locale.startsWith('de') ? 'Weitere Tage anzeigen' : 'Show later days';
-    return `<div class="divider"></div>${heading}<div class="timeline-wrap"><div class="timeline" tabindex="0" role="region" aria-label="${locale.startsWith('de') ? 'Kalendertage horizontal wischen oder mit der Maus ziehen' : 'Swipe calendar days or drag with the mouse'}">${items.join('')}</div>${arrows ? `<button type="button" class="timeline-arrow timeline-arrow-left" data-timeline-nav="-1" aria-label="${previousLabel}" title="${previousLabel}" hidden><ha-icon icon="mdi:chevron-left"></ha-icon></button><button type="button" class="timeline-arrow timeline-arrow-right" data-timeline-nav="1" aria-label="${nextLabel}" title="${nextLabel}" hidden><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ''}</div>`;
+    // Navigation has its own side gutters. Hidden direction buttons keep their
+    // slots so the visible days never shift sideways as arrows appear/disappear.
+    // Without overflow (or with arrows disabled), the scroller uses full width.
+    const leftNav = arrows ? `<div class="timeline-nav-slot timeline-nav-prev"><button type="button" class="timeline-arrow timeline-arrow-left" data-timeline-nav="-1" aria-label="${previousLabel}" title="${previousLabel}" hidden><ha-icon icon="mdi:chevron-left"></ha-icon></button></div>` : '';
+    const rightNav = arrows ? `<div class="timeline-nav-slot timeline-nav-next"><button type="button" class="timeline-arrow timeline-arrow-right" data-timeline-nav="1" aria-label="${nextLabel}" title="${nextLabel}" hidden><ha-icon icon="mdi:chevron-right"></ha-icon></button></div>` : '';
+    const initialOverflow = arrows && days.length > this._config.timeline_visible_days;
+    return `<div class="divider"></div>${heading}<div class="timeline-wrap${arrows ? ' with-navigation' : ''}${initialOverflow ? ' has-overflow' : ''}">${leftNav}<div class="timeline" tabindex="0" role="region" aria-label="${locale.startsWith('de') ? 'Kalendertage horizontal wischen oder mit der Maus ziehen' : 'Swipe calendar days or drag with the mouse'}">${items.join('')}</div>${rightNav}</div>`;
   }
-  _updateTimelineNavigation() {
+  _updateTimelineNavigation(recalculateLayout = false) {
     const timeline = this.shadowRoot.querySelector('.timeline');
     if (!timeline) return;
+    const wrap = timeline.closest('.timeline-wrap');
+    if (recalculateLayout && wrap?.classList.contains('with-navigation')) {
+      // Measure at full width first. This also releases arrow gutters again
+      // when a resized dashboard becomes wide enough to show every day.
+      // ResizeObserver watches the outer card, not the inner scroller, to avoid
+      // reacting to the width change caused by the navigation gutters.
+      const previousOffset = timeline.scrollLeft;
+      wrap.classList.remove('has-overflow');
+      const contentOverflows = timeline.scrollWidth > timeline.clientWidth + 2;
+      wrap.classList.toggle('has-overflow', contentOverflows);
+      timeline.scrollLeft = previousOffset;
+    }
     const remaining = timeline.scrollWidth - timeline.clientWidth;
     const canScroll = remaining > 2;
-    const previous = this.shadowRoot.querySelector('.timeline-arrow-left');
-    const next = this.shadowRoot.querySelector('.timeline-arrow-right');
+    const previous = wrap?.querySelector('.timeline-arrow-left');
+    const next = wrap?.querySelector('.timeline-arrow-right');
     if (previous) previous.hidden = !canScroll || timeline.scrollLeft <= 2;
     if (next) next.hidden = !canScroll || timeline.scrollLeft >= remaining - 2;
   }
@@ -212,8 +230,8 @@ class HaCalendarHubCard extends HTMLElement {
     // Resizing dashboard columns can create or remove overflow even if the
     // event data never changes. Keep arrows accurate without re-rendering.
     if (typeof ResizeObserver !== 'undefined') {
-      this._timelineResizeObserver = new ResizeObserver(() => this._updateTimelineNavigation());
-      this._timelineResizeObserver.observe(timeline);
+      this._timelineResizeObserver = new ResizeObserver(() => this._updateTimelineNavigation(true));
+      this._timelineResizeObserver.observe(this.shadowRoot.querySelector('ha-card') || timeline);
     }
     for (const button of this.shadowRoot.querySelectorAll('[data-timeline-nav]')) {
       button.addEventListener('click', () => {
@@ -225,7 +243,7 @@ class HaCalendarHubCard extends HTMLElement {
         timeline.scrollBy({ left: direction * step * Math.max(1, Math.floor(visible / 2)), behavior: 'smooth' });
       });
     }
-    this._updateTimelineNavigation();
+    this._updateTimelineNavigation(true);
     timeline.addEventListener('pointerdown', event => {
       if (event.pointerType === 'touch' || event.button !== 0) return; // Let native touch swipe work.
       this._dragInfo = { pointerId: event.pointerId, startX: event.clientX, initial: timeline.scrollLeft, moved: false };
@@ -293,11 +311,13 @@ class HaCalendarHubCard extends HTMLElement {
     const cardShadow = c.show_shadow ? '0 0 5px black' : 'none';
     const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
     const version = c.show_version ? `<div class="footer">HA Calendar Hub · ${VERSION}</div>` : '';
-    // Eight legible days at a typical dashboard-card width, with a 44px
-    // minimum touch target on narrow screens. Keep the 14-day range separate.
+    // When arrows are needed, reserve one day slot for the navigation gutters.
+    // Without arrows the previous eight-day width remains unchanged.
     const visibleDays = c.timeline_visible_days;
     const slotSpacing = (visibleDays - 1) * 4;
-    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    const navigationDays = Math.max(1, visibleDays - 1);
+    const navigationSpacing = (navigationDays - 1) * 4;
+    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-day-slot-nav:calc((100% - ${navigationSpacing}px) / ${navigationDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
   }
   _render() {
     if (!this.shadowRoot) return;

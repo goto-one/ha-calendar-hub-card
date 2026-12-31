@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.14 - 2026-12-31
+
+### Dedicated arrow gutters and restrained 3D navigation
+
+- Replace overlay chevrons with fixed left/right 30px navigation gutters inside the timeline. Arrows can no longer cover the day tiles.
+- When the timeline scrolls and arrows are enabled, give up one visible day slot for the navigation gutters (default 8 → 7 days in a typical 450px dashboard column); disable arrows to retain the full eight-day layout.
+- Preserve the side slots when one direction is unavailable, preventing lateral layout movement as arrows appear/disappear. Return the full width when the entire timeline fits.
+- Apply a gentle theme-aware beveled gradient, light border, restrained shadows, hover/pressed states and reduced-motion support.
+- Keep existing YAML, date typography, selected-day scroll preservation, native touch/mouse gestures and the Room Temp & Humidity Card frame/shadow exactly as before.
+- Adjust the editor explanation, keep the built version permanently visible and add three regression tests.
+- Pass 38/38 automated Node tests and targeted compiled-bundle Chromium desktop/mobile tests, including side gutters, arrow navigation, day selection, touch and no-overscroll.
+
+
 ## 0.1.0-alpha.13 - 2026-12-31
 
 ### Context-aware timeline arrows and stable date selection
