@@ -367,6 +367,38 @@ ha-card.tiles-theme {
   margin-top: 4px;
 }
 
+/* Direction arrows are overlays: they do not consume day width or alter the
+ * calibrated eight-day layout. They appear only when content actually overflows. */
+.timeline-wrap {
+  position: relative;
+  min-width: 0;
+}
+.timeline-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 28px;
+  padding: 0;
+  color: var(--primary-text-color,#e5e9f2);
+  background: var(--card-background-color,rgba(24,28,40,.92));
+  border: 1px solid var(--divider-color,rgba(150,160,175,.35));
+  border-radius: 9px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.24);
+  backdrop-filter: blur(7px);
+  cursor: pointer;
+  opacity: .94;
+}
+.timeline-arrow[hidden] { display: none !important; }
+.timeline-arrow-left { left: 1px; }
+.timeline-arrow-right { right: 1px; }
+.timeline-arrow ha-icon { --mdc-icon-size: 19px; }
+.timeline-arrow:hover { opacity: 1; background: var(--secondary-background-color,rgba(45,50,67,.94)); }
+.timeline-arrow:focus-visible { outline: 2px solid var(--primary-color,#5e9df4); outline-offset: 2px; }
+
 .timeline {
   display: flex;
   gap: 4px;

@@ -9,7 +9,7 @@ ha-icon{display:inline-flex;align-items:center;justify-content:center;width:24px
 <script src="../dist/ha-calendar-hub-card.js"></script>
 <script>
   // Minimal icon mock: Home Assistant itself supplies actual ha-icon elements.
-  const icons={'mdi:calendar-check-outline':'✅','mdi:calendar-clock':'📅','mdi:calendar-text-outline':'🗓','mdi:calendar-range':'📆','mdi:recycle':'♻️','mdi:star-outline':'⭐','mdi:leaf':'🍃','mdi:delete':'🗑','mdi:file-document-outline':'📄','mdi:clock-outline':'🕒','mdi:cake-variant':'🎂','mdi:calendar-outline':'🗓','mdi:trash-can-outline':'🗑','mdi:alert-outline':'⚠️'};
+  const icons={'mdi:chevron-left':'‹','mdi:chevron-right':'›','mdi:calendar-check-outline':'✅','mdi:calendar-clock':'📅','mdi:calendar-text-outline':'🗓','mdi:calendar-range':'📆','mdi:recycle':'♻️','mdi:star-outline':'⭐','mdi:leaf':'🍃','mdi:delete':'🗑','mdi:file-document-outline':'📄','mdi:clock-outline':'🕒','mdi:cake-variant':'🎂','mdi:calendar-outline':'🗓','mdi:trash-can-outline':'🗑','mdi:alert-outline':'⚠️'};
   customElements.define('ha-icon',class extends HTMLElement{static get observedAttributes(){return ['icon'];}connectedCallback(){this.attributeChangedCallback();}attributeChangedCallback(){this.textContent=icons[this.getAttribute('icon')]||'📅';}});
   const day=(offset)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
   const dayEvent=(summary,from,to=from+1)=>({summary,start:day(from),end:day(to)});

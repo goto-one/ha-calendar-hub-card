@@ -12,11 +12,17 @@ class HaCalendarHubCard extends HTMLElement {
     this._eventSource = ''; this._lastCalendarState = '';
     this._hasLoaded = false; this._lastRenderedHtml = ''; this._renderWrites = 0;
     this._dragInfo = null; this._suppressClicksUntil = 0;
+    this._timelineScrollLeft = 0;
+    this._timelineResizeObserver = null;
     this.shadowRoot.addEventListener('click', event => {
-      if (Date.now() < this._suppressClicksUntil) { event.preventDefault(); event.stopPropagation(); return; }
       const target = event.target.closest('button[data-day]');
-      if (target) { const key = target.dataset.day; this._selectedDate = this._selectedDate === key ? '' : key; this._render(); }
-      if (event.target.closest('button[data-reset]')) { this._selectedDate = ''; this._render(); }
+      // A swipe must not select a day, but it should never disable the new
+      // navigation controls or the agenda's 'show all' button.
+      if (target && Date.now() < this._suppressClicksUntil) {
+        event.preventDefault(); event.stopPropagation(); return;
+      }
+      if (target) this._selectDay(target.dataset.day);
+      if (event.target.closest('button[data-reset]')) this._selectDay('');
     }, true);
   }
   setConfig(config) {
@@ -47,7 +53,12 @@ class HaCalendarHubCard extends HTMLElement {
   }
   get hass() { return this._hass; }
   connectedCallback() { this._startTimer(); this._render(); this._requestEvents(); }
-  disconnectedCallback() { if (this._timer) clearInterval(this._timer); this._timer = null; }
+  disconnectedCallback() {
+    if (this._timer) clearInterval(this._timer);
+    this._timer = null;
+    this._timelineResizeObserver?.disconnect();
+    this._timelineResizeObserver = null;
+  }
   getCardSize() { return (this._config.show_agenda ? Math.min(this._config.max_events, 5) + 2 : 0) + (this._config.show_waste ? 4 : 0) + (this._config.show_timeline ? 3 : 0) + 1; }
   _startTimer() {
     if (!this.isConnected) return;
@@ -134,6 +145,28 @@ class HaCalendarHubCard extends HTMLElement {
     const heading = this._config.show_waste_title ? `<div class="section-head"><strong class="section-title"><ha-icon icon="mdi:recycle"></ha-icon>${esc(title)}</strong></div>` : '';
     return `<div class="divider"></div>${heading}${rows.length ? `<div class="waste-row">${rows.map(event => this._wasteTile(event, now, locale)).join('')}</div>` : `<div class="empty">${locale.startsWith('de') ? 'Keine Abholung im Suchzeitraum gefunden.' : 'No pickup found within the search range.'}</div>`}`;
   }
+  // Selecting a date must never recreate the horizontal scroller: replacing a
+  // focused button or a scroll-snap container can move the strip back to day 1.
+  // Only refresh the agenda and selected-state styling in place.
+  _selectDay(key) {
+    this._selectedDate = this._selectedDate === key ? '' : key;
+    const agendaContainer = this.shadowRoot.querySelector('.agenda-content');
+    const dayButtons = this.shadowRoot.querySelectorAll('button[data-day]');
+    if (!dayButtons.length) { this._render(); return; }
+    const now = new Date();
+    const locale = localeFromHass(this._hass);
+    if (agendaContainer) {
+      agendaContainer.innerHTML = this._renderAgenda(now, locale);
+    }
+    for (const button of dayButtons) {
+      const selected = this._selectedDate === button.dataset.day;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    }
+    // Keep the HTML cache in sync even though only the agenda/day selection was
+    // updated. An unrelated refresh must not rebuild the scroller unnecessarily.
+    this._lastRenderedHtml = this._buildHtml(now, locale);
+  }
   _renderTimeline(now, locale) {
     if (!this._config.show_timeline) return '';
     const start = midnight(now);
@@ -150,15 +183,49 @@ class HaCalendarHubCard extends HTMLElement {
       const extra = distinct.length > 2 ? `<span class="extra">+${distinct.length - 1}</span>` : '';
       const label = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: 'long' }).format(day);
       const tooltip = [label, ...events.map(e => e.title)].join(' — ');
-      return `<button type="button" class="day ${isToday ? 'today' : ''} ${this._selectedDate === key ? 'selected' : ''}" data-day="${key}" aria-label="${esc(label)}, ${events.length} ${locale.startsWith('de') ? 'Termine' : 'events'}" title="${esc(tooltip)}"><span class="day-week">${esc(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', ''))}</span><span class="day-num">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit' }).format(day))}</span><span class="day-icons">${icons || '<span class="extra">–</span>'}${extra}</span></button>`;
+      return `<button type="button" class="day ${isToday ? 'today' : ''} ${this._selectedDate === key ? 'selected' : ''}" data-day="${key}" aria-pressed="${this._selectedDate === key}" aria-label="${esc(label)}, ${events.length} ${locale.startsWith('de') ? 'Termine' : 'events'}" title="${esc(tooltip)}"><span class="day-week">${esc(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', ''))}</span><span class="day-num">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit' }).format(day))}</span><span class="day-icons">${icons || '<span class="extra">–</span>'}${extra}</span></button>`;
     });
     const title = String(this._config.timeline_title || '').trim() || (locale.startsWith('de') ? 'Kalenderübersicht' : 'Calendar timeline');
     const heading = this._config.show_timeline_title ? `<div class="section-head timeline-head"><strong class="section-title"><ha-icon icon="mdi:calendar-range"></ha-icon>${esc(title)}</strong></div>` : '';
-    return `<div class="divider"></div>${heading}<div class="timeline" tabindex="0" role="region" aria-label="${locale.startsWith('de') ? 'Kalendertage horizontal wischen oder mit der Maus ziehen' : 'Swipe calendar days or drag with the mouse'}">${items.join('')}</div>`;
+    const arrows = this._config.timeline_show_arrows !== false;
+    const previousLabel = locale.startsWith('de') ? 'Frühere Tage anzeigen' : 'Show earlier days';
+    const nextLabel = locale.startsWith('de') ? 'Weitere Tage anzeigen' : 'Show later days';
+    return `<div class="divider"></div>${heading}<div class="timeline-wrap"><div class="timeline" tabindex="0" role="region" aria-label="${locale.startsWith('de') ? 'Kalendertage horizontal wischen oder mit der Maus ziehen' : 'Swipe calendar days or drag with the mouse'}">${items.join('')}</div>${arrows ? `<button type="button" class="timeline-arrow timeline-arrow-left" data-timeline-nav="-1" aria-label="${previousLabel}" title="${previousLabel}" hidden><ha-icon icon="mdi:chevron-left"></ha-icon></button><button type="button" class="timeline-arrow timeline-arrow-right" data-timeline-nav="1" aria-label="${nextLabel}" title="${nextLabel}" hidden><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ''}</div>`;
+  }
+  _updateTimelineNavigation() {
+    const timeline = this.shadowRoot.querySelector('.timeline');
+    if (!timeline) return;
+    const remaining = timeline.scrollWidth - timeline.clientWidth;
+    const canScroll = remaining > 2;
+    const previous = this.shadowRoot.querySelector('.timeline-arrow-left');
+    const next = this.shadowRoot.querySelector('.timeline-arrow-right');
+    if (previous) previous.hidden = !canScroll || timeline.scrollLeft <= 2;
+    if (next) next.hidden = !canScroll || timeline.scrollLeft >= remaining - 2;
   }
   _wireTimelineGestures() {
     const timeline = this.shadowRoot.querySelector('.timeline');
     if (!timeline) return;
+    timeline.addEventListener('scroll', () => {
+      this._timelineScrollLeft = timeline.scrollLeft;
+      this._updateTimelineNavigation();
+    }, { passive: true });
+    // Resizing dashboard columns can create or remove overflow even if the
+    // event data never changes. Keep arrows accurate without re-rendering.
+    if (typeof ResizeObserver !== 'undefined') {
+      this._timelineResizeObserver = new ResizeObserver(() => this._updateTimelineNavigation());
+      this._timelineResizeObserver.observe(timeline);
+    }
+    for (const button of this.shadowRoot.querySelectorAll('[data-timeline-nav]')) {
+      button.addEventListener('click', () => {
+        const direction = Number(button.dataset.timelineNav);
+        const firstDay = timeline.querySelector('.day');
+        const step = firstDay ? firstDay.getBoundingClientRect().width + 4 : 52;
+        // Move roughly half a screen, keeping familiar days in view.
+        const visible = Math.max(1, Math.floor(timeline.clientWidth / step));
+        timeline.scrollBy({ left: direction * step * Math.max(1, Math.floor(visible / 2)), behavior: 'smooth' });
+      });
+    }
+    this._updateTimelineNavigation();
     timeline.addEventListener('pointerdown', event => {
       if (event.pointerType === 'touch' || event.button !== 0) return; // Let native touch swipe work.
       this._dragInfo = { pointerId: event.pointerId, startX: event.clientX, initial: timeline.scrollLeft, moved: false };
@@ -204,9 +271,7 @@ class HaCalendarHubCard extends HTMLElement {
       }, { once: false });
     }
   }
-  _render() {
-    if (!this.shadowRoot) return;
-    const now = new Date(); const locale = localeFromHass(this._hass);
+  _buildHtml(now, locale) {
     const c = this._config;
     const calendarSelected = c.calendars.some(x => x.enabled !== false);
     const waitMsg = !calendarSelected ? (locale.startsWith('de') ? 'Bitte im grafischen Editor einen Kalender hinzufügen.' : 'Please add a calendar in the visual editor.') : this._loading && !this._hasLoaded ? (locale.startsWith('de') ? 'Lade Kalenderereignisse …' : 'Loading calendar events …') : '';
@@ -232,22 +297,41 @@ class HaCalendarHubCard extends HTMLElement {
     // minimum touch target on narrow screens. Keep the 14-day range separate.
     const visibleDays = c.timeline_visible_days;
     const slotSpacing = (visibleDays - 1) * 4;
-    const html = `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderAgenda(now, locale)}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+  }
+  _render() {
+    if (!this.shadowRoot) return;
+    const html = this._buildHtml(new Date(), localeFromHass(this._hass));
     // Rendering must not jump the horizontal strips back to day one.
-    const timelineOffset = this.shadowRoot.querySelector('.timeline')?.scrollLeft || 0;
+    const oldTimeline = this.shadowRoot.querySelector('.timeline');
+    const timelineOffset = oldTimeline ? oldTimeline.scrollLeft : this._timelineScrollLeft;
     const wasteOffset = this.shadowRoot.querySelector('.waste-row')?.scrollLeft || 0;
     // Home Assistant passes new hass objects frequently. A complete Shadow DOM
     // replacement on every refresh destroys scroll anchors, focus, loaded image
     // nodes and can make the entire dashboard appear to jump. Reuse unchanged DOM.
     if (html === this._lastRenderedHtml) return;
     this._lastRenderedHtml = html;
+    this._timelineResizeObserver?.disconnect();
+    this._timelineResizeObserver = null;
     this.shadowRoot.innerHTML = html;
     this._renderWrites++;
     const timeline = this.shadowRoot.querySelector('.timeline');
-    if (timeline) timeline.scrollLeft = timelineOffset;
+    if (timeline) {
+      timeline.scrollLeft = timelineOffset;
+      this._timelineScrollLeft = timeline.scrollLeft;
+    }
     const waste = this.shadowRoot.querySelector('.waste-row');
     if (waste) waste.scrollLeft = wasteOffset;
     this._wireImageFallbacks();
     this._wireTimelineGestures();
+    // A fresh Shadow DOM can report its final scroll dimensions one animation
+    // frame later. Restore the saved offset again if layout changed.
+    if (timeline && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (timeline !== this.shadowRoot.querySelector('.timeline')) return;
+        if (Math.abs(timeline.scrollLeft - timelineOffset) > 2) timeline.scrollLeft = timelineOffset;
+        this._updateTimelineNavigation();
+      });
+    }
   }
 }

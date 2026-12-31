@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
   waste_types: WASTE_PRESETS,
   show_agenda: true, show_waste: true, show_timeline: true,
   agenda_days: 14, max_events: 5, timeline_days: 14,
-  timeline_visible_days: 8, agenda_density: 'balanced',
+  timeline_visible_days: 8, timeline_show_arrows: true, agenda_density: 'balanced',
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
   waste_show_in_agenda: false, hide_today_waste_after: '10:00',
   waste_show_image: true, waste_show_label: true,

@@ -375,3 +375,50 @@ test('alpha.12 numeric refinement does not change eight-day layout or frame pari
   assert.match(html, /--hub-shadow:0 0 5px black/);
   assert.match(html, /--hub-border-width:0px/);
 });
+
+test('alpha.13 timeline navigation arrows are enabled by default, optional, and accessible', () => {
+  const card = new C();
+  card.setConfig({ timeline_days: 14, timeline_visible_days: 8 });
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes('class="timeline-wrap"'));
+  assert.ok(html.includes('data-timeline-nav="-1"'));
+  assert.ok(html.includes('data-timeline-nav="1"'));
+  assert.ok(html.includes('aria-label="Frühere Tage anzeigen"'));
+  assert.ok(html.includes('aria-label="Weitere Tage anzeigen"'));
+  assert.match(html, /\.timeline-arrow\[hidden\]\s*\{\s*display:\s*none !important;/);
+  card.setConfig({ timeline_show_arrows: false });
+  assert.ok(!card.shadowRoot.innerHTML.includes('data-timeline-nav='));
+  const editor = new E();
+  editor.setConfig({ timeline_show_arrows: true });
+  editor._tab = 'display'; editor._render();
+  assert.ok(editor.shadowRoot.innerHTML.includes('data-path="timeline_show_arrows"'));
+  assert.ok(editor.shadowRoot.innerHTML.includes(`v${projectVersion}`));
+});
+
+test('alpha.13 clicking a later day updates agenda without replacing the timeline', () => {
+  const card = new C();
+  card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
+  const later = dayKey(11);
+  const timeline = { scrollLeft: 220 };
+  const agenda = { innerHTML: '' };
+  const button = {
+    dataset: { day: later },
+    classes: new Set(),
+    attributes: {},
+    classList: { toggle(_name, enabled) { button.selected = enabled; } },
+    setAttribute(name, value) { this.attributes[name] = value; },
+  };
+  const previousWrites = card._renderWrites;
+  card.shadowRoot.querySelector = selector => selector === '.agenda-content' ? agenda : selector === '.timeline' ? timeline : null;
+  card.shadowRoot.querySelectorAll = selector => selector === 'button[data-day]' ? [button] : [];
+  card._selectDay(later);
+  assert.equal(card._selectedDate, later);
+  assert.equal(timeline.scrollLeft, 220, 'Selected-day actions must not move horizontal scroll');
+  assert.equal(card._renderWrites, previousWrites, 'The entire Shadow DOM must remain intact');
+  assert.equal(button.attributes['aria-pressed'], 'true');
+  assert.ok(agenda.innerHTML.includes('Alle anzeigen'), 'Agenda now offers an option to reset the filter');
+  card._selectDay(later);
+  assert.equal(card._selectedDate, '');
+  assert.equal(timeline.scrollLeft, 220);
+  assert.equal(button.attributes['aria-pressed'], 'false');
+});

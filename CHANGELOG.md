@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.13 - 2026-12-31
+
+### Context-aware timeline arrows and stable date selection
+
+- Add unobtrusive left/right overlay arrows to the horizontal timeline. The arrows appear **only** if additional days can be reached in that direction, and disappear at the corresponding end of the strip or when the timeline fits without scrolling.
+- Add `timeline_show_arrows` (default `true`) to **Editor → Anzeige → Navigation der Tagesleiste**; leave touch swipe, mouse drag and eight-day proportions unchanged.
+- Fix later-day selection resetting the horizontal position: selecting or deselecting a date now refreshes **only the agenda and selected date styling**, leaving the live timeline DOM untouched.
+- Keep the cached markup synchronized with in-place updates so unchanged background refreshes do not cause redundant card rebuilds.
+- Restore timeline scroll offset after real data updates and respond to resizing with the correct arrow visibility.
+- Maintain backward compatibility with all alpha.12 YAML and the Room Temp & Humidity Card frame and shadow behavior; editor version remains permanently visible.
+- Pass 35 Node regression tests and dedicated offline Chromium checks for overflow, arrow navigation, late-day selection, subsequent rerenders, reset action, editor setting and native touch scrolling.
+
+
 ## 0.1.0-alpha.12 - 2026-12-31
 
 ### Lighter date typography

@@ -1,54 +1,44 @@
-# QA Report - v0.1.0-alpha.12
+# QA Report – v0.1.0-alpha.13
 
 ## Scope
 
-Only the visual weight, size and opacity of the two kinds of date numbers have been adjusted. The card layout, event names, metadata, waste images, editor settings, calendar logic and confirmed Room Temp & Humidity Card frame/shadow parity remain unchanged.
+Context-sensitive timeline arrows and a targeted fix for the reported jump back to the beginning after selecting a later day. The existing alpha.12 typography, dimensions, waste assets, event logic, outer-card shadow/frame styling and permanent editor version remain unchanged.
 
-## Automated checks
+## Node syntax, build, and regression tests
 
-`npm run check`: **33/33 Node tests passed**, JavaScript source syntax checks passed, and the HACS-ready standalone bundle was built successfully with six embedded transparent PNGs.
+`npm run check`: **35 of 35 tests pass.** The standalone distributable includes six embedded transparent waste PNGs and requires no extra runtime dependencies.
 
-Targeted regression checks verify:
-- Agenda date numbers: 14px, normal font weight 400, opacity 0.88, tabular figures.
-- Timeline date numbers: 16px, normal font weight 400, opacity 0.88, tabular figures.
-- Narrow day tile numbers: 15px, unchanged minimum touch target.
-- Balanced agenda rows, event title and metadata typography, day count and outer frame/shadow remain unchanged.
-- Graphical editor displays the actual package version on all tabs independently of `show_version`.
+New focused regression tests confirm:
+- The optional timeline-arrow setting defaults to `true`, is editable and appears as accessible labeled buttons.
+- Selecting and deselecting later dates updates the agenda without replacing the full card or moving the timeline position.
+- Previous alpha.7 border parity, alpha.12 typography and all calendar/waste components retain their existing automated checks.
 
-## Offline Chromium, built JavaScript
+## Offline Chromium – actual compiled bundle
 
-Run `python tools/qa-browser-alpha12.py` after `npm run check`.
-The offline demo uses **sample events, not live Home Assistant calendars**.
+Run `python tools/qa-browser-alpha13.py` after `npm run check`. The browser loads the repository's offline demo with sample events only.
 
-| Property | Measured / tested |
-|---|---:|
-| Complete day squares visible at 450px card width | 8 |
-| Day square size | 49 x 49px |
-| Balanced agenda row height | 52px |
-| Agenda date field | 49 x 46px |
-| Agenda number | 14px / weight 400 / opacity 0.88 |
-| Agenda weekday | 11px |
-| Event title / details | 15px / 12.5px (unchanged) |
-| Timeline number | 16px / weight 400 / opacity 0.88 |
-| Timeline weekday | 11.5px |
-| Compact / Comfortable row heights | 44 / 60px |
-| Outer card border and radius | 0px / 12px, reference default |
-| Outer card shadow | 0 0 5px black, reference default |
+| Test | Result |
+|---|---|
+| 450px-wide card, 14 days, 8 visible days | 49 × 49px square tiles, existing dimensions preserved |
+| Initial state | Left arrow hidden; right arrow shown only because more days remain |
+| Click right arrow | Horizontal scroll moves and left arrow appears |
+| Select a day beyond original viewport | Selected date changes, **same timeline DOM node**, scrollLeft unchanged, no extra render write |
+| Force another unchanged card update | DOM and scroll position unchanged |
+| Reset day filter | Selection clears without scrolling |
+| Scroll to end | Right arrow hidden; left arrow shown |
+| Show only 6 calendar days | Both arrows hidden automatically because content fits |
+| Disable arrow setting | Both arrow buttons omitted; hidden scrollbar/touch gestures unaffected |
+| Editor | New checkbox available under Anzeige; version remains `v0.1.0-alpha.13` |
+| Native simulated mobile finger swipe | Timeline moves; no unwanted day selection; no dashboard-wide horizontal overflow |
+| Browser runtime | No JavaScript page errors |
 
-Additional assertions: no JavaScript page errors, date numbers fit within their badges, changing editor density updates the preview, and editor version matches package.json.
+## Output screenshots
 
-Mobile Chromium: 390px viewport, minimum 44px square day targets; no document-level horizontal overflow. A native simulated touch drag moved the timeline by more than 40px without selecting a day.
+- `design/alpha13-right-arrow.png`: initial position with only the right arrow.
+- `design/alpha13-timeline-arrows.png`: selected later day, both arrows available.
+- `design/alpha13-editor-navigation.png`: new graphical-editor navigation option.
+- `design/alpha13-mobile.png`: mobile touchscreen layout after a simulated swipe.
 
-`python tools/qa-compare-alpha11-alpha12.py /path/to/alpha11/ha-calendar-hub-card.js` renders the two distributions side by side with matching sample data and layout settings. Comparison assertions confirm that agenda row height, day-square width and event content are unchanged.
+## Live HA verification
 
-## Screenshots
-
-- `design/alpha11-vs-alpha12.png` - same-day A/B comparison using the actual JS bundles.
-- `design/alpha12-refined-purple.png` - dark dashboard theme.
-- `design/alpha12-light.png` - light dashboard theme.
-- `design/alpha12-mobile.png` - narrow simulated mobile viewport.
-- `design/alpha12-editor-settings.png` - editor settings.
-
-## Configuration and live verification
-
-Existing YAML stays valid. Explicitly saved `timeline_visible_days: 9` remains nine; the recommended eight days is not forced onto saved configurations. User confirmed the Room-style border in alpha.7 and supplied alpha.10/alpha.11 dashboard feedback. Alpha.12 is verified offline, but has **not yet been verified in the user's live Home Assistant installation**.
+Alpha.13 has not yet been verified in the user's Home Assistant installation. The reported problem could vary with frontend/device behavior, so the next practical check should swipe several days right, tap one, then verify the strip retains its exact position, including after a refresh.
