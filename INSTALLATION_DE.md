@@ -1,48 +1,38 @@
-# HA Calendar Hub Card – Update auf v0.1.0-alpha.11
+# HA Calendar Hub Card - Update auf v0.1.0-alpha.12
 
 ## Was ist neu?
 
-**Alpha 11** optimiert die Datumsdarstellung, ohne die Termintexte oder die bestätigte Rahmen-/Schatten-Implementierung zu verändern.
+**Alpha 12** nimmt ausschließlich einen gezielten Feinschliff der Datumsziffern vor.
 
-- **Terminliste:** Datumsfeld 49px statt 46px breit und weiterhin 46px hoch. Datumsziffern 14,5px mit Schriftstärke 600 statt 15px/700; Wochentage 11px statt 10px. Weniger gedrängte Datumsangaben.
-- **Tagesleiste:** Datumszahlen 17px/600 statt 18px/700; Wochentage 11,5px statt 11px. Die Symbole bleiben unverändert, ebenso die quadratische Kachelform.
-- **Zeitachse:** Der Standard bleibt acht gleichzeitig sichtbare Tage und 14 Tage Gesamtausblick. Die Leiste ist weiterhin mit Finger oder Maus horizontal verschiebbar.
-- **Bestehende Einstellungen:** Alle Kalender, Müllregeln und Anpassungen aus Alpha 10 bleiben gültig. Die Version steht immer sichtbar im grafischen Editor.
+- **Termine links:** 14px statt 14,5px, Schriftstärke 400 statt 600, leicht reduzierte Helligkeit (88 %).
+- **Tagesleiste unten:** 16px statt 17px, Schriftstärke 400 statt 600, ebenfalls 88 % Deckkraft.
+- Bei besonders schmalen Tageskacheln: 15px statt 15,5px.
+- Wochentage, Eventtitel und Zusatztexte, Kachelgrößen, Abstände, acht sichtbare Tage, Mülltonnen und die bestätigte Room-Card-Rahmenlogik bleiben **unverändert**.
+- Die Versionsnummer **v0.1.0-alpha.12** ist dauerhaft im grafischen Editor zu sehen, auf jedem Reiter.
 
-## Empfehlung für dein bestehendes Home Assistant
+## Bestehende Konfiguration
 
-Die bisherige YAML ist weiterhin gültig. **Falls `timeline_visible_days: 9` ausdrücklich gespeichert wurde, bleibt der Wert erhalten.** Bitte im grafischen Editor unter **Anzeige → Zeiträume und Anzahl → Tage gleichzeitig sichtbar** auf **8** wechseln, um die harmonischere Darstellung mit acht Feldern zu sehen.
+Es ist **keine YAML-Änderung erforderlich**. Vorhandene Kalender, Müllregeln und Designwerte bleiben erhalten.
 
-Optional in YAML:
+Wenn `timeline_visible_days: 9` bereits explizit gespeichert ist, bleibt dieser Wert bestehen. Für die abgestimmte Darstellung mit acht Feldern im Editor **Anzeige > Tage gleichzeitig sichtbar = 8** einstellen.
 
-```yaml
-agenda_density: balanced
-timeline_visible_days: 8
-timeline_days: 14
-```
+## Update per GitHub und HACS
 
-**Wichtig:** `background_color`, `background_opacity`, `border_width`, `border_radius` und `show_shadow` nicht ändern. Die bestätigte Rahmen-/Schatten-Optik wurde nicht angefasst.
-
-## Update über GitHub und HACS
-
-1. Das vollständige **Alpha-11-Repository-ZIP** entpacken und den Inhalt in das bestehende GitHub-Repository kopieren. Der vorhandene `.git`-Ordner muss erhalten bleiben.
-2. In GitHub Desktop die Änderungen mit der mitgelieferten englischen Summary und Description aus `RELEASE_NOTES.md` committen und nach `main` pushen.
-3. Git Bash im Repository-Ordner öffnen:
+1. Das komplette Alpha-12-Repository-ZIP entpacken und in dein bestehendes GitHub-Repository übernehmen; `.git` nicht löschen.
+2. In GitHub Desktop mit der Summary und Description aus `RELEASE_NOTES.md` committen und nach `main` pushen.
+3. Git Bash im Repository-Ordner ausführen:
 
 ```bash
-git tag -a v0.1.0-alpha.11 -m "HA Calendar Hub Card alpha.11"
-git push origin v0.1.0-alpha.11
+git tag -a v0.1.0-alpha.12 -m "HA Calendar Hub Card alpha.12"
+git push origin v0.1.0-alpha.12
 ```
 
-4. GitHub Actions und das Release-Asset `ha-calendar-hub-card.js` prüfen.
-5. Das Update über das bestehende benutzerdefinierte HACS-Dashboard-Repository installieren und bei Bedarf Dashboard-Ressourcen/Browser neu laden.
-6. Den grafischen Editor öffnen: Die Versionsnummer **v0.1.0-alpha.11** muss oben auf jedem Reiter sichtbar sein.
-7. Optional `timeline_visible_days: 8` auswählen und die Datumsproportionen im echten Dashboard prüfen.
+4. Den GitHub-Actions-Lauf und das Release-Asset `ha-calendar-hub-card.js` prüfen.
+5. In HACS die neue Version installieren; bei Bedarf Dashboard-Ressourcen/Browser aktualisieren.
+6. Im grafischen Editor auf die feste Versionsanzeige **v0.1.0-alpha.12** achten.
 
-## Prüfergebnisse
+## Tests
 
-- `npm run check`: **32 von 32** Node-Tests erfolgreich, einschließlich Syntaxkontrolle und Build.
-- Offline-Chromium mit einer 450px breiten Karte: acht quadratische Tageskacheln zu 49x49px; Terminzeilen 52px, Datumsfelder 49x46px. Die Datumsziffern passen vollständig.
-- Mobil (390px Viewport): mindestens 44px Touchfelder, keine horizontale Dokumentüberbreite, Fingerwischen ohne versehentliche Auswahl.
-- Der integrierte Außenschatten entspricht weiterhin exakt der bestätigten Room-Card-Implementierung `0 0 5px black`.
-- Der Praxistest der **Alpha 11** in deiner tatsächlichen Home-Assistant-Installation steht noch aus.
+`npm run check` für Syntax, Build und Node-Tests. Der Offline-Browser-Test läuft mit `python tools/qa-browser-alpha12.py` und erzeugt Screenshots unter `design/`.
+
+Der Browser-Test verwendet Demo-Ereignisse. Die neue Version muss noch in Home Assistant praktisch bestätigt werden.

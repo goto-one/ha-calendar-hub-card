@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-alpha.12 - 2026-12-31
+
+### Lighter date typography
+
+- Reduce agenda date figures to 14px, font weight 400 and opacity 0.88; preserve the 49 x 46px date field and unchanged weekday labels.
+- Reduce timeline date figures to 16px, font weight 400 and opacity 0.88; use 15px on tiles narrower than 48px.
+- Preserve title/meta typography, row heights, eight responsive square days, swipe interactions, calendar and waste logic, and the Room Temp & Humidity outer frame/shadow parity.
+- Keep the installed version permanently visible in all editor tabs, independent of the dashboard footer.
+- Add focused regression tests and offline Chromium desktop/mobile comparison.
+
+
 ## 0.1.0-alpha.11 – 2026-12-30
 
 ### Date typography polish

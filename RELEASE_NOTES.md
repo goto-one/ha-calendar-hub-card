@@ -1,28 +1,26 @@
-# v0.1.0-alpha.11 – Refined date typography
+# v0.1.0-alpha.12 - Subtle calendar date typography
 
 ## GitHub Desktop Summary
 
-Refine agenda and timeline date typography for dashboard harmony
+Soften date figures in agenda and timeline without changing layout
 
 ## GitHub Desktop Description
 
-- Refine the date badges on agenda entries with a slightly wider 49px date field.
-- Use lighter 14.5px tabular date figures and clearer 11px weekday captions in the agenda.
-- Adjust timeline day numbers to 17px semibold with 11.5px weekday labels.
-- Improve proportions for both compact and comfortable agenda density presets.
-- Keep eight square timeline days visible by default without changing the 14-day swipeable range.
-- Preserve saved calendar settings, waste artwork and swipe or drag behavior.
-- Preserve the verified Room Temp & Humidity Card outer border/shadow implementation.
-- Keep the installed version visible on every graphical editor tab.
-- Replace hard-coded version assertions in tests with checks against package.json.
-- Pass 32 automated Node regression tests and offline Chromium desktop/mobile/touch checks.
-- Refresh the comparison screenshot, QA report and installation instructions.
+- Reduce agenda date numbers to 14px with normal 400 font weight and subtle 88% opacity.
+- Reduce timeline day numbers to 16px with normal 400 font weight and subtle 88% opacity.
+- Adjust narrow-tile day numbers to 15px while keeping the square touch targets unchanged.
+- Preserve 11px and 11.5px weekday labels, tabular figures, and the 15px appointment titles.
+- Keep the 52px agenda rows, eight visible day tiles, and user-saved configuration values.
+- Preserve the confirmed Room Temp & Humidity Card frame and shadow behavior.
+- Preserve waste artwork, calendar data, visual editor, and touch scrolling.
+- Keep the installed version permanently visible in every editor tab.
+- Add focused typography and layout regression checks; update documentation and screenshots.
 
-## Git Bash – tag and push after publishing main
+## Git Bash - tag and push after publishing main
 
 ```bash
-git tag -a v0.1.0-alpha.11 -m "HA Calendar Hub Card alpha.11"
-git push origin v0.1.0-alpha.11
+git tag -a v0.1.0-alpha.12 -m "HA Calendar Hub Card alpha.12"
+git push origin v0.1.0-alpha.12
 ```
 
-This is a custom HACS Dashboard repository release. The live Home Assistant test of alpha.11 is still pending.
+This version is intended for a custom HACS Dashboard repository, not the official HACS catalog. Live Home Assistant confirmation remains pending.

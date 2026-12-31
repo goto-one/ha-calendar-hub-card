@@ -156,9 +156,9 @@ ha-card.tiles-theme {
   gap: 5px;
 }
 
-/* Dashboard-matched typography: keep the readable 52px event row and a calm
- * date hierarchy. Numerical glyphs use tabular figures at a moderate weight;
- * weekday and day number remain centered independently of event titles. */
+/* Keep the 52px event row and readable appointment text unchanged.
+ * Date numbers stay tabular but use normal-weight, slightly muted text so
+ * dates guide the eye without competing with appointment titles. */
 .event-line {
   gap: 9px;
   min-height: 52px;
@@ -193,8 +193,9 @@ ha-card.tiles-theme {
 }
 
 .event-date .number {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
+  opacity: .88;
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
   letter-spacing: -0.1px;
@@ -394,7 +395,7 @@ ha-card.tiles-theme {
   scroll-snap-type: none;
 }
 
-/* Square day cells share the same restrained numeric hierarchy as the agenda.
+/* Square day cells share the calm regular-weight numeric hierarchy.
  * Eight days fit a typical dashboard column; explicitly saved counts remain
  * unchanged. A 44px minimum preserves touch interactions on narrow cards. */
 .day {
@@ -429,8 +430,9 @@ ha-card.tiles-theme {
 }
 
 .day .day-num {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 400;
+  opacity: .88;
   line-height: 1.05;
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -459,7 +461,7 @@ ha-card.tiles-theme {
  * typography gets smaller; the swipeable 44px minimum stays intact. */
 @container (max-width: 48px) {
   .day-week { font-size: 10.5px; }
-  .day-num { font-size: 15.5px; }
+  .day-num { font-size: 15px; }
   .day-icons { height: 12px; }
   .day-icons ha-icon { --mdc-icon-size: 12px; }
   .day .extra { font-size: 8px; }

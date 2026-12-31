@@ -315,7 +315,7 @@ test('alpha.11 editor controls visual day count and event density independently'
   assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 20px\) \/ 6\)/);
 });
 
-test('alpha.11 typography matches the dashboard-readable balanced design', () => {
+test('alpha.12 keeps the readable appointment typography and the balanced layout', () => {
   const card = new C();
   card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
   const html = card.shadowRoot.innerHTML;
@@ -323,7 +323,7 @@ test('alpha.11 typography matches the dashboard-readable balanced design', () =>
     ['event title', /\.event-name\s*\{[^}]*font-size:\s*15px/],
     ['event details', /\.event-meta\s*\{[^}]*font-size:\s*12\.5px/],
     ['event date size', /\.event-date\s*\{[^}]*width:\s*49px/],
-    ['day number', /\.day \.day-num\s*\{[^}]*font-size:\s*17px/],
+    ['day number', /\.day \.day-num\s*\{[^}]*font-size:\s*16px/],
     ['weekday', /\.day \.day-week\s*\{[^}]*font-size:\s*11\.5px/],
     ['small-tile adjustment', /@container \(max-width:\s*48px\)/],
   ]) assert.match(html, expected, `Missing readable style for ${label}`);
@@ -342,13 +342,14 @@ test('alpha.11 respects explicitly saved nine-day alpha.9 user settings', () => 
 });
 
 
-test('alpha.11 uses matching tabular-figure weights and readable day labels', () => {
+test('alpha.12 uses calm regular-weight date figures in both calendar regions', () => {
   const card = new C();
   card.setConfig({ calendars: [{ entity: 'calendar.waste' }] });
   const css = card.shadowRoot.innerHTML;
   assert.match(css, /\.event-date \.weekday\s*\{[^}]*font-size:\s*11px/);
-  assert.match(css, /\.event-date \.number\s*\{[^}]*font-size:\s*14\.5px;\s*font-weight:\s*600;\s*font-variant-numeric:\s*tabular-nums lining-nums/);
-  assert.match(css, /\.day \.day-num\s*\{[^}]*font-size:\s*17px;\s*font-weight:\s*600;[^}]*font-variant-numeric:\s*tabular-nums lining-nums/);
+  assert.match(css, /\.event-date \.number\s*\{[^}]*font-size:\s*14px;\s*font-weight:\s*400;\s*opacity:\s*\.88;\s*font-variant-numeric:\s*tabular-nums lining-nums/);
+  assert.match(css, /\.day \.day-num\s*\{[^}]*font-size:\s*16px;\s*font-weight:\s*400;\s*opacity:\s*\.88;[^}]*font-variant-numeric:\s*tabular-nums lining-nums/);
+  assert.match(css, /@container \(max-width:\s*48px\)[\s\S]*?\.day-num \{ font-size: 15px; \}/);
   assert.match(css, /\.agenda-compact \.event-date\s*\{[^}]*width:\s*42px/);
   assert.match(css, /\.agenda-comfortable \.event-date\s*\{[^}]*width:\s*53px/);
 });
@@ -361,4 +362,16 @@ test('alpha.11 preserves appointment typography and the proven outer-frame CSS',
   assert.match(css, /\.event-meta\s*\{[^}]*font-size:\s*12\.5px/);
   assert.match(css, /box-shadow:\s*var\(--hub-shadow,0 0 5px black\)/);
   assert.match(css, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+});
+
+
+test('alpha.12 numeric refinement does not change eight-day layout or frame parity', () => {
+  const card = new C();
+  card.setConfig({ timeline_visible_days: 8, agenda_density: 'balanced', show_version: false });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  assert.match(html, /\.event-line\s*\{[^}]*min-height:\s*52px/);
+  assert.match(html, /\.event-name\s*\{[^}]*font-size:\s*15px/);
+  assert.match(html, /--hub-shadow:0 0 5px black/);
+  assert.match(html, /--hub-border-width:0px/);
 });
