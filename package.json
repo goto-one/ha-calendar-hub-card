@@ -1,6 +1,6 @@
 {
   "name": "ha-calendar-hub-card",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Visual calendar and waste collection dashboard card for Home Assistant",
   "license": "MIT",

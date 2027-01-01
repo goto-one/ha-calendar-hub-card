@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1 - Optional today status
+
+- Add an independent show/hide setting for the top today-status field in **Inhalte > Sichtbare Bereiche**.
+- Keep the existing default (status visible) and all card styling unchanged.
+- Allow status-only and agenda-only layouts, without affecting waste collection or the timeline.
+- Add focused component and editor regression tests.
+
 ## v0.3.0 – Simplified configuration (breaking cleanup)
 
 - Replace the five-tab editor with four concise tabs: Calendars, Waste, Content and Design.

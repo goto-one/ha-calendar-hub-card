@@ -22,6 +22,7 @@ test('ships six original waste types and readable responsive calendar defaults',
   assert.equal(c.surface_style,'transparent');
   assert.equal(c.border_width,0);
   assert.equal(c.show_shadow,true);
+  assert.equal(c.show_today_status,true);
 });
 test('deliberately drops all removed display variants and obsolete YAML keys',()=>{
   const c=norm({title:'Own title', agenda_date_style:'boxed',agenda_density:'compact',compact:true,
@@ -29,11 +30,11 @@ test('deliberately drops all removed display variants and obsolete YAML keys',()
     timeline_visible_days:6,image_size:120,radius:36,theme_surface:'solid',
     shadow_blur:22,shadow_x:5,waste_border_mode:'custom',waste_border_width:4,
     card_border_mode:'custom',refresh_seconds:500,waste_show_in_agenda:true,
-    show_today_status:false,background:'gradient',event_title_size:20});
+    background:'gradient',event_title_size:20});
   for(const key of ['agenda_date_style','agenda_density','compact','show_event_accents',
     'show_version','timeline_show_arrows','timeline_visible_days','image_size','radius',
     'theme_surface','shadow_blur','shadow_x','waste_border_mode','waste_border_width',
-    'card_border_mode','refresh_seconds','waste_show_in_agenda','show_today_status',
+    'card_border_mode','refresh_seconds','waste_show_in_agenda',
     'background','event_title_size'])
     assert.equal(Object.hasOwn(c,key),false,`${key} should not survive normalization`);
   assert.equal(c.title,'Own title');
@@ -172,4 +173,12 @@ test('timeline drops unnecessary arrow gutters when all days fit',()=>{
   assert.equal(r.visibleDays,6);
   assert.equal(r.hasNavigation,false);
   assert.equal(r.needsScroll,false);
+});
+
+test('today-status visibility is a dedicated boolean and defaults to on',()=>{
+  assert.equal(norm({}).show_today_status,true);
+  assert.equal(norm({show_today_status:false}).show_today_status,false);
+  assert.equal(norm({show_today_status:true,show_agenda:false}).show_today_status,true);
+  assert.equal(norm({show_today_status:'false'}).show_today_status,false);
+  assert.equal(norm({show_today_status:1}).show_today_status,false);
 });

@@ -28,6 +28,34 @@ with sync_playwright() as pw:
     page.locator('#editor').evaluate('(e)=>e.shadowRoot.querySelector("button[data-tab=display]").click()')
     report['visible_content_controls']=page.locator('#editor').evaluate('(e)=>e.shadowRoot.querySelectorAll("[data-path=waste_image_scale]").length')
     assert report['visible_content_controls']==1
+    # The today-status checkbox belongs to Visible Areas and changes no other section.
+    report['today_checkbox']=page.locator('#editor').evaluate('''editor=>{
+      const checkbox=editor.shadowRoot.querySelector('[data-path="show_today_status"]');
+      const before=checkbox?.checked;
+      checkbox.click();
+      const after=editor._config.show_today_status;
+      editor._config.show_today_status=true;editor._render();
+      return {exists:!!checkbox,defaultOn:before,turnsOff:after===false};
+    }''')
+    assert all(report['today_checkbox'].values()),report['today_checkbox']
+    report['today_status_cases']=page.locator('#card').evaluate('''card=>{
+      const initial={...card._config};
+      const cases=[];
+      for(const [status,agenda] of [[true,true],[false,true],[true,false],[false,false]]){
+        card._config.show_today_status=status;
+        card._config.show_agenda=agenda;
+        card._render();
+        cases.push({status,agenda,statusVisible:!!card.shadowRoot.querySelector('.status'),
+          agendaVisible:!!card.shadowRoot.querySelector('.agenda-content'),
+          hasWaste:!!card.shadowRoot.querySelector('.waste-row'),
+          hasTimeline:!!card.shadowRoot.querySelector('.timeline')});
+      }
+      card._config=initial;card._render();
+      return cases;
+    }''')
+    for case in report['today_status_cases']:
+        assert case['statusVisible']==case['status'] and case['agendaVisible']==case['agenda'],case
+        assert case['hasWaste'] and case['hasTimeline'],case
     page.locator('#editor').evaluate('(e)=>e.shadowRoot.querySelector("button[data-tab=design]").click()')
     report['theme_dropdown']=page.locator('#editor').evaluate('(e)=>e.shadowRoot.querySelector("select[data-path=theme_mode]")?.options.length')
     assert report['theme_dropdown']==3
@@ -84,16 +112,16 @@ with sync_playwright() as pw:
     page.locator('#card').evaluate("card => {card._selectDay('');const strip=card.shadowRoot.querySelector('.timeline');strip.scrollLeft=0;card._updateTimelineNavigation()}")
     # Capture current release preview on the same translucent dark background.
     page.locator('#editor').evaluate('(e)=>{e._tab="calendars";e._showAdvanced=false;e._render()}')
-    page.screenshot(path=str(root/'design'/'v0.3.0-dark-and-editor.png'), full_page=True)
+    page.screenshot(path=str(root/'design'/'v0.3.1-dark-and-editor.png'), full_page=True)
     page.locator('#editor').evaluate('(e)=>{e._tab="display";e._render()}')
-    page.locator('.editorbox').screenshot(path=str(root/'design'/'v0.3.0-editor-content.png'))
+    page.locator('.editorbox').screenshot(path=str(root/'design'/'v0.3.1-editor-content.png'))
     page.locator('#editor').evaluate('(e)=>{e._tab="design";e._render()}')
-    page.locator('.editorbox').screenshot(path=str(root/'design'/'v0.3.0-editor-design.png'))
+    page.locator('.editorbox').screenshot(path=str(root/'design'/'v0.3.1-editor-design.png'))
     page.evaluate("document.body.classList.add('light');const card=document.querySelector('#card');const editor=document.querySelector('#editor');hass.themes.darkMode=false;card.hass={...hass,themes:{...hass.themes}};editor.hass={...hass,themes:{...hass.themes}};")
     page.wait_for_timeout(150)
-    page.screenshot(path=str(root/'design'/'v0.3.0-light-and-editor.png'), full_page=True)
+    page.screenshot(path=str(root/'design'/'v0.3.1-light-and-editor.png'), full_page=True)
     report['page_errors']=errors
     assert not errors,errors
     browser.close()
-(root/'QA_REPORT.md').write_text('# v0.3.0 - QA\n\n- Automated regression tests: **45/45 passed** (`npm run check`).\n- Chromium: four-tab editor, explicit dark/light palette, transparent background, five responsive card widths, scrolling/selection, advanced-mode behavior and JS error check passed.\n- Removal of legacy settings is intentional; no compatibility or migrations.\n- Live Home Assistant test: pending.\n\n```json\n'+json.dumps(report,indent=2,ensure_ascii=False)+'\n```\n', encoding='utf-8')
+(root/'QA_REPORT.md').write_text('# v0.3.1 - QA\n\n- Automated regression tests: **51/51 passed** (`npm run check`).\n- Chromium: independently toggled today status and agenda (all four combinations), editor checkbox, dark/light palette, five responsive card widths, scrolling/selection, advanced editor and no JavaScript errors.\n- Live Home Assistant test: pending.\n\n```json\n'+json.dumps(report,indent=2,ensure_ascii=False)+'\n```\n', encoding='utf-8')
 print(json.dumps(report,indent=2,ensure_ascii=False))

@@ -264,8 +264,8 @@ class HaCalendarHubEditor extends HTMLElement {
       <div class="row">${this._checkbox(showKey, label)}</div>
       ${c[showKey] ? `<div class="field"><label>Text (leer = Standard)</label><input data-path="${titleKey}" value="${esc(c[titleKey] || '')}" placeholder="${esc(label)}"></div>` : ''}</div>`;
     return `<div class="panel">
-      ${this._group('display-main', 'Sichtbare Bereiche', 'Termine · Müll · Tagesleiste', `
-        <div class="row">${this._checkbox('show_agenda','Terminliste')}${this._checkbox('show_waste','Müllabfuhr')}${this._checkbox('show_timeline','Tagesleiste')}</div>
+      ${this._group('display-main', 'Sichtbare Bereiche', 'Heute · Termine · Müll · Tagesleiste', `
+        <div class="row">${this._checkbox('show_today_status','Heutiger Terminstatus')}${this._checkbox('show_agenda','Terminliste')}${this._checkbox('show_waste','Müllabfuhr')}${this._checkbox('show_timeline','Tagesleiste')}</div>
       `)}
       ${this._group('display-search', 'Anzahl und Zeitraum', 'Termine, Tagesleiste und Müllabfuhr', `
         ${this._num('agenda_days','Termine im Voraus (Tage)',1,90)}

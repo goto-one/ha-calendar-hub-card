@@ -15,7 +15,7 @@ const DEFAULT_CONFIG = {
   agenda_title: '', waste_title: '', timeline_title: '',
   show_agenda_title: true, show_waste_title: true, show_timeline_title: true,
   calendars: [], waste_types: WASTE_PRESETS,
-  show_agenda: true, show_waste: true, show_timeline: true,
+  show_today_status: true, show_agenda: true, show_waste: true, show_timeline: true,
   agenda_days: 14, max_events: 5, timeline_days: 14,
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
   hide_today_waste_after: '10:00',
@@ -40,8 +40,8 @@ function hex6(value, fallback) {
   return color.length === 4 ? '#' + color.slice(1).split('').map(digit => digit + digit).join('') : color;
 }
 
-// v0.3.0 is a deliberate configuration cleanup. Unknown/obsolete keys are
-// discarded, not migrated. A subsequent editor save writes only current keys.
+// Configuration uses only supported keys. Unknown/obsolete settings are
+// discarded, not migrated. The editor saves the canonical configuration.
 function normalizeConfig(raw) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const c = copy(DEFAULT_CONFIG);
@@ -54,7 +54,7 @@ function normalizeConfig(raw) {
     c[key] = String(c[key] ?? '');
   for (const key of [
     'show_title', 'show_agenda_title', 'show_waste_title', 'show_timeline_title',
-    'show_agenda', 'show_waste', 'show_timeline', 'waste_next_per_type',
+    'show_today_status', 'show_agenda', 'show_waste', 'show_timeline', 'waste_next_per_type',
     'waste_show_image', 'waste_show_label', 'waste_show_countdown',
     'waste_show_date', 'show_shadow', 'use_custom_colors',
     'agenda_background_custom', 'waste_background_custom', 'timeline_background_custom',

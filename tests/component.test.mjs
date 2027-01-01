@@ -70,7 +70,7 @@ test('editor permanently displays the package version in every tab',()=>{
 });
 test('visual editor only exposes meaningful display, count and bin options',()=>{
   const html=tab(editorWith(),'display');
-  for(const key of ['show_title','show_agenda','show_waste','show_timeline','agenda_days',
+  for(const key of ['show_title','show_today_status','show_agenda','show_waste','show_timeline','agenda_days',
     'max_events','timeline_days','waste_days','max_waste','waste_image_scale',
     'waste_show_image','waste_show_label','waste_show_countdown','waste_show_date'])
     assert.ok(html.includes(`data-path="${key}"`),key);
@@ -79,7 +79,7 @@ test('obsolete toggle variants are absent from all editor tabs',()=>{
   const editor=editorWith();editor._showAdvanced=true;
   const html=['calendars','waste','display','design'].map(key=>tab(editor,key)).join('\n');
   for(const key of ['agenda_date_style','agenda_density','compact','show_version',
-    'show_event_accents','timeline_show_arrows','timeline_visible_days','show_today_status',
+    'show_event_accents','timeline_show_arrows','timeline_visible_days',
     'waste_border_mode','theme_surface','shadow_blur','shadow_spread','shadow_x','shadow_y',
     'image_size','card_padding','refresh_seconds'])
     assert.ok(!html.includes(`data-path="${key}"`),key);
@@ -223,4 +223,48 @@ test('custom palette initialization uses active light colors',()=>{
   editor._updateField({dataset:{path:'use_custom_colors'},type:'checkbox',checked:true},false);
   assert.equal(editor._config.theme_text_color,'#25313b');
   assert.equal(editor._config.use_custom_colors,true);
+});
+
+test('today status can be hidden without hiding the upcoming event list',async()=>{
+  const card=await loaded({show_today_status:false,show_agenda:true});
+  const html=card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html,/class="status(?: |")/);
+  assert.doesNotMatch(html,/Heute stehen keine Termine an/);
+  assert.match(html,/Arzttermin/);
+  assert.match(html,/class="agenda-content"/);
+});
+test('today status can be shown independently while the event list is hidden',async()=>{
+  const card=await loaded({show_today_status:true,show_agenda:false});
+  const html=card.shadowRoot.innerHTML;
+  assert.match(html,/Heute stehen keine Termine an/);
+  assert.doesNotMatch(html,/class="agenda-content"/);
+  assert.match(html,/class="waste-row"/);
+  assert.match(html,/class="timeline-wrap/);
+});
+test('turning off both today status and agenda leaves waste and timeline intact',async()=>{
+  const card=await loaded({show_today_status:false,show_agenda:false});
+  const html=card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html,/class="status(?: |")/);
+  assert.doesNotMatch(html,/class="agenda-content"/);
+  assert.match(html,/class="waste-row"/);
+  assert.match(html,/class="timeline-wrap/);
+});
+test('today status field is visible and editable in contents tab',()=>{
+  const editor=editorWith();
+  const html=tab(editor,'display');
+  assert.match(html,/Sichtbare Bereiche/);
+  assert.match(html,/data-path="show_today_status"[^>]*checked/);
+  editor._setPath('show_today_status',false);
+  assert.equal(editor._config.show_today_status,false);
+  assert.doesNotMatch(tab(editor,'display'),/data-path="show_today_status"[^>]*checked/);
+});
+test('today status reflects todays calendar events, not the selected timeline day',()=>{
+  const card=new C();card.setConfig({calendars:[{entity:'calendar.waste'}]});
+  card._hasLoaded=true;
+  const now=new Date('2027-01-01T10:00:00');
+  card._selectedDate='2027-01-06';
+  card._events=[{kind:'event',calendar:{agenda:true},start:new Date('2027-01-01T09:00:00'),end:new Date('2027-01-01T11:00:00')}];
+  assert.match(card._renderTodayStatus(now,'de'),/Heute stehen Termine an/);
+  card._events[0].kind='waste';
+  assert.match(card._renderTodayStatus(now,'de'),/Heute stehen keine Termine an/);
 });

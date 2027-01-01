@@ -21,7 +21,7 @@ Keine zusätzliche Integration und keine YAML-Einrichtung erforderlich. Die Card
 
 1. **Kalender:** Gewünschte `calendar.*`-Entitäten hinzufügen. Für Abfuhrtermine „Müll erkennen“ beim entsprechenden Kalender aktivieren.
 2. **Müll:** Abfallarten auswählen, Suchbegriffe hinterlegen und die mitgelieferten Tonnenbilder, eigene Bilder oder Icons verwenden.
-3. **Inhalte:** Termine, Müllabfuhr und Tagesleiste ein- oder ausblenden; Überschriften, Zeiträume, Müllinformationen und Bildgröße in Prozent festlegen.
+3. **Inhalte:** Das Feld **Heute stehen Termine an / keine Termine an** unter **Sichtbare Bereiche** separat ein- oder ausschalten. Auch die Terminliste, Müllabfuhr und Tagesleiste sind unabhängig schaltbar. Überschriften, Zeiträume, Müllinformationen und Bildgröße einstellen.
 4. **Design:** Automatisch/Hell/Dunkel wählen sowie Hintergrundtransparenz, Innenflächen, Außenrahmen und Schatten einstellen.
 
 **Erweiterte Einstellungen** sind für eigene Textfarben, individuelle Innenflächen und den äußeren Kartenrahmen verfügbar. Die Versionsnummer steht immer oben im Editor.
@@ -32,8 +32,8 @@ Keine zusätzliche Integration und keine YAML-Einrichtung erforderlich. Die Card
 - Ein Klick auf einen Tag filtert die Terminliste. Die horizontale Position bleibt erhalten.
 - Müllkacheln können Bild, Name, Countdown und Datum unabhängig voneinander anzeigen.
 
-## Update und Hinweis zu v0.3.0
+## Update
 
-Das Update in HACS installieren und das Dashboard neu laden. **v0.3.0 entfernt bewusst alte Layout-Schalter und Spezialparameter.** Diese werden nicht migriert; beim nächsten Speichern im Editor bleiben nur die aktuellen Einstellungen übrig. Kalender und Müllabfuhr lassen sich im Editor neu überprüfen.
+Die neue Version in HACS installieren und das Dashboard neu laden. Die Anzeige des heutigen Terminstatus ist standardmäßig eingeschaltet und lässt sich unter **Inhalte → Sichtbare Bereiche** deaktivieren.
 
 **Manuelle Installation:** `ha-calendar-hub-card.js` als Dashboard-Ressource einbinden und die Karte mit `type: custom:ha-calendar-hub-card` hinzufügen.

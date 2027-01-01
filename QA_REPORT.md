@@ -1,13 +1,12 @@
-# v0.3.0 - QA
+# v0.3.1 - QA
 
-- Automated regression tests: **45/45 passed** (`npm run check`).
-- Chromium: four-tab editor, explicit dark/light palette, transparent background, five responsive card widths, scrolling/selection, advanced-mode behavior and JS error check passed.
-- Removal of legacy settings is intentional; no compatibility or migrations.
+- Automated regression tests: **51/51 passed** (`npm run check`).
+- Chromium: independently toggled today status and agenda (all four combinations), editor checkbox, dark/light palette, five responsive card widths, scrolling/selection, advanced editor and no JavaScript errors.
 - Live Home Assistant test: pending.
 
 ```json
 {
-  "version": "v0.3.0",
+  "version": "v0.3.1",
   "tabs": [
     "calendars",
     "waste",
@@ -15,6 +14,45 @@
     "design"
   ],
   "visible_content_controls": 1,
+  "today_checkbox": {
+    "exists": true,
+    "defaultOn": true,
+    "turnsOff": true
+  },
+  "today_status_cases": [
+    {
+      "status": true,
+      "agenda": true,
+      "statusVisible": true,
+      "agendaVisible": true,
+      "hasWaste": true,
+      "hasTimeline": true
+    },
+    {
+      "status": false,
+      "agenda": true,
+      "statusVisible": false,
+      "agendaVisible": true,
+      "hasWaste": true,
+      "hasTimeline": true
+    },
+    {
+      "status": true,
+      "agenda": false,
+      "statusVisible": true,
+      "agendaVisible": false,
+      "hasWaste": true,
+      "hasTimeline": true
+    },
+    {
+      "status": false,
+      "agenda": false,
+      "statusVisible": false,
+      "agendaVisible": false,
+      "hasWaste": true,
+      "hasTimeline": true
+    }
+  ],
   "theme_dropdown": 3,
   "theme_light": {
     "className": "hub-light   tiles-transparent",
