@@ -44,11 +44,17 @@ const DEFAULT_CONFIG = {
   background: 'theme', surface_style: 'transparent', radius: 16,
   show_today_status: true,
   // Auto inherits Home Assistant's appearance and preserves alpha.15 YAML.
-  // Explicit light/dark use complete, accessible palettes and a readable
-  // glass background unless the user deliberately chooses another surface.
+  // Theme selection controls colors, never background opacity (Heating Topology).
   theme_mode: 'auto', theme_surface: 'auto', use_custom_colors: false,
-  theme_text_color: '#edf2fb', theme_secondary_color: '#b0bfd5',
-  theme_accent_color: '#83baff', theme_divider_color: '#8fa3c0',
+  theme_text_color: '#e0e6eb', theme_secondary_color: '#a6b0bb',
+  theme_accent_color: '#629bce', theme_divider_color: '#8fa3c0',
+  // Each panel inherits surface_style until its explicit override is enabled.
+  agenda_background_custom: false, agenda_background_color: '', agenda_background_opacity: 0,
+  waste_background_custom: false, waste_background_color: '', waste_background_opacity: 0,
+  timeline_background_custom: false, timeline_background_color: '', timeline_background_opacity: 0,
+  // The Room Card default is still an unmodified 0 0 5px black shadow.
+  shadow_color: '#000000', shadow_opacity: 100, shadow_blur: 5,
+  shadow_spread: 0, shadow_x: 0, shadow_y: 0,
   // Fine-grained layout settings; their defaults preserve alpha.15 exactly.
   card_padding: 15, section_spacing: 11, agenda_gap: 5,
   header_font_size: 19, section_font_size: 14,
@@ -86,6 +92,23 @@ function normalizeConfig(raw) {
   c.theme_surface = ['auto', 'glass', 'solid', 'transparent', 'custom'].includes(c.theme_surface)
     ? c.theme_surface : 'auto';
   c.use_custom_colors = c.use_custom_colors === true;
+  for (const section of ['agenda', 'waste', 'timeline']) {
+    c[`${section}_background_custom`] = c[`${section}_background_custom`] === true;
+    const color = c[`${section}_background_color`];
+    c[`${section}_background_color`] = typeof color === 'string' &&
+      /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color) ?
+      (color.length === 4 ? '#' + color.slice(1).split('').map(digit => digit + digit).join('') : color) : '';
+    const alpha = Number(c[`${section}_background_opacity`]);
+    c[`${section}_background_opacity`] = Number.isFinite(alpha) ? clamp(alpha, 0, 100) : 0;
+  }
+  for (const [key, min, max] of [
+    ['shadow_opacity', 0, 100], ['shadow_blur', 0, 40],
+    ['shadow_spread', -10, 20], ['shadow_x', -20, 20], ['shadow_y', -20, 20],
+  ]) {
+    const value = Number(c[key]);
+    c[key] = Number.isFinite(value) ? clamp(value, min, max) : DEFAULT_CONFIG[key];
+  }
+  c.shadow_color = safeColor(c.shadow_color, DEFAULT_CONFIG.shadow_color);
   for (const key of ['theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color']) {
     // Explicit, hex-only colors protect the card's inline CSS from injection.
     c[key] = safeColor(c[key], DEFAULT_CONFIG[key]);
@@ -110,6 +133,7 @@ function normalizeConfig(raw) {
   };
   c.background_color = color6(c.background_color, DEFAULT_CONFIG.background_color);
   c.border_color = color6(c.border_color, DEFAULT_CONFIG.border_color);
+  c.shadow_color = color6(c.shadow_color, DEFAULT_CONFIG.shadow_color);
   for (const [key, minimum, maximum] of [
     ['background_opacity', 0, 100], ['border_opacity', 0, 100],
     ['border_width', 0, 8], ['border_radius', 0, 40],

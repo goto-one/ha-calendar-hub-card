@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.0-alpha.17 — Align light/dark behavior with Heating Topology Card v0.7.3
+
+- Auto follows the actual Home Assistant `hass.themes.darkMode` value, matching Heating Topology. Light and Dark use color tokens aligned with its two palettes.
+- Separate appearance mode from background transparency: choosing Light/Dark no longer creates a glass or opaque background. Existing `background_color`, `background_opacity`, frame and shadow are preserved.
+- Retain explicit `glass`, `solid`, `transparent`, and custom background options for users who choose them; default `theme_surface: auto` respects existing opacity in all modes.
+- Support independent background color/opacity settings for agenda, waste collection and timeline. Individual overrides are opt-in and do not change existing `surface_style` behavior.
+- Add optional outer-shadow color, opacity, blur, spread and offsets with the original Room-Card `0 0 5px black` as the unchanged default.
+- Update the graphical editor, live HA theme detection, offline demo, QA, screenshots and documentation. No YAML migration or calendar/waste rule changes required.
+- 55 Node tests, a self-contained HACS build and offline Chromium theme, transparency, panel, scroll and mobile tests passed. Home Assistant live confirmation remains pending.
+
+
 ## v0.1.0-alpha.16 — Comprehensive light/dark presets and organized settings
 
 - Complete Light/Dark appearance palettes for text, metadata, dividers, accents, status and shadows; Auto preserves the user's existing Home Assistant styling.

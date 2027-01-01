@@ -157,7 +157,8 @@ test('alpha.16 preserves the existing auto/transparent appearance by default', (
   assert.equal(c.theme_surface, 'auto');
   assert.equal(c.use_custom_colors, false);
   const a = A.resolveCardAppearance(c, { themes: { darkMode: true } });
-  assert.equal(a.fullPalette, false, 'Native HA text colors must remain inherited');
+  assert.equal(a.fullPalette, true, 'Auto must choose a palette as Heating Topology does');
+  assert.equal(a.text, '#e0e6eb');
   assert.equal(a.background, 'rgba(0, 0, 0, 0)');
   assert.equal(a.shadow, '0 0 5px black');
 });
@@ -165,27 +166,28 @@ test('alpha.16 preserves the existing auto/transparent appearance by default', (
 test('alpha.16 supplies complete high-contrast forced light and dark palettes', () => {
   const light = A.resolveCardAppearance(A.normalizeConfig({theme_mode:'light'}), {themes:{darkMode:true}});
   const dark = A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark'}), {themes:{darkMode:false}});
-  assert.equal(light.background, 'rgba(248, 250, 254, .94)');
-  assert.equal(light.text, '#223047');
-  assert.equal(light.accent, '#3578c9');
-  assert.equal(dark.background, 'rgba(17, 24, 42, .89)');
-  assert.equal(dark.text, '#edf2fb');
-  assert.equal(dark.accent, '#83baff');
+  assert.equal(light.background, 'rgba(0, 0, 0, 0)');
+  assert.equal(light.text, '#25313b');
+  assert.equal(light.accent, '#2874ad');
+  assert.equal(dark.background, 'rgba(0, 0, 0, 0)');
+  assert.equal(dark.text, '#e0e6eb');
+  assert.equal(dark.accent, '#629bce');
   assert.ok(light.fullPalette && dark.fullPalette);
-  assert.equal(light.surface, 'glass');
-  assert.equal(dark.surface, 'glass');
-  assert.notEqual(light.shadow, dark.shadow);
+  assert.equal(light.surface, 'custom');
+  assert.equal(dark.surface, 'custom');
+  assert.equal(light.shadow, dark.shadow, 'Palette changes must not affect the outer shadow');
 });
 
 test('alpha.16 auto follows HA darkMode and supports independent surface choices', () => {
   assert.equal(A.isHassDark({themes:{darkMode:true}}),true);
+  assert.equal(A.isHassDark({}),false,'No HA dark mode reported: match Heating Topology light fallback');
   assert.equal(A.isHassDark({themes:{darkMode:false}}),false);
   assert.notEqual(A.themeSignature({themes:{darkMode:true}}), A.themeSignature({themes:{darkMode:false}}));
   const custom = A.resolveCardAppearance(A.normalizeConfig({theme_mode:'light', theme_surface:'custom',
     background_color:'#13579b', background_opacity:40}),{});
   assert.equal(custom.background, 'rgba(19, 87, 155, 0.4)');
   assert.equal(A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark',theme_surface:'transparent'}),{}).background,'transparent');
-  assert.equal(A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark',theme_surface:'solid'}),{}).background,'#111b2e');
+  assert.equal(A.resolveCardAppearance(A.normalizeConfig({theme_mode:'dark',theme_surface:'solid'}),{}).background,'#171b20');
 });
 
 test('alpha.16 validates all new appearance and layout controls', () => {
@@ -196,7 +198,7 @@ test('alpha.16 validates all new appearance and layout controls', () => {
     waste_tile_min_width:500});
   assert.equal(c.theme_mode,'auto');
   assert.equal(c.theme_surface,'auto');
-  assert.equal(c.theme_text_color,'#edf2fb');
+  assert.equal(c.theme_text_color,'#e0e6eb');
   assert.equal(c.theme_accent_color,'#123');
   assert.equal(c.event_title_size,19);
   assert.equal(c.event_meta_size,10);
@@ -204,4 +206,41 @@ test('alpha.16 validates all new appearance and layout controls', () => {
   assert.equal(c.timeline_number_size,16);
   assert.equal(c.day_radius,24);
   assert.equal(c.waste_tile_min_width,220);
+});
+
+
+test('alpha.17 auto follows the actual HA theme and keeps all background and frame settings', () => {
+  const c = A.normalizeConfig({theme_mode:'auto', background_color:'#123456', background_opacity:0,
+    border_width:2, border_opacity:35, show_shadow:true});
+  const dark=A.resolveCardAppearance(c,{themes:{darkMode:true}});
+  const light=A.resolveCardAppearance(c,{themes:{darkMode:false}});
+  assert.equal(dark.preset,'dark'); assert.equal(light.preset,'light');
+  assert.equal(dark.text,'#e0e6eb'); assert.equal(light.text,'#25313b');
+  assert.equal(dark.background,light.background);
+  assert.equal(dark.background,'rgba(18, 52, 86, 0)');
+  assert.equal(dark.shadow,light.shadow);
+  assert.equal(dark.shadow,'0 0 5px black');
+});
+
+test('alpha.17 independently styled panels validate colors and keep explicit zero percent', () => {
+  const config=A.normalizeConfig({agenda_background_custom:true,
+    agenda_background_color:'#123456',agenda_background_opacity:0,
+    waste_background_custom:true,waste_background_color:'invalid',waste_background_opacity:999,
+    timeline_background_custom:false,timeline_background_color:'#abcdef',timeline_background_opacity:-99});
+  assert.equal(config.agenda_background_opacity,0);
+  assert.equal(config.agenda_background_color,'#123456');
+  assert.equal(A.normalizeConfig({agenda_background_color:'#abc'}).agenda_background_color,'#aabbcc');
+  assert.equal(A.normalizeConfig({shadow_color:'#def'}).shadow_color,'#ddeeff');
+  assert.equal(config.waste_background_color,'');
+  assert.equal(config.waste_background_opacity,100);
+  assert.equal(config.timeline_background_opacity,0);
+});
+
+test('alpha.17 optional shadow geometry is independent of palette', () => {
+  const config=A.normalizeConfig({theme_mode:'light',show_shadow:true,
+    shadow_color:'#334455',shadow_opacity:30,shadow_blur:14,shadow_x:2,shadow_y:3,shadow_spread:1});
+  const light=A.resolveCardAppearance(config,{themes:{darkMode:true}});
+  const dark=A.resolveCardAppearance({...config,theme_mode:'dark'},{themes:{darkMode:false}});
+  assert.equal(light.shadow,dark.shadow);
+  assert.match(light.shadow,/2px 3px 14px 1px rgba\(51, 68, 85, 0.3\)/);
 });

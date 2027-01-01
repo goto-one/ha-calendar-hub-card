@@ -52,9 +52,12 @@ class HaCalendarHubEditor extends HTMLElement {
     }
   }
   set hass(value) {
+    const priorTheme = themeSignature(this._hass);
     this._hass = value;
     const sig = Object.keys(value?.states || {}).filter(x => x.startsWith('calendar.')).sort().join('|');
-    if (sig !== this._entitySignature) { this._entitySignature = sig; this._render(); }
+    if (sig !== this._entitySignature || priorTheme !== themeSignature(value)) {
+      this._entitySignature = sig; this._render();
+    }
   }
   get hass() { return this._hass; }
   connectedCallback() { this._render(); }
@@ -79,7 +82,7 @@ class HaCalendarHubEditor extends HTMLElement {
       Object.assign(this._config, {
         theme_text_color: palette.text, theme_secondary_color: palette.muted,
         theme_accent_color: palette.accent,
-        theme_divider_color: paletteName === 'light' ? '#9aadc6' : '#7185a4',
+        theme_divider_color: paletteName === 'light' ? '#64717e' : '#a6b0bb',
       });
     }
     this._setPath(el.dataset.path, value);
@@ -94,7 +97,11 @@ class HaCalendarHubEditor extends HTMLElement {
     }
     if (button.dataset.action === 'reset-theme') {
       for (const key of ['theme_mode', 'theme_surface', 'use_custom_colors',
-        'theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color']) {
+        'theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color',
+        'agenda_background_custom', 'agenda_background_color', 'agenda_background_opacity',
+        'waste_background_custom', 'waste_background_color', 'waste_background_opacity',
+        'timeline_background_custom', 'timeline_background_color', 'timeline_background_opacity',
+        'shadow_color', 'shadow_opacity', 'shadow_blur', 'shadow_spread', 'shadow_x', 'shadow_y']) {
         this._config[key] = copy(DEFAULT_CONFIG[key]);
       }
       this._fire(); this._render(); return;
@@ -353,22 +360,22 @@ class HaCalendarHubEditor extends HTMLElement {
       data-theme="${id}" aria-pressed="${c.theme_mode === id}"><span class="theme-emoji">${icon}</span>
       <strong>${name}</strong><small>${subtitle}</small></button>`;
     const themeSelector = `<div class="theme-choices">
-      ${themeButton('auto','◐','Auto','Home Assistant')}
+      ${themeButton('auto','◐','Auto','Folgt HA-Modus')}
       ${themeButton('light','☀','Hell','Helle Palette')}
       ${themeButton('dark','☾','Dunkel','Dunkle Palette')}
     </div>`;
     return `<div class="panel"><div class="intro"><div class="title">Farben und Theme</div>
-      <div class="hint">Vollständige Hell-/Dunkelpaletten, abgestimmte Kontraste und individuelle Oberflächen.</div></div>
+      <div class="hint">Hell-/Dunkelfarben wie bei Heating Topology: Farbmodus und Deckkraft bleiben getrennt.</div></div>
       ${this._group('design-mode', 'Darstellungsmodus', 'Auto · Hell · Dunkel', `
         ${themeSelector}
-        <div class="hint"><strong>Auto</strong> übernimmt weiterhin die bisherige Home-Assistant-Optik. <strong>Hell/Dunkel</strong> setzen eine komplette Palette nur innerhalb dieser Card.</div>
+        <div class="hint"><strong>Auto</strong> folgt dem aktuellen Home-Assistant-Hell-/Dunkelmodus. <strong>Hell/Dunkel</strong> erzwingen nur die Farbpalette; Transparenz und Rahmen bleiben unabhängig.</div>
         ${this._select('theme_surface', 'Hintergrund / Oberfläche', [
-          ['auto','Automatisch – bisherige Optik bzw. Glas-Preset'],
+          ['auto','Wie eingestellte Hintergrundfarbe / Deckkraft'],
           ['glass','Leicht transparentes Glas'], ['solid','Deckender Kartenhintergrund'],
           ['transparent','Vollständig transparent'], ['custom','Eigene Farbe und Deckkraft']])}
         <div class="theme-swatch" aria-label="Vorschau der Farbpaletten"><div class="swatch-light"><strong>Hell</strong><span>Text · Linien · Akzent</span><i></i></div>
         <div class="swatch-dark"><strong>Dunkel</strong><span>Text · Linien · Akzent</span><i></i></div></div>
-        <div class="hint">Für einen hellen Modus auf dunklem Dashboard empfiehlt sich „Glas“ oder „Deckend“, damit die dunklen Texte lesbar bleiben.</div>
+        <div class="hint">Keine automatische Deckfläche: 0 % Deckkraft bleibt auch in Hell/Dunkel vollständig transparent. Glas/Deckend sind ausdrücklich wählbare Alternativen.</div>
       `)}
       ${this._group('design-colors', 'Individuelle Akzent- und Textfarben', 'Optional – Standardpaletten bleiben als Ausgangspunkt', `
         <div class="row">${this._checkbox('use_custom_colors','Eigene Schrift-, Akzent- und Linienfarben verwenden')}</div>
@@ -398,7 +405,30 @@ class HaCalendarHubEditor extends HTMLElement {
         <div class="row">${this._checkbox('show_shadow','Außenschatten anzeigen')}</div>
         ${this._select('background','Zusätzlicher Hintergrundeffekt', [
           ['theme','Kein zusätzlicher Effekt'], ['transparent','Transparent'], ['gradient','Dezenter Farbverlauf']])}
-        <div class="hint">Bei Auto ohne Oberflächen-Override bleiben die früheren Hintergrundfarbe-/Deckkraft-Werte erhalten.</div>
+        <div class="hint">Die Außenkarte behält dieselben Hintergrund- und Rahmenwerte in allen drei Modi. Nur die automatisch vorgeschlagenen Farben richten sich nach Hell/Dunkel.</div>
+      `)}
+      ${this._group('design-panels', 'Innenflächen getrennt gestalten', 'Terminliste · Müllabfuhr · Tagesleiste', `
+        <div class="hint">Wie bei Heating Topology: Jede Fläche kann unabhängig transparent oder farbig sein. Ohne eigene Einstellung gilt der gemeinsame Kachelstil.</div>
+        ${['agenda','waste','timeline'].map(section => {
+          const label = { agenda:'Terminliste', waste:'Müllabfuhr', timeline:'Tagesleiste' }[section];
+          const customKey = `${section}_background_custom`;
+          return `<div class="item"><div class="title">${label}</div><div class="row">
+              ${this._checkbox(customKey,'Eigene Hintergrundfarbe und Deckkraft')}
+            </div>${c[customKey] ? `<div class="cols"><div class="field"><label>Flächenfarbe</label>
+                <input type="color" data-path="${section}_background_color" value="${esc(c[`${section}_background_color`] || (isHassDark(this._hass) ? '#202326' : '#e9ebed'))}"></div></div>
+              <div class="field"><div class="fieldrow"><label>Deckkraft</label><strong data-opacity="${section}_background_opacity">${c[`${section}_background_opacity`]} %</strong></div>
+                <input type="range" min="0" max="100" step="1" data-path="${section}_background_opacity" value="${c[`${section}_background_opacity`]}"></div>` : ''}</div>`;
+        }).join('')}
+      `)}
+      ${this._group('design-shadow', 'Außenschatten wie bei Heating Topology', 'Farbe · Deckkraft · Unschärfe · Position', `
+        <div class="hint">Die bisherigen Standardwerte entsprechen weiterhin 0 0 5px schwarz.</div>
+        <div class="field"><label>Schattenfarbe</label><input type="color" data-path="shadow_color" value="${esc(c.shadow_color)}"></div>
+        <div class="field"><div class="fieldrow"><label>Schattendeckkraft</label><strong data-opacity="shadow_opacity">${c.shadow_opacity} %</strong></div>
+          <input type="range" min="0" max="100" step="1" data-path="shadow_opacity" value="${c.shadow_opacity}"></div>
+        ${this._num('shadow_blur','Unschärfe (px)',0,40)}
+        ${this._num('shadow_spread','Ausdehnung (px)',-10,20)}
+        ${this._num('shadow_x','X-Position (px)',-20,20)}
+        ${this._num('shadow_y','Y-Position (px)',-20,20)}
       `)}
       ${this._group('design-waste', 'Rahmen der Müllkacheln', 'Neutrales Grau · HA-Akzent · eigene Farbe · ohne', `
         ${this._select('waste_border_mode','Rahmenstil Müllabfuhr',[['subtle','Neutral / grau'],

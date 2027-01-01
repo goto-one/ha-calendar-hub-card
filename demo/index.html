@@ -20,11 +20,16 @@ ha-icon{display:inline-flex;align-items:center;justify-content:center;width:24px
     'calendar.zeitumstellung':[dayEvent('Beginn der Sommerzeit',20)],
     'calendar.waste_collection_schedule_zaw_sr_straubing':[dayEvent('Biomüll',3),dayEvent('Restmüll',8),dayEvent('Papier',12),dayEvent('Gelbe Tonne',16),dayEvent('Biomüll',18)],
   };
-  const hass={language:'de',states:Object.fromEntries(Object.keys(fixtures).map(k=>[k,{attributes:{friendly_name:({'calendar.deutschland_by':'Feiertage Bayern','calendar.geburtstag':'Geburtstage','calendar.kalender':'Persönlicher Kalender','calendar.zeitumstellung':'Zeitumstellung','calendar.waste_collection_schedule_zaw_sr_straubing':'Müllabfuhr'})[k]},last_updated:'2026-12-30T00:00:00Z'}])),callWS:async req=>fixtures[req.entity_id]||[]};
+  const hass={language:'de',themes:{darkMode:true},states:Object.fromEntries(Object.keys(fixtures).map(k=>[k,{attributes:{friendly_name:({'calendar.deutschland_by':'Feiertage Bayern','calendar.geburtstag':'Geburtstage','calendar.kalender':'Persönlicher Kalender','calendar.zeitumstellung':'Zeitumstellung','calendar.waste_collection_schedule_zaw_sr_straubing':'Müllabfuhr'})[k]},last_updated:'2026-12-30T00:00:00Z'}])),callWS:async req=>fixtures[req.entity_id]||[]};
   const card=document.querySelector('#card'),editor=document.querySelector('#editor');
   let config={type:'custom:ha-calendar-hub-card',calendars:Object.keys(fixtures).map(entity=>({entity,enabled:true,agenda:true,timeline:true,scan_waste:true})),agenda_days:18,timeline_days:14,waste_days:60,max_events:5,image_size:107,background:'transparent',surface_style:'transparent'};
   function apply(){card.setConfig(config);card.hass=hass;editor.setConfig(config);editor.hass=hass;}
   editor.addEventListener('config-changed',evt=>{config=evt.detail.config;card.setConfig(config);card.hass=hass;});
   apply();
-  document.querySelector('#theme').onclick=()=>document.body.classList.toggle('light');
+  document.querySelector('#theme').onclick=()=>{
+    const isLight=document.body.classList.toggle('light');
+    hass.themes.darkMode=!isLight;
+    card.hass={...hass,themes:{...hass.themes}};
+    editor.hass={...hass,themes:{...hass.themes}};
+  };
 </script></body></html>

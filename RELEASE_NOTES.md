@@ -1,31 +1,29 @@
-# v0.1.0-alpha.16 — Complete light/dark themes and organized visual editor
+# v0.1.0-alpha.17 — Heating Topology appearance parity
 
 ## GitHub Desktop Summary
 
-Add complete light/dark palettes and reorganize visual configuration
+Align light/dark appearance with Heating Topology Card and keep opacity independent
 
 ## GitHub Desktop Description
 
-- Introduce Auto, Light, and Dark appearance modes with separate, contrast-aware palettes.
-- Keep existing custom Home Assistant dashboard styling unchanged in Auto mode.
-- Add glass, solid, transparent, and custom background surfaces with light/dark defaults.
-- Support optional custom text, secondary text, accent, and divider colors.
-- Split the visual editor into Calendar, Waste, Content, Layout, and Design tabs.
-- Make calendar and waste-type settings collapsible for easier navigation.
-- Expose typography, spacing, tile dimensions, and corner radii as bounded editor controls.
-- Preserve the original Room Temp & Humidity Card outer-border behavior in Auto mode.
-- Retain transparent animated timeline arrows and stable swipe/date selection.
-- Keep the installed version permanently visible in every editor tab.
-- Preserve existing calendar selections, waste graphics, and Lovelace YAML configuration.
-- Add comprehensive theme, migration, color-validation, and layout regression tests.
-- Pass 49 automated tests and offline Chromium light/dark/mobile/editor checks.
-- Update documentation, design previews, and release instructions.
+- Match the Heating Topology Card's Auto / Light / Dark theme selection and its theme-aware colors.
+- Follow `hass.themes.darkMode` in Auto mode and react to Home Assistant appearance changes.
+- Fix Alpha 16's implicit glass background: selecting Light or Dark no longer changes surface opacity.
+- Preserve the existing transparent background, Room Temp & Humidity outer frame and shadow by default.
+- Allow independent colors and opacities for agenda, waste collection and timeline surfaces.
+- Add optional shadow color, opacity, blur, spread and X/Y offset controls.
+- Keep user-selected explicit glass, solid and custom backgrounds available without automatic overrides.
+- Preserve all calendar entities, artwork, waste recognition and animated timeline arrows.
+- Retain click-to-select scrolling without resetting the strip.
+- Always display the installed version in every visual-editor tab.
+- Expand automated coverage to 55 tests and verify the modes in Chromium, including mobile layout.
+- Update offline demo, screenshots, documentation and release instructions.
 
-## Git Bash — create release after committing and pushing main
+## Git Bash — after pushing the main branch
 
 ```bash
-git tag -a v0.1.0-alpha.16 -m "HA Calendar Hub Card alpha.16"
-git push origin v0.1.0-alpha.16
+git tag -a v0.1.0-alpha.17 -m "HA Calendar Hub Card alpha.17"
+git push origin v0.1.0-alpha.17
 ```
 
-This repository is intended for use through a **custom HACS Dashboard repository**. No default HACS catalog submission is required. The v0.1.0-alpha.16 release has been tested offline; live verification in Home Assistant is still pending.
+This is a custom HACS Dashboard repository, not a submission to the default catalogue. Home Assistant live testing is pending.

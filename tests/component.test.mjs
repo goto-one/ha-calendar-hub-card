@@ -506,7 +506,7 @@ test('alpha.16 editor exposes five organized tabs, responsive layout and theme p
   assert.match(html,/data-theme="auto"/);
   assert.match(html,/data-theme="light"/);
   assert.match(html,/data-theme="dark"/);
-  assert.match(html,/data-version>v0\.1\.0-alpha\.16/);
+  assert.ok(html.includes(`data-version>v${projectVersion}`));
   editor._tab='layout';editor._render();
   for(const key of ['event_title_size','timeline_number_size','card_padding','waste_tile_min_width','agenda_gap'])
     assert.ok(editor.shadowRoot.innerHTML.includes(`data-path="${key}"`),key);
@@ -522,16 +522,17 @@ test('alpha.16 fixed modes provide scoped palette variables without changing Roo
   assert.match(html,/hub-auto/);
   assert.match(html,/--hub-background:rgba\(0, 0, 0, 0\)/);
   assert.match(html,/--hub-shadow:0 0 5px black/);
-  assert.ok(!html.includes('--hub-text:'),'No forced text variables in auto');
+  assert.match(html,/hub-light/);
+  assert.match(html,/--hub-text:#25313b/); // No hass yet: same light fallback as Topology.
   card.setConfig({theme_mode:'light'});
   html=card.shadowRoot.innerHTML;
   assert.match(html,/hub-light/);
-  assert.match(html,/--hub-text:#223047/);
-  assert.match(html,/--hub-background:rgba\(248, 250, 254, \.94\)/);
+  assert.match(html,/--hub-text:#25313b/);
+  assert.match(html,/--hub-background:rgba\(0, 0, 0, 0\)/);
   card.setConfig({theme_mode:'dark'});
   html=card.shadowRoot.innerHTML;
-  assert.match(html,/--hub-text:#edf2fb/);
-  assert.match(html,/--hub-palette-status-bg:rgba\(66, 185, 132, \.10\)/);
+  assert.match(html,/--hub-text:#e0e6eb/);
+  assert.match(html,/--hub-palette-status-bg:rgba\(130, 203, 161, \.09\)/);
 });
 
 test('alpha.16 sizing controls update CSS without resizing timeline gutters',()=>{
@@ -564,7 +565,49 @@ test('alpha.16 enabling custom colors starts with active light palette instead o
   editor.setConfig({theme_mode:'light',use_custom_colors:false});
   editor._updateField({dataset:{path:'use_custom_colors'},type:'checkbox',checked:true},false);
   assert.equal(editor._config.use_custom_colors,true);
-  assert.equal(editor._config.theme_text_color,'#223047');
-  assert.equal(editor._config.theme_accent_color,'#3578c9');
-  assert.equal(editor._config.theme_secondary_color,'#56677f');
+  assert.equal(editor._config.theme_text_color,'#25313b');
+  assert.equal(editor._config.theme_accent_color,'#2874ad');
+  assert.equal(editor._config.theme_secondary_color,'#5e6d79');
+});
+
+
+test('alpha.17 panels get independent surfaces without changing tile defaults',()=>{
+  const card=new C();
+  card.setConfig({theme_mode:'dark',surface_style:'transparent',
+    agenda_background_custom:true,agenda_background_color:'#987654',agenda_background_opacity:35,
+    waste_background_custom:true,waste_background_color:'#445566',waste_background_opacity:0,
+    timeline_background_custom:false});
+  let html=card.shadowRoot.innerHTML;
+  assert.match(html,/--hub-agenda-fill:rgba\(152, 118, 84, 0.35\)/);
+  assert.match(html,/--hub-waste-fill:rgba\(68, 85, 102, 0\)/);
+  assert.doesNotMatch(html,/--hub-timeline-fill:/);
+  assert.match(html,/--hub-background:rgba\(0, 0, 0, 0\)/);
+  const css=readFileSync(path.join(root,'src/styles/card.css'),'utf8');
+  for(const name of ['agenda','waste','timeline'])
+    assert.ok(css.includes(`var(--hub-${name}-fill`),name);
+});
+
+test('alpha.17 editor exposes all independent sections and shadow controls',()=>{
+  const editor=new E();
+  editor.setConfig({theme_mode:'dark',agenda_background_custom:true,
+    waste_background_custom:true,timeline_background_custom:true});
+  editor._tab='design'; editor._render(); const html=editor.shadowRoot.innerHTML;
+  for(const field of ['agenda_background_custom','waste_background_custom','timeline_background_custom',
+    'agenda_background_opacity','waste_background_opacity','timeline_background_opacity',
+    'shadow_color','shadow_opacity','shadow_blur','shadow_spread','shadow_x','shadow_y'])
+    assert.ok(html.includes(`data-path="${field}"`),field);
+  assert.ok(html.includes(`data-version>v${projectVersion}`));
+});
+
+test('alpha.17 auto mode uses light and dark styling and keeps shadow frame identical',()=>{
+  const card=new C(); card.setConfig({theme_mode:'auto',theme_surface:'auto',
+    background_opacity:0,border_width:0,border_radius:14,show_shadow:true});
+  card.hass={...hass,themes:{darkMode:true}};
+  const dark=card.shadowRoot.innerHTML;
+  assert.match(dark,/hub-dark hub-auto/); assert.match(dark,/--hub-shadow:0 0 5px black/);
+  assert.match(dark,/--hub-background:rgba\(0, 0, 0, 0\)/);
+  card.hass={...hass,themes:{darkMode:false}};
+  const light=card.shadowRoot.innerHTML;
+  assert.match(light,/hub-light hub-auto/); assert.match(light,/--hub-background:rgba\(0, 0, 0, 0\)/);
+  assert.match(light,/--hub-shadow:0 0 5px black/);
 });

@@ -325,8 +325,8 @@ class HaCalendarHubCard extends HTMLElement {
     const backgroundColor = appearance.background;
     const borderColor = rgba(c.border_color, c.border_opacity);
     const cardShadow = appearance.shadow;
-    // Palette variables are scoped to this ha-card. In auto mode without user
-    // overrides, HA theme variables are inherited unchanged (alpha.15 parity).
+    // Palette variables match Heating Topology's explicit light/dark shells.
+    // Independent surfaces and outer frame retain their own opacity settings.
     const themeVariables = appearance.fullPalette ? [
       `--hub-text:${appearance.text}`,
       `--hub-muted:${appearance.muted}`,
@@ -342,6 +342,11 @@ class HaCalendarHubCard extends HTMLElement {
       `--hub-palette-status-border:${appearance.palette.successBorder}`,
       `--hub-palette-success:${appearance.palette.success}`,
     ].join(';') + ';' : '';
+    const sectionSurfaceVariables = ['agenda', 'waste', 'timeline'].map(section => {
+      if (!c[`${section}_background_custom`]) return '';
+      const color = c[`${section}_background_color`] || appearance.palette.panel;
+      return `--hub-${section}-fill:${rgba(color, c[`${section}_background_opacity`])};`;
+    }).join('');
     const sizes = [
       ['--hub-padding-top', c.card_padding, 'px'],
       ['--hub-padding-x', Math.max(6, c.card_padding - 1), 'px'],
@@ -372,7 +377,7 @@ class HaCalendarHubCard extends HTMLElement {
     const slotSpacing = (visibleDays - 1) * 4;
     const navigationDays = Math.max(1, visibleDays - 1);
     const navigationSpacing = (navigationDays - 1) * 4;
-    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} hub-${appearance.forced ? appearance.preset : 'auto'} ${c.use_custom_colors ? 'hub-custom-colors' : ''} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="${themeVariables}${sizes};--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-day-slot-nav:calc((100% - ${navigationSpacing}px) / ${navigationDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
+    return `<style>${CARD_CSS}</style><ha-card class="${esc(c.background)} hub-${appearance.preset} ${appearance.forced ? '' : 'hub-auto'} ${c.use_custom_colors ? 'hub-custom-colors' : ''} tiles-${esc(c.surface_style)} agenda-${esc(c.agenda_density)} ${c.compact ? 'compact' : ''}" style="${themeVariables}${sectionSurfaceVariables}${sizes};--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px;--hub-day-slot:calc((100% - ${slotSpacing}px) / ${visibleDays});--hub-day-slot-nav:calc((100% - ${navigationSpacing}px) / ${navigationDays});--hub-waste-border-color:${wasteBorderColor};--hub-waste-border-width:${wasteBorderWidth}px;--hub-waste-border-radius:${c.waste_border_radius}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}${version}</ha-card>`;
   }
   _render() {
     if (!this.shadowRoot) return;

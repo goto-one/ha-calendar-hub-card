@@ -1,4 +1,4 @@
-# HA Calendar Hub Card — Konfiguration (Alpha 16)
+# HA Calendar Hub Card — Konfiguration (Alpha 17)
 
 Alle Optionen sind im **grafischen Editor** erreichbar. YAML ist nicht erforderlich.
 
@@ -14,31 +14,69 @@ Alle Optionen sind im **grafischen Editor** erreichbar. YAML ist nicht erforderl
 
 Die Bereiche werden auf- und zugeklappt. Damit sind die vielen optionalen Werte nicht ständig im Weg. Die Versionsnummer steht in der Kopfzeile des Editors und lässt sich nicht ausblenden. Die optionale Version in der *fertigen Karte* wird separat unter „Inhalte“ gesteuert.
 
-## Hell-/Dunkelmodus
+## Hell-/Dunkelmodus – wie bei Heating Topology Card
 
 ```yaml
-theme_mode: auto          # auto | light | dark
-theme_surface: auto       # auto | glass | solid | transparent | custom
-surface_style: transparent  # transparent | subtle | theme
+theme_mode: auto           # auto | light | dark
+theme_surface: auto        # auto | glass | solid | transparent | custom
+background_color: '#000000'
+background_opacity: 0      # 0–100 %, unabhängig von theme_mode
+surface_style: transparent
 ```
 
-- `auto`: verwendet die Home-Assistant-Theme-Farben und respektiert bestehende Einstellungen (`background_color` + `background_opacity`).
-- `light`: eigene helle Palette für Schrift, Linien, Akzent, Status, Oberfläche und Schatten.
-- `dark`: eigene dunkle Palette für dieselben Elemente.
-- `theme_surface: auto`: bei `theme_mode: auto` bleiben bisherige Hintergrundfarbe/-Deckkraft erhalten. Bei festem `light` oder `dark` wird ein gut lesbares, leicht transparentes Glas-Preset verwendet.
-- `glass`: leicht transparente helle/dunkle Fläche, `solid`: deckende Fläche, `transparent`: komplett transparent, `custom`: eigene Hintergrundfarbe und Deckkraft.
+- **Auto:** erkennt die HA-Einstellung über `hass.themes.darkMode`; die Card wechselt die helle/dunkle Palette bei einer tatsächlichen HA-Theme-Änderung.
+- **Hell/Dunkel:** wählen die jeweilige Farbpalette der Heating Topology Card für Haupt- und Zusatztext, Linien, Akzente und Statusfarben. **Sie ändern nie automatisch die Hintergrunddeckkraft.**
+- `theme_surface: auto`: nutzt für **alle drei Modi** die bestehenden Werte von `background_color` + `background_opacity`, ohne Glas-Preset.
+- `glass`, `solid`, `transparent`, `custom` bleiben als **ausdrücklich** wählbare Hintergrundvarianten vorhanden.
+- Das äußere Rahmen-/Schattenmodell folgt wie bisher der Room Temp & Humidity Card; seine Einstellungen bleiben ebenfalls unabhängig vom Modus.
 
-**Individuelle Farben** (optional):
+**Eigene Schriftfarben** lassen sich optional aktivieren:
 
 ```yaml
-use_custom_colors: false  # im Editor aktivieren
-theme_text_color: '#edf2fb'
-theme_secondary_color: '#b0bfd5'
-theme_accent_color: '#83baff'
+use_custom_colors: false
+theme_text_color: '#e0e6eb'
+theme_secondary_color: '#a6b0bb'
+theme_accent_color: '#629bce'
 theme_divider_color: '#8fa3c0'
 ```
 
-Beim Aktivieren im grafischen Editor werden die Eingabefelder zunächst mit der aktuell gewählten hellen oder dunklen Palette vorbelegt. Wenn du eigene Farben verwendest, gelten sie für beide festen Modi, bis du sie wieder änderst oder zurücksetzt.
+Die Aktivierung im Editor übernimmt als Anfangswerte die gerade ausgewählte Palette. Individuelle Kalender- und Müllartenfarben bleiben unverändert.
+
+### Innenflächen unabhängig anpassen
+
+Jeder Bereich übernimmt normalerweise den gemeinsamen `surface_style`. Soll eine Fläche bewusst abweichen, wird ihre **eigene** Gestaltung aktiviert:
+
+```yaml
+agenda_background_custom: true
+agenda_background_color: '#223344'
+agenda_background_opacity: 0      # 0 % = komplett transparent
+
+waste_background_custom: true
+waste_background_color: '#223344'
+waste_background_opacity: 25
+
+timeline_background_custom: true
+timeline_background_color: '#223344'
+timeline_background_opacity: 0
+```
+
+Leere individuelle Farben verwenden den zum gewählten Modus passenden hellen/dunklen Panel-Farbton. Aktivierte 0 % sind ausdrücklich transparent. Ohne aktivierten Override bleibt die bisherige gemeinsame Kachelgestaltung vollständig erhalten.
+
+### Außenschatten verfeinern
+
+Der bisherige `show_shadow: true`-Standard bleibt mit **`0 0 5px black`** exakt erhalten. Optional kann der Schatten wie in Heating Topology konfiguriert werden:
+
+```yaml
+show_shadow: true
+shadow_color: '#000000'
+shadow_opacity: 100
+shadow_blur: 5
+shadow_spread: 0
+shadow_x: 0
+shadow_y: 0
+```
+
+Im grafischen Editor sind dafür eigene Felder vorhanden; Kalender und Müllabfuhr werden beim Zurücksetzen des Designs nicht verändert.
 
 ## Abmessungen und Typografie
 
@@ -90,7 +128,7 @@ show_event_accents: false
 
 Die Sichtbarkeit des Tagesstreifens richtet sich nach der verfügbaren Kartenbreite. Mit aktiven Pfeilen werden bei üblicher Spaltenbreite sieben statt acht Tageskacheln nebeneinander angezeigt. Ein Klick auf später liegende Tage verändert die Scrollposition nicht. Eigene Kalenderfarben bleiben von den Theme-Paletten unabhängig.
 
-## Außenrahmen und Schatten (identisch zum Room-Card-Modell in Auto)
+## Außenrahmen und Schatten (wie Room Temp & Humidity Card in allen Modi)
 
 ```yaml
 background_color: '#000000'
@@ -102,4 +140,4 @@ border_radius: 14
 show_shadow: true
 ```
 
-Bei `theme_mode: auto` erhältst du weiterhin den bekannten Room-Card-Schatten `0 0 5px black` und eine unabhängige Rahmenstärke (Standard: 0px). Die expliziten Licht-/Dunkelmodi haben eigene, farblich abgestimmte Schatten. Die komplette Karte bleibt read-only; Kalenderereignisse werden nicht bearbeitet.
+In **allen** Farbmodi erhältst du bei den Standardwerten den bekannten Room-Card-Schatten `0 0 5px black` und eine unabhängige Rahmenstärke (Standard: 0px). Nur bei expliziter Anpassung gelten andere Schattenfarben oder -geometrien. Die komplette Karte bleibt read-only; Kalenderereignisse werden nicht bearbeitet.
