@@ -1,23 +1,15 @@
 # Changelog
 
-## v0.2.0
+## v0.3.0 – Simplified configuration (breaking cleanup)
 
-- Show as many complete square timeline days as the actual card width can hold; never require a manual visible-day setting.
-- Keep a readable minimum tile size and reserve navigation arrow gutters only when necessary.
-- Retain the total timeline range, swipe gestures, animated arrows, and stable selected-day scroll position.
-- Ignore the deprecated `timeline_visible_days` YAML key for backward compatibility.
-- Preserve current appearance and slim documentation; extend width/resizing regression coverage.
+- Replace the five-tab editor with four concise tabs: Calendars, Waste, Content and Design.
+- Fix the agenda's subtle date separator and balanced typography as the only layout; remove boxed date and density selectors.
+- Keep navigation arrows adaptive, remove their manual switch and the extra compact mode.
+- Remove footer-version and right-hand event-bar options; the editor always displays the installed version.
+- Remove obsolete per-pixel typography, shadow geometry and decorative border-mode controls.
+- Retain useful options for calendars, waste matching, section titles, event ranges, bin image scaling, Auto/Light/Dark, opacity, outer frame and section background colors.
+- Drop unsupported YAML keys instead of migrating them. Existing settings need not be preserved by this release.
+- Retain responsive square timeline tiles, stable date selection and six bundled transparent waste graphics.
+- Replace historical migration checks with focused regression tests and a Chromium smoke suite.
 
-## v0.1.0-beta.2
-
-- Simplify the visual editor with essential options shown by default and optional advanced controls.
-- Preserve every existing configuration key, theme behavior, date separator, calendar and waste feature.
-- Replace historical documentation and screenshot archives with a short, current user guide.
-- Remove obsolete QA utilities; retain automated regression and browser checks.
-
-## v0.1.0-beta.1
-
-- Introduce borderless agenda dates with a subtle vertical separator; optional classic boxed dates.
-- Use a compact Auto / Light / Dark dropdown in the visual editor.
-
-Earlier alpha release details are available in the repository's [GitHub Releases](https://github.com/goto-one/ha-calendar-hub-card/releases).
+Previous versions: [GitHub Releases](https://github.com/goto-one/ha-calendar-hub-card/releases).

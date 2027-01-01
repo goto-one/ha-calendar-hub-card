@@ -1,50 +1,43 @@
 # HA Calendar Hub Card
 
-A configurable Home Assistant dashboard card for **appointments**, **waste collection**, and a **swipeable day timeline**. No YAML is needed for setup.
+A configurable Home Assistant dashboard card for **appointments, waste collection and a swipeable day timeline**. Everything can be set up in the visual editor.
 
-## Appearance
+## Light and dark appearance
 
-| Dark mode | Light mode |
+| Dark | Light |
 | :---: | :---: |
-| ![Calendar Hub in dark mode](design/beta2-dark.png) | ![Calendar Hub in light mode](design/beta2-light.png) |
+| ![Dark calendar card](design/beta2-dark.png) | ![Light calendar card](design/beta2-light.png) |
 
-*Screenshots from the offline demo with sample events.* Choose **Auto**, **Light**, or **Dark** under **Design**. Auto follows Home Assistant; background transparency is configured separately.
+*Screenshots use sample events.* **Auto** follows Home Assistant's appearance. Light/Dark colors and card transparency are separate settings.
 
-## Install
+## Installation
 
-1. Open **HACS → Custom repositories** in Home Assistant.
+1. Open **HACS → Custom repositories**.
 2. Add `https://github.com/goto-one/ha-calendar-hub-card` with type **Dashboard**.
 3. Install **HA Calendar Hub Card** and reload your dashboard if requested.
-4. Add a new card, search for **HA Calendar Hub Card**, and configure it in the visual editor.
+4. Add **HA Calendar Hub Card** in the dashboard's visual card picker.
 
-The card is distributed through a **custom HACS repository**, not the default HACS catalog. Manual installation is possible using the release asset `ha-calendar-hub-card.js` as a dashboard resource.
+The card is offered as a **custom HACS repository**, not in the default catalog. For manual installation, add `ha-calendar-hub-card.js` from a GitHub Release as a dashboard resource.
 
 ## Configure
 
-| Editor tab | What to set |
+| Tab | Available settings |
 | --- | --- |
-| **Kalender** | Add any `calendar.*` entity and choose where its events appear. |
-| **Müll** | Select waste types, match event titles with keywords, choose built-in bins or your own images. |
-| **Inhalte** | Show or hide areas, change titles, set event counts and search ranges. |
-| **Layout** | Adjust row density, date style, timeline range, navigation arrows, and bin image scale. |
-| **Design** | Choose **Auto / Light / Dark**, transparency, tile appearance, outer shadow and radius. |
+| **Kalender** | Add/remove any `calendar.*` entity, configure its label, icon, color and event categories. |
+| **Müll** | Enable waste types, enter keywords, choose a bundled image, custom image or fallback icon. |
+| **Inhalte** | Visible sections, section titles, date ranges, number of events, waste details and bin image scale. |
+| **Design** | Auto/Light/Dark, transparency, inner tile appearance, outer frame and shadow. |
 
-Click **„Erweiterte Einstellungen anzeigen“** only when you need separate font sizes, custom per-section colors, border details, or shadow positioning. This switch changes **the editor view only**; it does not change saved YAML. The installed version is always visible in the editor header.
+The **advanced** view contains optional custom text colors, outer border settings and individual section backgrounds. No extra layout-mode switches are required. The installed version is always shown in the editor.
 
-Existing YAML configurations are supported. The old `timeline_visible_days` field is now ignored; the number of visible tiles is automatic. `timeline_days` still sets the total date range.
+The timeline automatically fits as many complete square day tiles as the card width allows. You can scroll or use the arrows to reach later days, then select a day without losing the scroll position.
 
-## First-use tips
+**Configuration change in v0.3.0:** obsolete switches and pixel-level customization keys are no longer supported. Unknown settings are dropped when the visual editor saves the card. Only the current options shown in the editor are supported.
 
-- Add your calendar entities first. Enable **Müll erkennen** for calendars containing waste collection events.
-- Under **Müll**, set keywords such as `bio`, `rest`, or `papier` and select the corresponding transparent waste-bin artwork.
-- The day strip automatically shows as many **complete, readable days** as the card width allows. Swipe, drag or use the arrows to see more. Selecting a day keeps the scroll position.
-- Under **Layout**, choose **Trennlinie** for a clean, unboxed date column; **Datumsfeld mit Rahmen** restores the original style.
-- Missing event data? Check that the calendar entity is available in Home Assistant and that its upcoming events can be queried.
-
-For German installation instructions see [INSTALLATION_DE.md](INSTALLATION_DE.md).
+See the [German installation guide](INSTALLATION_DE.md) for a brief walkthrough.
 
 ## Development
 
-Node.js 20+ is required for local builds. `npm run check` verifies syntax, creates the single self-contained JS file, and runs regression tests. `python3 tools/qa-browser-v0.2.0.py` runs optional Chromium UI checks (Playwright and Chromium required). The released JS embeds all six original PNG illustrations and CSS; users install **one** dashboard resource.
+Node.js 20+ required. Run `npm run check` to lint, build and run regression tests. An optional Chromium test is available using `python3 tools/qa-browser.py` (Playwright and Chromium required). The standalone JS bundle includes all styles and six transparent waste-bin illustrations.
 
-License: MIT. This community project is independent from Home Assistant and waste collection operators.
+MIT license. This is an independent community project.

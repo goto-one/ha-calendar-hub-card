@@ -10,151 +10,94 @@ const WASTE_PRESETS = [
 ];
 const DEFAULT_CONFIG = {
   type: 'custom:ha-calendar-hub-card',
-  title: '📅 Termine', show_title: true,
+  title: '📅 Termine',
+  show_title: true,
   agenda_title: '', waste_title: '', timeline_title: '',
   show_agenda_title: true, show_waste_title: true, show_timeline_title: true,
-  show_version: false,
-  // Optional right-hand color stripes on agenda entries. Icons retain their colors.
-  show_event_accents: false,
-  calendars: [],
-  waste_types: WASTE_PRESETS,
+  calendars: [], waste_types: WASTE_PRESETS,
   show_agenda: true, show_waste: true, show_timeline: true,
   agenda_days: 14, max_events: 5, timeline_days: 14,
-  timeline_show_arrows: true, agenda_density: 'balanced',
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
-  waste_show_in_agenda: false, hide_today_waste_after: '10:00',
+  hide_today_waste_after: '10:00',
   waste_show_image: true, waste_show_label: true,
   waste_show_countdown: true, waste_show_date: true,
   waste_image_scale: 100,
-  waste_border_mode: 'subtle',
-  waste_border_color: '#858b96',
-  waste_border_width: 1,
-  waste_border_radius: 13,
-  // Match goto-one/ha-room-temp-humidity-card v1.5.4 appearance defaults.
-  // A transparent fill and a 0 0 5px black shadow are intentionally
-  // independent of the actual border (0px by default in the reference card).
-  background_color: '#000000',
-  background_opacity: 0,
-  border_color: '#ffffff',
-  border_opacity: 100,
-  border_width: 0,
-  border_radius: 12,
-  show_shadow: true,
-  refresh_seconds: 60, compact: false, image_size: 90,
-  background: 'theme', surface_style: 'transparent', radius: 16,
-  show_today_status: true,
-  // Auto inherits Home Assistant's appearance and preserves alpha.15 YAML.
-  // Theme selection controls colors, never background opacity (Heating Topology).
-  theme_mode: 'auto', theme_surface: 'auto', use_custom_colors: false,
+  // Room Temp & Humidity Card frame: transparent fill, 0px border, 5px shadow.
+  background_color: '#000000', background_opacity: 0,
+  border_color: '#ffffff', border_opacity: 100,
+  border_width: 0, border_radius: 12, show_shadow: true,
+  // Heating Topology: color palette and outer/inner transparency are independent.
+  theme_mode: 'auto', surface_style: 'transparent', use_custom_colors: false,
   theme_text_color: '#e0e6eb', theme_secondary_color: '#a6b0bb',
   theme_accent_color: '#629bce', theme_divider_color: '#8fa3c0',
-  // Each panel inherits surface_style until its explicit override is enabled.
   agenda_background_custom: false, agenda_background_color: '', agenda_background_opacity: 0,
   waste_background_custom: false, waste_background_color: '', waste_background_opacity: 0,
   timeline_background_custom: false, timeline_background_color: '', timeline_background_opacity: 0,
-  // The Room Card default is still an unmodified 0 0 5px black shadow.
-  shadow_color: '#000000', shadow_opacity: 100, shadow_blur: 5,
-  shadow_spread: 0, shadow_x: 0, shadow_y: 0,
-  // Fine-grained layout settings; their defaults preserve alpha.15 exactly.
-  card_padding: 15, section_spacing: 11, agenda_gap: 5,
-  header_font_size: 19, section_font_size: 14,
-  event_title_size: 15, event_meta_size: 12.5,
-  agenda_date_size: 14, agenda_date_style: 'separator', timeline_number_size: 16,
-  timeline_weekday_size: 11.5, timeline_icon_size: 14,
-  waste_title_size: 12, waste_countdown_size: 12, waste_date_size: 10,
-  event_radius: 9, day_radius: 8, status_radius: 10,
-  waste_tile_min_width: 138,
 };
-function copy(x) { return JSON.parse(JSON.stringify(x)); }
+function copy(value) { return JSON.parse(JSON.stringify(value)); }
+function hex6(value, fallback) {
+  const color = safeColor(value, fallback);
+  return color.length === 4 ? '#' + color.slice(1).split('').map(digit => digit + digit).join('') : color;
+}
+
+// v0.3.0 is a deliberate configuration cleanup. Unknown/obsolete keys are
+// discarded, not migrated. A subsequent editor save writes only current keys.
 function normalizeConfig(raw) {
-  const c = { ...copy(DEFAULT_CONFIG), ...(raw || {}) };
-  c.calendars = Array.isArray(c.calendars) ? c.calendars.filter(x => x && typeof x.entity === 'string').map(x => ({ enabled: true, agenda: true, timeline: true, scan_waste: true, ...x })) : [];
-  c.waste_types = Array.isArray(c.waste_types) ? c.waste_types.map(x => ({ enabled: true, ...x })) : copy(WASTE_PRESETS);
-  for (const [k, min, max] of [['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60], ['waste_days', 1, 365], ['max_waste', 1, 30], ['refresh_seconds', 30, 3600], ['radius', 0, 40], ['image_size', 36, 180], ['waste_image_scale', 40, 200],
-  ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40]]) {
-    c[k] = Math.min(max, Math.max(min, Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
+  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const c = copy(DEFAULT_CONFIG);
+  for (const key of Object.keys(DEFAULT_CONFIG)) {
+    if (key !== 'calendars' && key !== 'waste_types' && key !== 'type' &&
+      Object.hasOwn(source, key)) c[key] = source[key];
   }
-  // All numeric inputs are clamped before they are interpolated into CSS.
+  c.title = String(c.title ?? '');
+  for (const key of ['agenda_title', 'waste_title', 'timeline_title'])
+    c[key] = String(c[key] ?? '');
+  for (const key of [
+    'show_title', 'show_agenda_title', 'show_waste_title', 'show_timeline_title',
+    'show_agenda', 'show_waste', 'show_timeline', 'waste_next_per_type',
+    'waste_show_image', 'waste_show_label', 'waste_show_countdown',
+    'waste_show_date', 'show_shadow', 'use_custom_colors',
+    'agenda_background_custom', 'waste_background_custom', 'timeline_background_custom',
+  ]) c[key] = c[key] === true;
+  c.calendars = Array.isArray(source.calendars)
+    ? source.calendars.filter(x => x && typeof x.entity === 'string' && x.entity.startsWith('calendar.'))
+      .map(x => ({
+        entity: x.entity, name: String(x.name || ''), icon: String(x.icon || ''),
+        color: safeColor(x.color, '#69a6da'),
+        enabled: x.enabled !== false, agenda: x.agenda !== false,
+        timeline: x.timeline !== false, scan_waste: x.scan_waste !== false,
+      }))
+    : [];
+  c.waste_types = Array.isArray(source.waste_types)
+    ? source.waste_types.filter(x => x && typeof x.id === 'string').map(x => ({
+        id: x.id, label: String(x.label || ''), patterns: String(x.patterns || ''),
+        image: String(x.image || ''), icon: String(x.icon || 'mdi:trash-can-outline'),
+        color: safeColor(x.color, '#87909b'), enabled: x.enabled !== false,
+      })) : copy(WASTE_PRESETS);
   for (const [key, min, max] of [
-    ['card_padding', 8, 24], ['section_spacing', 5, 24], ['agenda_gap', 2, 14],
-    ['header_font_size', 14, 26], ['section_font_size', 11, 20],
-    ['event_title_size', 12, 19], ['event_meta_size', 10, 16],
-    ['agenda_date_size', 12, 18], ['timeline_number_size', 13, 22],
-    ['timeline_weekday_size', 9, 15], ['timeline_icon_size', 10, 20],
-    ['waste_title_size', 10, 17], ['waste_countdown_size', 10, 18],
-    ['waste_date_size', 9, 15], ['event_radius', 0, 24],
-    ['day_radius', 0, 24], ['status_radius', 0, 24],
-    ['waste_tile_min_width', 105, 220],
-  ]) {
-    c[key] = clamp(Number.isFinite(Number(c[key])) ? Number(c[key]) : DEFAULT_CONFIG[key], min, max);
-  }
-  c.theme_mode = ['auto', 'light', 'dark'].includes(c.theme_mode) ? c.theme_mode : 'auto';
-  c.theme_surface = ['auto', 'glass', 'solid', 'transparent', 'custom'].includes(c.theme_surface)
-    ? c.theme_surface : 'auto';
-  c.use_custom_colors = c.use_custom_colors === true;
-  for (const section of ['agenda', 'waste', 'timeline']) {
-    c[`${section}_background_custom`] = c[`${section}_background_custom`] === true;
-    const color = c[`${section}_background_color`];
-    c[`${section}_background_color`] = typeof color === 'string' &&
-      /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color) ?
-      (color.length === 4 ? '#' + color.slice(1).split('').map(digit => digit + digit).join('') : color) : '';
-    const alpha = Number(c[`${section}_background_opacity`]);
-    c[`${section}_background_opacity`] = Number.isFinite(alpha) ? clamp(alpha, 0, 100) : 0;
-  }
-  for (const [key, min, max] of [
-    ['shadow_opacity', 0, 100], ['shadow_blur', 0, 40],
-    ['shadow_spread', -10, 20], ['shadow_x', -20, 20], ['shadow_y', -20, 20],
+    ['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60],
+    ['waste_days', 1, 365], ['max_waste', 1, 30],
+    ['waste_image_scale', 40, 200],
+    ['background_opacity', 0, 100], ['border_opacity', 0, 100],
+    ['border_width', 0, 8], ['border_radius', 0, 40],
+    ...['agenda', 'waste', 'timeline'].map(section => [`${section}_background_opacity`, 0, 100]),
   ]) {
     const value = Number(c[key]);
     c[key] = Number.isFinite(value) ? clamp(value, min, max) : DEFAULT_CONFIG[key];
   }
-  c.shadow_color = safeColor(c.shadow_color, DEFAULT_CONFIG.shadow_color);
-  for (const key of ['theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color']) {
-    // Explicit, hex-only colors protect the card's inline CSS from injection.
-    c[key] = safeColor(c[key], DEFAULT_CONFIG[key]);
+  c.background_color = hex6(c.background_color, DEFAULT_CONFIG.background_color);
+  c.border_color = hex6(c.border_color, DEFAULT_CONFIG.border_color);
+  c.theme_mode = ['auto', 'light', 'dark'].includes(c.theme_mode) ? c.theme_mode : 'auto';
+  c.surface_style = ['transparent', 'subtle', 'theme'].includes(c.surface_style)
+    ? c.surface_style : 'transparent';
+  for (const key of ['theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color'])
+    c[key] = hex6(c[key], DEFAULT_CONFIG[key]);
+  for (const section of ['agenda', 'waste', 'timeline']) {
+    const key = `${section}_background_color`;
+    c[key] = c[key] ? hex6(c[key], '') : '';
   }
-  // Obsolete from pre-0.2.0: the number of visible tiles is now measured.
-  // Accept older YAML, but never let this stale setting influence layout.
-  delete c.timeline_visible_days;
-  c.agenda_density = ['compact', 'balanced', 'comfortable'].includes(c.agenda_density)
-    ? c.agenda_density : 'balanced';
-  c.agenda_date_style = ['separator', 'boxed'].includes(c.agenda_date_style)
-    ? c.agenda_date_style : 'separator';
-  c.background = ['theme', 'transparent', 'gradient'].includes(c.background) ? c.background : 'theme';
-  c.surface_style = ['transparent', 'subtle', 'theme'].includes(c.surface_style) ? c.surface_style : 'transparent';
-  c.waste_border_mode = ['subtle', 'accent', 'custom', 'none'].includes(c.waste_border_mode)
-    ? c.waste_border_mode : 'subtle';
-  c.waste_border_color = safeColor(c.waste_border_color, DEFAULT_CONFIG.waste_border_color);
-  // Import the appearance model from Room Temp & Humidity Card (v1.5.4).
-  // Ignore the old guessed theme/accent border modes: they did not match the
-  // real Room card. Explicit modern keys always take precedence.
-  const appearance = (raw && typeof raw === 'object') ? raw : {};
-  const color6 = (value, fallback) => {
-    const color = String(value ?? '');
-    if (/^#[0-9a-f]{6}$/i.test(color)) return color;
-    if (/^#[0-9a-f]{3}$/i.test(color)) return '#' + color.slice(1).split('').map(digit => digit + digit).join('');
-    return fallback;
-  };
-  c.background_color = color6(c.background_color, DEFAULT_CONFIG.background_color);
-  c.border_color = color6(c.border_color, DEFAULT_CONFIG.border_color);
-  c.shadow_color = color6(c.shadow_color, DEFAULT_CONFIG.shadow_color);
-  for (const [key, minimum, maximum] of [
-    ['background_opacity', 0, 100], ['border_opacity', 0, 100],
-    ['border_width', 0, 8], ['border_radius', 0, 40],
-  ]) {
-    // Existing Calendar Hub configurations used 'radius' until alpha.6.
-    const source = key === 'border_radius' && !Object.hasOwn(appearance, key)
-      && Object.hasOwn(appearance, 'radius') ? appearance.radius : c[key];
-    c[key] = Number.isFinite(Number(source))
-      ? Math.round(clamp(Number(source), minimum, maximum))
-      : DEFAULT_CONFIG[key];
-  }
-  c.show_shadow = typeof appearance.show_shadow === 'boolean'
-    ? appearance.show_shadow
-    : appearance.card_shadow_mode === 'none' ? false : true;
-  // Do not write old appearance fields back into the dashboard on the next
-  // editor save. Non-appearance settings and calendar assignments stay intact.
-  for (const key of ['card_border_mode','card_border_color','card_border_width','card_shadow_mode']) delete c[key];
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(c.hide_today_waste_after)))
+    c.hide_today_waste_after = DEFAULT_CONFIG.hide_today_waste_after;
   return c;
 }
 const htmlentities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -177,7 +120,7 @@ const TIMELINE_MAX_DAY_PX = 60;
 const TIMELINE_GAP_PX = 4;
 const TIMELINE_INNER_PADDING_PX = 2;
 const TIMELINE_NAV_GUTTERS_PX = 68; // 2 * 30px buttons + 2 * 4px gaps.
-function calculateTimelineLayout(containerWidth, totalDays, allowArrows = true) {
+function calculateTimelineLayout(containerWidth, totalDays) {
   const width = Number(containerWidth);
   if (!Number.isFinite(width) || width <= 0) return null;
   const total = Math.max(1, Math.floor(Number(totalDays) || 1));
@@ -188,7 +131,7 @@ function calculateTimelineLayout(containerWidth, totalDays, allowArrows = true) 
   const needsScroll = total > capacity(width);
   // On extremely narrow cards the gutters would leave less than one viable
   // day cell. In that case keep the swipe strip, without stealing its width.
-  const hasNavigation = Boolean(allowArrows) && needsScroll &&
+  const hasNavigation = needsScroll &&
     width >= TIMELINE_NAV_GUTTERS_PX + TIMELINE_MIN_DAY_PX + TIMELINE_INNER_PADDING_PX;
   const viewport = Math.max(0, width - (hasNavigation ? TIMELINE_NAV_GUTTERS_PX : 0));
   const visibleDays = Math.min(total, capacity(viewport));
@@ -320,7 +263,7 @@ function nextWasteEvents(events, config, now) {
 function getAgendaEvents(events, config, now, selectedKey = '') {
   const anchor = selectedKey ? dateFromKey(selectedKey) : midnight(now);
   const limit = selectedKey ? addDays(anchor, 1) : addDays(anchor, config.agenda_days);
-  return events.filter(e => e.calendar?.agenda !== false && (e.kind !== 'waste' || config.waste_show_in_agenda))
+  return events.filter(e => e.calendar?.agenda !== false && e.kind !== 'waste')
     .filter(e => e.end > anchor && e.start < limit && (!selectedKey || matchesEventDay(e, anchor)))
     .slice(0, config.max_events);
 }

@@ -1,13 +1,80 @@
-# QA - v0.2.0
+# v0.3.0 - QA
 
-- `npm run check`: **65/65** Node regression tests passed (including 3 new responsive timeline tests).
-- `python3 tools/qa-browser-v0.2.0.py`: Chromium desktop checks passed at card widths **280, 320, 360, 390, 450, 470, 540, 750 and 1000 px**, each with **3, 7, 14 and 60** total timeline days (**36 layouts**).
-- No clipped day tile, non-square cell or sub-44px touch target in the tested desktop and mobile layouts.
-- Example: **450px card -> 7 full visible days** with arrows; **540px -> 8**. The number adjusts automatically as the dashboard column changes size.
-- Legacy YAML `timeline_visible_days` ignored in runtime and removed from the visual editor. `timeline_days` remains configurable.
-- Navigation gutters appear only when necessary; no gutters when every day fits or arrows are disabled.
-- Selecting a later day retains the same timeline DOM node and scroll offset.
-- Dark/Light appearance, original waste images, and Room Card-style border/shadow remain unchanged; existing theme and appearance tests passed.
-- The version is always visible in every editor tab.
+- Automated regression tests: **45/45 passed** (`npm run check`).
+- Chromium: four-tab editor, explicit dark/light palette, transparent background, five responsive card widths, scrolling/selection, advanced-mode behavior and JS error check passed.
+- Removal of legacy settings is intentional; no compatibility or migrations.
+- Live Home Assistant test: pending.
 
-**Limit:** These tests ran in automated Node/Chromium environments, not in the user's live Home Assistant dashboard.
+```json
+{
+  "version": "v0.3.0",
+  "tabs": [
+    "calendars",
+    "waste",
+    "display",
+    "design"
+  ],
+  "visible_content_controls": 1,
+  "theme_dropdown": 3,
+  "theme_light": {
+    "className": "hub-light   tiles-transparent",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "rgb(0, 0, 0) 0px 0px 5px 0px"
+  },
+  "theme_dark": {
+    "className": "hub-dark   tiles-transparent",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "rgb(0, 0, 0) 0px 0px 5px 0px"
+  },
+  "responsive_widths": {
+    "320": {
+      "dayWidth": 52.5,
+      "visibleCapacity": 3,
+      "hasNav": true,
+      "stripWidth": 224,
+      "scrollWidth": 789
+    },
+    "390": {
+      "dayWidth": 55.1875,
+      "visibleCapacity": 4,
+      "hasNav": true,
+      "stripWidth": 294,
+      "scrollWidth": 827
+    },
+    "450": {
+      "dayWidth": 46.84375,
+      "visibleCapacity": 6,
+      "hasNav": true,
+      "stripWidth": 354,
+      "scrollWidth": 710
+    },
+    "540": {
+      "dayWidth": 51.75,
+      "visibleCapacity": 7,
+      "hasNav": true,
+      "stripWidth": 444,
+      "scrollWidth": 779
+    },
+    "750": {
+      "dayWidth": 47.703125,
+      "visibleCapacity": 13,
+      "hasNav": false,
+      "stripWidth": 722,
+      "scrollWidth": 722
+    }
+  },
+  "date_selection_preserves_scroll": {
+    "before": 204,
+    "after": 204,
+    "selected": "2027-01-11",
+    "day": "2027-01-11",
+    "sameNode": true
+  },
+  "advanced_editor": {
+    "enabled": true,
+    "hasFrameWidth": true,
+    "unchanged": true
+  },
+  "page_errors": []
+}
+```

@@ -60,15 +60,6 @@ ha-card.hub-light.tiles-subtle, ha-card.hub-dark.tiles-subtle {
   --hub-inner-bg: var(--hub-subtle-inner);
 }
 
-/* Keep the optional Calendar Hub gradient without changing the Room-style
- * appearance of normal (theme/transparent) cards. */
-ha-card.gradient {
-  background:
-    radial-gradient(circle at 0% 0%,rgba(24,178,180,.14),transparent 42%),
-    radial-gradient(circle at 100% 100%,rgba(105,96,226,.11),transparent 36%),
-    var(--hub-background,transparent);
-}
-
 ha-card.tiles-transparent {
   --hub-tile-bg: transparent;
   --hub-inner-bg: transparent;
@@ -214,7 +205,7 @@ ha-card.tiles-theme {
 }
 
 /* A short separator replaces the nested date border. It deliberately does
- * not touch the event row edges, even in compact and comfortable layouts. */
+ * not touch the event row edges, even on narrow dashboard layouts. */
 .event-date::after {
   content: '';
   position: absolute;
@@ -228,15 +219,6 @@ ha-card.tiles-theme {
   opacity: .7;
   pointer-events: none;
 }
-
-/* The original framed date remains available in Layout for comparison. */
-.agenda-date-boxed .event-date {
-  border: 1px solid var(--divider-color,rgba(130,150,180,.10));
-  border-radius: 7px;
-  background: var(--hub-inner-bg,transparent);
-  padding: 2px 1px;
-}
-.agenda-date-boxed .event-date::after { display: none; }
 
 .event-date .weekday {
   font-size: 11px;
@@ -283,32 +265,6 @@ ha-card.tiles-theme {
   line-height: 1.2;
   margin-top: 2px;
   color: var(--secondary-text-color,#9ba5b6);
-}
-
-/* The density options remain independent of waste and timeline sizing. */
-.agenda-compact .event-line { min-height: 44px; padding-block: 2px; gap: 7px; }
-.agenda-compact .event-date { width: 42px; min-width: 42px; height: 38px; }
-.agenda-compact .event-date .weekday { font-size: 10px; }
-.agenda-compact .event-date .number { font-size: calc(var(--hub-agenda-date-size,14px) * .929); }
-.agenda-compact .event-symbol { width: 21px; }
-.agenda-compact .event-symbol ha-icon { --mdc-icon-size: 19px; }
-.agenda-compact .event-name { font-size: calc(var(--hub-event-title-size,15px) * .867); }
-.agenda-compact .event-meta { font-size: calc(var(--hub-event-meta-size,12.5px) * .84); }
-.agenda-comfortable .event-line { min-height: 60px; padding-block: 4px; gap: 10px; }
-.agenda-comfortable .event-date { width: 53px; min-width: 53px; height: 50px; }
-.agenda-comfortable .event-symbol { width: 25px; }
-.agenda-comfortable .event-symbol ha-icon { --mdc-icon-size: 23px; }
-.agenda-comfortable .event-name { font-size: calc(var(--hub-event-title-size,15px) * 1.067); }
-.agenda-comfortable .event-meta { font-size: calc(var(--hub-event-meta-size,12.5px) * 1.04); margin-top: 3px; }
-
-.event-accent {
-  position: absolute;
-  right: 0;
-  top: 8px;
-  bottom: 8px;
-  border-radius: 3px;
-  width: 3px;
-  background: var(--event-color);
 }
 
 .empty {
@@ -619,32 +575,6 @@ ha-card.tiles-theme {
   font-size: 11px;
   cursor: pointer;
 }
-
-.footer {
-  font-size: 10px;
-  color: var(--secondary-text-color,#9ba5b6);
-  opacity: .7;
-  text-align: right;
-  margin-top: 5px;
-}
-
-ha-card.compact {
-  padding: 10px;
-}
-
-.compact .event-line {
-  min-height: 43px;
-}
-
-.compact .event-date {
-  min-width: 45px;
-}
-
-.compact .waste-tile {
-  min-width: max(100px, calc(var(--hub-waste-width,138px) - 24px));
-  flex-basis: max(100px, calc(var(--hub-waste-width,138px) - 24px));
-}
-
 
 @media (max-width:420px) {
   ha-card {
