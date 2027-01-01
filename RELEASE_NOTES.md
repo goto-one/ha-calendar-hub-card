@@ -1,29 +1,29 @@
-# v0.1.0-alpha.17 — Heating Topology appearance parity
+# HA Calendar Hub Card v0.1.0-beta.1 — first beta
 
 ## GitHub Desktop Summary
 
-Align light/dark appearance with Heating Topology Card and keep opacity independent
+Refine agenda date separators and simplify theme mode selection for first beta
 
 ## GitHub Desktop Description
 
-- Match the Heating Topology Card's Auto / Light / Dark theme selection and its theme-aware colors.
-- Follow `hass.themes.darkMode` in Auto mode and react to Home Assistant appearance changes.
-- Fix Alpha 16's implicit glass background: selecting Light or Dark no longer changes surface opacity.
-- Preserve the existing transparent background, Room Temp & Humidity outer frame and shadow by default.
-- Allow independent colors and opacities for agenda, waste collection and timeline surfaces.
-- Add optional shadow color, opacity, blur, spread and X/Y offset controls.
-- Keep user-selected explicit glass, solid and custom backgrounds available without automatic overrides.
-- Preserve all calendar entities, artwork, waste recognition and animated timeline arrows.
-- Retain click-to-select scrolling without resetting the strip.
-- Always display the installed version in every visual-editor tab.
-- Expand automated coverage to 55 tests and verify the modes in Chromium, including mobile layout.
-- Update offline demo, screenshots, documentation and release instructions.
+- Publish the first beta of HA Calendar Hub Card.
+- Replace the large Auto/Light/Dark appearance buttons with a compact native dropdown.
+- Retain the Heating Topology Card theme behavior and independent background opacity.
+- Replace nested date boxes with subtle vertical dividers in agenda rows by default.
+- Add a visual layout setting to switch between the new divider and classic framed dates.
+- Preserve current agenda dimensions, typography and event icons.
+- Keep the verified Room Temp & Humidity Card frame and shadow styling unchanged.
+- Preserve calendar, waste collection, images, timeline swipe navigation and stable day selection.
+- Keep the installed version permanently visible in every visual-editor tab.
+- Maintain backward compatibility with existing Lovelace YAML; no migration required.
+- Pass all 59 Node regression tests and compiled-bundle Chromium desktop/mobile/editor checks.
+- Refresh English and German documentation, comparison screenshots and release instructions.
 
 ## Git Bash — after pushing the main branch
 
 ```bash
-git tag -a v0.1.0-alpha.17 -m "HA Calendar Hub Card alpha.17"
-git push origin v0.1.0-alpha.17
+git tag -a v0.1.0-beta.1 -m "HA Calendar Hub Card beta.1"
+git push origin v0.1.0-beta.1
 ```
 
-This is a custom HACS Dashboard repository, not a submission to the default catalogue. Home Assistant live testing is pending.
+Distribution: user-added HACS Dashboard repository, no standard-catalog submission. Real Home Assistant beta verification is pending.

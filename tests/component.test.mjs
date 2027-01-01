@@ -503,9 +503,10 @@ test('alpha.16 editor exposes five organized tabs, responsive layout and theme p
   const html=editor.shadowRoot.innerHTML;
   for(const key of ['theme_surface','use_custom_colors'])
     assert.ok(html.includes(key),`Missing ${key} editor setting`);
-  assert.match(html,/data-theme="auto"/);
-  assert.match(html,/data-theme="light"/);
-  assert.match(html,/data-theme="dark"/);
+  assert.match(html,/<select data-path="theme_mode">/);
+  for (const id of ['auto','light','dark'])
+    assert.match(html, new RegExp(`<option value="${id}"`));
+  assert.doesNotMatch(html, /data-theme="/);
   assert.ok(html.includes(`data-version>v${projectVersion}`));
   editor._tab='layout';editor._render();
   for(const key of ['event_title_size','timeline_number_size','card_padding','waste_tile_min_width','agenda_gap'])
@@ -610,4 +611,44 @@ test('alpha.17 auto mode uses light and dark styling and keeps shadow frame iden
   const light=card.shadowRoot.innerHTML;
   assert.match(light,/hub-light hub-auto/); assert.match(light,/--hub-background:rgba\(0, 0, 0, 0\)/);
   assert.match(light,/--hub-shadow:0 0 5px black/);
+});
+
+
+test('beta.1 displays a compact theme dropdown with the selected mode and permanent editor version', () => {
+  const editor = new E();
+  editor.setConfig({ theme_mode: 'dark', show_version: false });
+  editor._tab = 'design'; editor._render();
+  const markup = editor.shadowRoot.innerHTML;
+  assert.match(markup, /<select data-path="theme_mode">/);
+  assert.match(markup, /<option value="dark" selected>Dunkel<\/option>/);
+  assert.doesNotMatch(markup, /theme-choice|data-theme="/);
+  assert.match(markup, new RegExp(`data-version>v${projectVersion.replace(/\./g, '\\.')}`));
+  assert.match(markup, /data-path="theme_surface"/);
+});
+
+test('beta.1 renders a subtle date separator by default without a nested date border', () => {
+  const card = new C();
+  card.setConfig({agenda_density:'balanced', background:'transparent'});
+  let html = card.shadowRoot.innerHTML;
+  assert.match(html, /agenda-date-separator/);
+  assert.match(html, /\.event-date\s*\{[^}]*background:\s*transparent;[^}]*border:\s*0;/);
+  assert.match(html, /\.event-date::after\s*\{[^}]*height:\s*28px;/);
+  assert.match(html, /\.agenda-date-boxed \.event-date::after\s*\{ display:\s*none;/);
+  card.setConfig({agenda_date_style:'boxed'});
+  html = card.shadowRoot.innerHTML;
+  assert.match(html, /agenda-date-boxed/);
+  assert.match(html, /\.agenda-date-boxed \.event-date\s*\{[^}]*border:\s*1px solid/);
+  card.setConfig({agenda_date_style:'unknown'});
+  assert.match(card.shadowRoot.innerHTML, /agenda-date-separator/);
+});
+
+test('beta.1 editor offers both date styles and keeps existing agenda settings', () => {
+  const editor = new E();
+  editor.setConfig({agenda_date_style:'boxed', agenda_density:'comfortable'});
+  editor._tab = 'layout'; editor._render();
+  const html = editor.shadowRoot.innerHTML;
+  assert.match(html, /<select data-path="agenda_date_style">/);
+  assert.match(html, /<option value="boxed" selected>/);
+  assert.match(html, /data-path="agenda_density"/);
+  assert.ok(html.includes(`data-version>v${projectVersion}`));
 });

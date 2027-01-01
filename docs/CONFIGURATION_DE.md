@@ -78,6 +78,19 @@ shadow_y: 0
 
 Im grafischen Editor sind dafür eigene Felder vorhanden; Kalender und Müllabfuhr werden beim Zurücksetzen des Designs nicht verändert.
 
+## Datumsdarstellung in der Terminliste (neu in beta.1)
+
+```yaml
+agenda_date_style: separator   # separator | boxed
+```
+
+Im grafischen Editor unter **Layout → Terminzeilen → Datumsdarstellung**:
+
+- `separator` (Standard): Datum und Wochentag ohne eigenen Kasten; kurze vertikale Trennlinie zum Ereignis.
+- `boxed`: Originaldarstellung mit einem gerahmten Datumsfeld, wie vor der Beta.
+
+Diese Einstellung ändert weder Zeilenhöhe noch Schriftgröße oder die farbigen Ereignisicons. Der **Theme-Modus** befindet sich kompakt als Dropdown unter **Design → Darstellungsmodus**; `auto` folgt weiterhin `hass.themes.darkMode`.
+
 ## Abmessungen und Typografie
 
 | Einstellung | Standard | Werte | Wirkung |

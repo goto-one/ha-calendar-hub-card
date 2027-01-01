@@ -244,3 +244,11 @@ test('alpha.17 optional shadow geometry is independent of palette', () => {
   assert.equal(light.shadow,dark.shadow);
   assert.match(light.shadow,/2px 3px 14px 1px rgba\(51, 68, 85, 0.3\)/);
 });
+
+
+test('beta.1 preserves user configurations and validates agenda date style', () => {
+  const existing = A.normalizeConfig({agenda_density:'balanced', timeline_visible_days:8});
+  assert.equal(existing.agenda_date_style, 'separator');
+  assert.equal(A.normalizeConfig({agenda_date_style:'boxed'}).agenda_date_style, 'boxed');
+  assert.equal(A.normalizeConfig({agenda_date_style:'<script>'}).agenda_date_style, 'separator');
+});

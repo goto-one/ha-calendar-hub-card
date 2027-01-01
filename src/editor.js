@@ -91,10 +91,6 @@ class HaCalendarHubEditor extends HTMLElement {
   _onClick(event) {
     const button = event.target.closest('button'); if (!button) return;
     if (button.dataset.tab) { this._tab = button.dataset.tab; this._render(); return; }
-    if (button.dataset.theme) {
-      this._config.theme_mode = button.dataset.theme;
-      this._fire(); this._render(); return;
-    }
     if (button.dataset.action === 'reset-theme') {
       for (const key of ['theme_mode', 'theme_surface', 'use_custom_colors',
         'theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color',
@@ -107,7 +103,7 @@ class HaCalendarHubEditor extends HTMLElement {
       this._fire(); this._render(); return;
     }
     if (button.dataset.action === 'reset-layout') {
-      for (const key of ['card_padding', 'section_spacing', 'agenda_gap',
+      for (const key of ['card_padding', 'section_spacing', 'agenda_gap', 'agenda_date_style',
         'header_font_size', 'section_font_size', 'event_title_size', 'event_meta_size',
         'agenda_date_size', 'timeline_number_size', 'timeline_weekday_size',
         'timeline_icon_size', 'waste_title_size', 'waste_countdown_size',
@@ -327,6 +323,8 @@ class HaCalendarHubEditor extends HTMLElement {
       ${this._group('layout-agenda', 'Terminzeilen', 'Textgrößen · Datumsfeld · Dichte', `
         ${this._select('agenda_density', 'Zeilenhöhe / Grundlayout', [
           ['compact','Kompakt'], ['balanced','Ausgewogen (Standard)'], ['comfortable','Großzügig']])}
+        ${this._select('agenda_date_style', 'Datumsdarstellung', [
+          ['separator','Ohne Rahmen · vertikale Trennlinie'], ['boxed','Datumsfeld mit Rahmen (bisher)']])}
         ${this._num('event_title_size', 'Termintitel (px)', 12, 19, 0.5)}
         ${this._num('event_meta_size', 'Zusatzzeile (px)', 10, 16, 0.5)}
         ${this._num('agenda_date_size', 'Datumszahl (px)', 12, 18, 0.5)}
@@ -356,14 +354,11 @@ class HaCalendarHubEditor extends HTMLElement {
   }
   _designPanel() {
     const c = this._config;
-    const themeButton = (id, icon, name, subtitle) => `<button type="button" class="theme-choice ${c.theme_mode === id ? 'active' : ''}"
-      data-theme="${id}" aria-pressed="${c.theme_mode === id}"><span class="theme-emoji">${icon}</span>
-      <strong>${name}</strong><small>${subtitle}</small></button>`;
-    const themeSelector = `<div class="theme-choices">
-      ${themeButton('auto','◐','Auto','Folgt HA-Modus')}
-      ${themeButton('light','☀','Hell','Helle Palette')}
-      ${themeButton('dark','☾','Dunkel','Dunkle Palette')}
-    </div>`;
+    const themeSelector = this._select('theme_mode', 'Farbschema', [
+      ['auto', 'Automatisch (Home Assistant)'],
+      ['light', 'Hell'],
+      ['dark', 'Dunkel'],
+    ]);
     return `<div class="panel"><div class="intro"><div class="title">Farben und Theme</div>
       <div class="hint">Hell-/Dunkelfarben wie bei Heating Topology: Farbmodus und Deckkraft bleiben getrennt.</div></div>
       ${this._group('design-mode', 'Darstellungsmodus', 'Auto · Hell · Dunkel', `
@@ -373,8 +368,6 @@ class HaCalendarHubEditor extends HTMLElement {
           ['auto','Wie eingestellte Hintergrundfarbe / Deckkraft'],
           ['glass','Leicht transparentes Glas'], ['solid','Deckender Kartenhintergrund'],
           ['transparent','Vollständig transparent'], ['custom','Eigene Farbe und Deckkraft']])}
-        <div class="theme-swatch" aria-label="Vorschau der Farbpaletten"><div class="swatch-light"><strong>Hell</strong><span>Text · Linien · Akzent</span><i></i></div>
-        <div class="swatch-dark"><strong>Dunkel</strong><span>Text · Linien · Akzent</span><i></i></div></div>
         <div class="hint">Keine automatische Deckfläche: 0 % Deckkraft bleibt auch in Hell/Dunkel vollständig transparent. Glas/Deckend sind ausdrücklich wählbare Alternativen.</div>
       `)}
       ${this._group('design-colors', 'Individuelle Akzent- und Textfarben', 'Optional – Standardpaletten bleiben als Ausgangspunkt', `

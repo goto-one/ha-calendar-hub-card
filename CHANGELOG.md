@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.0-beta.1 — First beta: compact theme dropdown and calmer agenda dates (2027-01-01)
+
+- Replace large appearance choice buttons with an ordinary Auto / Light / Dark dropdown, matching the Heating Topology Card editor style. Preserve its HA-driven theme behavior and independent opacity.
+- Display weekday and date without a nested border by default; add a short vertical divider before the event icon for a calmer agenda.
+- Add `agenda_date_style: separator | boxed` with an editor dropdown to restore the previous framed date appearance when desired.
+- Keep existing 52px balanced rows, day numbers, text, waste graphics, horizontal swipe navigation, scroll stability and Room-card-compatible shadow/border behavior.
+- Keep the installed version visible on all five editor tabs, independent of the dashboard footer setting.
+- Pass 59 automated Node tests and targeted offline Chromium checks of both date styles, theme dropdown changes, light/dark palettes, editor live preview, scrolling, compact/comfortable rows and mobile layout.
+- Existing YAML remains valid; no required configuration changes. Home Assistant live validation of beta.1 is still pending.
+
+
 ## v0.1.0-alpha.17 — Align light/dark behavior with Heating Topology Card v0.7.3
 
 - Auto follows the actual Home Assistant `hass.themes.darkMode` value, matching Heating Topology. Light and Dark use color tokens aligned with its two palettes.

@@ -59,7 +59,7 @@ const DEFAULT_CONFIG = {
   card_padding: 15, section_spacing: 11, agenda_gap: 5,
   header_font_size: 19, section_font_size: 14,
   event_title_size: 15, event_meta_size: 12.5,
-  agenda_date_size: 14, timeline_number_size: 16,
+  agenda_date_size: 14, agenda_date_style: 'separator', timeline_number_size: 16,
   timeline_weekday_size: 11.5, timeline_icon_size: 14,
   waste_title_size: 12, waste_countdown_size: 12, waste_date_size: 10,
   event_radius: 9, day_radius: 8, status_radius: 10,
@@ -116,6 +116,8 @@ function normalizeConfig(raw) {
   c.timeline_visible_days = Math.round(c.timeline_visible_days);
   c.agenda_density = ['compact', 'balanced', 'comfortable'].includes(c.agenda_density)
     ? c.agenda_density : 'balanced';
+  c.agenda_date_style = ['separator', 'boxed'].includes(c.agenda_date_style)
+    ? c.agenda_date_style : 'separator';
   c.background = ['theme', 'transparent', 'gradient'].includes(c.background) ? c.background : 'theme';
   c.surface_style = ['transparent', 'subtle', 'theme'].includes(c.surface_style) ? c.surface_style : 'transparent';
   c.waste_border_mode = ['subtle', 'accent', 'custom', 'none'].includes(c.waste_border_mode)

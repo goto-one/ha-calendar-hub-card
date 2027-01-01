@@ -2,13 +2,20 @@
 
 A configurable Home Assistant dashboard card that combines **upcoming events**, **graphic waste collection countdowns**, and a **scrollable day timeline**. All configuration can be done in a visual Lovelace editor.
 
-![HA Calendar Hub alpha.17 in Auto + Dark mode on a transparent dashboard](design/alpha17-auto-dark-transparent.png)
+![HA Calendar Hub v0.1.0-beta.1: borderless agenda dates with subtle separators](design/beta1-agenda-separator.png)
 
-[Auto + Light](design/alpha17-auto-light-transparent.png) · [Auto + Dark](design/alpha17-auto-dark-transparent.png) · [Separate inner surfaces](design/alpha17-independent-surfaces.png) · [Visual appearance editor](design/alpha17-editor-appearance.png) · [Layout settings](design/alpha16-editor-layout.png) · [Collapsible waste settings](design/alpha16-editor-waste.png) · [Mobile light theme](design/alpha16-mobile-light.png) · [Original bin assets](design/waste-transparency-QA-v2.jpg)
+[Compare date styles](design/beta1-before-after.png) · [Theme dropdown](design/beta1-editor-theme-dropdown.png) · [Agenda layout settings](design/beta1-editor-agenda-layout.png) · [Auto + Light](design/alpha17-auto-light-transparent.png) · [Auto + Dark](design/alpha17-auto-dark-transparent.png) · [Separate inner surfaces](design/alpha17-independent-surfaces.png) · [Layout settings](design/alpha16-editor-layout.png) · [Collapsible waste settings](design/alpha16-editor-waste.png) · [Mobile light theme](design/alpha16-mobile-light.png) · [Original bin assets](design/waste-transparency-QA-v2.jpg)
 
 > Screenshots show the **actual compiled card in its offline demo**, using sample events. They are not captures of a live Home Assistant instance.
 
-> **Status: v0.1.0-alpha.17.** The user confirmed the Room Temp & Humidity Card frame styling in alpha.7 and the in-flow scrolling arrow behavior in later Home Assistant screenshots. Alpha.17 corrects the light/dark behavior to match Heating Topology Card v0.7.3. **55 Node tests and Chromium Auto/Light/Dark, transparency, panel, editor, mobile and navigation checks passed; live verification of alpha.17 is still pending.**
+> **Status: v0.1.0-beta.1 — first public beta.** Retains the confirmed Room Temp & Humidity Card frame, Heating Topology-inspired Auto/Light/Dark palette logic and scroll-stable timeline. The beta introduces a compact visual-editor dropdown and a calmer date presentation. **59 automated tests and offline Chromium desktop/mobile/editor regression checks passed. Live validation of this beta in Home Assistant is pending.**
+
+## New in beta.1 — quiet agenda dates and compact appearance editor
+
+- **Less visual clutter:** The agenda date is no longer enclosed in a second frame. A restrained 1px separator (28px tall) divides weekday/date from the event icon and text. Row height, typography and color-coding stay unchanged.
+- **Optional classic style:** In **Layout → Terminzeilen → Datumsdarstellung**, choose *Ohne Rahmen · vertikale Trennlinie* (default) or *Datumsfeld mit Rahmen (bisher)*. YAML: `agenda_date_style: separator` or `boxed`.
+- **Compact theme mode:** Replace the three big Auto/Light/Dark buttons with a native dropdown in **Design → Darstellungsmodus**. The Home Assistant-driven automatic mode and independently configured transparency, colors, borders and shadows keep their existing behavior.
+- **Compatible release:** All existing calendar and waste configuration keys remain valid; no migration is required. The installed version stays in the editor header on every tab.
 
 ## New in alpha.17 — Heating Topology Card appearance behavior
 
@@ -35,7 +42,7 @@ surface_style: transparent      # transparent | subtle | theme
 
 ## What is included?
 
-- **Balanced agenda typography:** The default keeps 52px rows, with 49px-wide date fields, 14px regular-weight, slightly muted tabular dates, 11px weekdays, readable 15px titles and 12.5px detail text. Choose Compact (44px), Balanced (52px, default) or Comfortable (60px) from the graphical editor.
+- **Balanced agenda typography:** The default keeps 52px rows, with 49px-wide borderless date areas and a thin vertical separator by default, 14px regular-weight, slightly muted tabular dates, 11px weekdays, readable 15px titles and 12.5px detail text. Choose Compact (44px), Balanced (52px, default) or Comfortable (60px) from the graphical editor.
 - **Agenda:** Combine any number of `calendar.*` entities; sort upcoming entries chronologically; show all-day and timed events, birthdays and holiday icons, and a real today/no-events status. Right-hand colored event strips are **off by default** and can be re-enabled in the visual editor without losing the colored event icons.
 - **Waste collection:** Recognize configurable event-title patterns in any selected calendar; display the next pickup of each waste category in chronological order with relative countdown and date. The time after which today's pickup disappears is configurable.
 - **Original artwork:** Six freshly generated coordinated waste images with genuine-alpha transparent PNG files: bio, residual, paper, yellow bin, yellow bag and glass. Each shows a suitable pictogram on the front and is optimized for themed dashboards. The images are embedded in the build, so no additional resource setup is required.
@@ -64,7 +71,7 @@ Arrows occupy dedicated 30px side gutters *inside the card*, never overlaying ca
 ## Installation — custom HACS repository
 
 1. Create/publish the GitHub repository `goto-one/ha-calendar-hub-card` with the files in this ZIP.
-2. Push a release tag, such as `v0.1.0-alpha.17`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
+2. Push a release tag, such as `v0.1.0-beta.1`; the GitHub Actions workflow runs tests, builds the distributable and publishes **`ha-calendar-hub-card.js`** as a release asset.
 3. In Home Assistant, open **HACS → Custom repositories** (the menu is usually at the upper right).
 4. Add `https://github.com/goto-one/ha-calendar-hub-card`, category **Dashboard**.
 5. Find **HA Calendar Hub Card**, install and reload your browser (or reload Home Assistant resources if prompted).

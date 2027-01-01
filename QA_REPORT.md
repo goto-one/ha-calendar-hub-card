@@ -1,37 +1,31 @@
-# QA Report — HA Calendar Hub Card v0.1.0-alpha.17
+# QA Report — HA Calendar Hub Card v0.1.0-beta.1
 
-**Status:** Source lint, HACS build, 55/55 Node regression tests and offline Chromium checks passed. Live Home Assistant verification pending.
+**Status:** Source lint, HACS bundle build and 59/59 Node tests passed. Offline Chromium tests also passed. Live Home Assistant beta verification is pending.
 
-## Reference
+## Changes covered
 
-Actual source of `ha-heating-topology-card` v0.7.3 (`src/card.js`, `src/styles/card.css` and `src/configuration/appearance.js`) was compared. Calendar Hub now uses the same dark-mode detection from `hass.themes.darkMode` and separates palette selection from independent background opacity.
+- Compact Auto/Light/Dark native select in the graphical Design editor.
+- `agenda_date_style: separator` as new default: date has no border, no fill, short 1px x 28px divider; 52px balanced row is unchanged.
+- `agenda_date_style: boxed` restores the previous date frame and hides the divider.
+- Existing opacity, shadow, calendar, waste, navigation and editor-version behavior remains unchanged.
 
 ## Automated checks
 
-`npm run check`: **55 tests passed, zero failures**; `node --check` on all modules; bundled `ha-calendar-hub-card.js` rebuilt successfully with six embedded original PNG assets.
+```bash
+npm run check
+python3 tools/qa-browser-beta1.py
+```
 
-## Browser QA
+`npm run check` validates JavaScript syntax, rebuilds two identical standalone JS artifacts with six embedded original PNGs, and runs all **59 Node tests** without failures.
 
-Run `python3 tools/qa-browser-alpha17.py` to reproduce the following local Chromium assertions:
+## Chromium regression tests
 
-- **Auto dark → light:** real `hass.themes.darkMode` switch selects dark foreground `#e0e6eb` and light `#25313b`, while the outer surface remains `rgba(0,0,0,0)` and shadow stays `0 0 5px black`.
-- **Forced dark:** explicit selection overrides a light host dashboard while keeping the surface transparent.
-- **Independent panels:** agenda `rgba(0,159,128,.25)`, waste `rgba(171,85,0,0)` and timeline `rgba(40,116,173,.65)` are applied separately without changing the outer card opacity.
-- **Editor:** new advanced section and shadow settings visible in Design; installed version always visible; theme controls work.
-- **Navigation:** selecting a later date leaves the exact same timeline element in place with unchanged horizontal scroll position.
-- **Mobile:** 390px viewport renders without page-level horizontal overflow.
-- No JavaScript exceptions observed during the verification.
+- Default separator: real computed CSS border `0px`, transparent date background, `1px` wide `28px` high divider, balanced row stays `52px`.
+- Legacy framed option: real date border `1px`, divider hidden, row height stays `52px`.
+- Theme dropdown: exactly one native select with Auto, Hell and Dunkel; changed selection applies live and preserves transparency.
+- Editor: date style can be switched in Layout, version `v0.1.0-beta.1` stays visible in all tabs.
+- Navigation: selecting a later date preserves the original timeline DOM and horizontal scroll offset.
+- Compact/comfortable mode: separator remains borderless; mobile layout has no horizontal page overflow.
+- No JavaScript exceptions observed during testing.
 
-## Screenshots
-
-- `design/alpha17-auto-dark-transparent.png`: Auto + dark HA theme on a custom purple background.
-- `design/alpha17-auto-light-transparent.png`: Auto + light HA theme on a pale background.
-- `design/alpha17-independent-surfaces.png`: explicit independent backgrounds.
-- `design/alpha17-editor-appearance.png`: graphical Design editor.
-- `design/alpha17-mobile.png`: mobile card rendering.
-
-## Compatibility
-
-- No migration is required for Alpha 15/16 installations; calendars and waste configuration are retained.
-- Explicit `glass`/`solid` backgrounds remain selectable, but no longer implicitly follow a manual Light/Dark selection.
-- Existing Room Temp & Humidity outer-frame CSS geometry, transparent animated arrows, date typography, waste PNGs and editor version visibility are unchanged.
+Screenshots are in `design/beta1-*.png`. Tests were run in a locally compiled Chromium browser on sample data, not in a live Home Assistant dashboard.
