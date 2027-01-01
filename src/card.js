@@ -36,7 +36,7 @@ class HaCalendarHubCard extends HTMLElement {
   }
   set hass(value) {
     if (!value) return;
-    const previousLocale = localeFromHass(this._hass);
+    const previousLocale = localeFromHass(this._hass, this._config);
     const previousThemeSignature = this._lastThemeSignature;
     this._hass = value;
     this._lastThemeSignature = themeSignature(value);
@@ -50,7 +50,7 @@ class HaCalendarHubCard extends HTMLElement {
     // Calendar state updates can happen at irregular times. Never invalidate
     // the previous results or rebuild the DOM just because HA supplied a new
     // hass object. Refresh the data while keeping existing content visible.
-    if (previousLocale !== localeFromHass(value) || previousThemeSignature !== this._lastThemeSignature) this._render();
+    if (previousLocale !== localeFromHass(value, this._config) || previousThemeSignature !== this._lastThemeSignature) this._render();
     const stale = Date.now() - this._lastLoad > 20_000;
     this._requestEvents(calendarChanged && stale);
   }
@@ -101,14 +101,14 @@ class HaCalendarHubCard extends HTMLElement {
   _eventLine(event, now, locale) {
     const date = event.start < now && event.end > now ? now : event.start;
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date).replace('.', '');
-    const when = event.allDay ? (locale.startsWith('de') ? 'Ganztägig' : 'All day') : new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(event.start);
+    const when = event.allDay ? t(locale, 'Ganztägig') : new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(event.start);
     const icon = getCalendarIcon(event), color = getCalendarColor(event);
     return `<div class="event-line" style="--event-color:${color}"><div class="event-date"><div class="weekday">${esc(weekday)}</div><div class="number">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(date))}</div></div><div class="event-symbol"><ha-icon icon="${esc(icon)}"></ha-icon></div><div class="event-body"><div class="event-name">${esc(event.title)}</div><div class="event-meta">${esc(when)}${event.location ? ' · ' + esc(event.location) : ''}</div></div></div>`;
   }
   _renderTodayStatus(now, locale) {
     if (!this._config.show_today_status) return '';
     const todayHas = this._events.some(e => e.calendar?.agenda !== false && e.kind !== 'waste' && matchesEventDay(e, now));
-    const statusMsg = todayHas ? (locale.startsWith('de') ? 'Heute stehen Termine an' : 'Events scheduled for today') : (locale.startsWith('de') ? 'Heute stehen keine Termine an' : 'No events scheduled today');
+    const statusMsg = todayHas ? t(locale, 'Heute stehen Termine an') : t(locale, 'Heute stehen keine Termine an');
     const statusIcon = todayHas ? 'mdi:calendar-clock' : 'mdi:calendar-check-outline';
     return (this._hasLoaded || !this._loading) ? `<div class="status ${todayHas ? 'has-today' : ''}"><ha-icon icon="${statusIcon}"></ha-icon><div><b>${statusMsg}</b><span class="muted hint">${esc(new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long' }).format(now))}</span></div></div>` : '';
   }
@@ -116,13 +116,13 @@ class HaCalendarHubCard extends HTMLElement {
     if (!this._config.show_agenda) return '';
     const selected = this._selectedDate;
     const allAgenda = getAgendaEvents(this._events, this._config, now, selected);
-    const automaticTitle = selected ? (locale.startsWith('de') ? 'Termine am ausgewählten Tag' : 'Selected day') : (locale.startsWith('de') ? 'Anstehende Termine' : 'Upcoming events');
+    const automaticTitle = selected ? t(locale, 'Termine am ausgewählten Tag') : t(locale, 'Anstehende Termine');
     const titleText = String(this._config.agenda_title || '').trim() || automaticTitle;
     const title = this._config.show_agenda_title ? `<strong class="section-title"><ha-icon icon="mdi:calendar-text-outline"></ha-icon>${esc(titleText)}</strong>` : '';
     // The reset action must remain accessible even if all section headings are hidden.
-    const reset = selected ? '<button type="button" data-reset style="border:0;background:transparent;color:var(--primary-color,#61a8eb);font-size:11px;cursor:pointer">' + (locale.startsWith('de') ? 'Alle anzeigen' : 'Show all') + '</button>' : '';
+    const reset = selected ? '<button type="button" data-reset style="border:0;background:transparent;color:var(--primary-color,#61a8eb);font-size:11px;cursor:pointer">' + t(locale, 'Alle anzeigen') + '</button>' : '';
     const section = title || reset ? `<div class="section-head">${title}${reset}</div>` : '';
-    const entries = allAgenda.length ? allAgenda.map(e => this._eventLine(e, now, locale)).join('') : `<div class="empty">${selected ? (locale.startsWith('de') ? 'An diesem Tag stehen keine Termine an.' : 'No events on this day.') : (locale.startsWith('de') ? 'Keine anstehenden Termine im gewählten Zeitraum.' : 'No upcoming events in the selected range.')}</div>`;
+    const entries = allAgenda.length ? allAgenda.map(e => this._eventLine(e, now, locale)).join('') : `<div class="empty">${selected ? t(locale, 'An diesem Tag stehen keine Termine an.') : t(locale, 'Keine anstehenden Termine im gewählten Zeitraum.')}</div>`;
     return `${section}<div class="agenda">${entries}</div>`;
   }
   _wasteTile(event, now, locale) {
@@ -130,23 +130,23 @@ class HaCalendarHubCard extends HTMLElement {
     const image = resolveWasteImage(type);
     const fallback = getBuiltinFallback(type);
     const icon = esc(type.icon || 'mdi:trash-can-outline');
-    const picture = image ? `<img alt="${esc(type.label)}" src="${esc(image)}" data-fallback="${esc(image === fallback ? '' : fallback)}" data-icon="${esc(type.icon || 'mdi:trash-can-outline')}" loading="lazy">` : `<ha-icon icon="${icon}"></ha-icon>`;
+    const picture = image ? `<img alt="${esc(localizeWasteLabel(type, locale))}" src="${esc(image)}" data-fallback="${esc(image === fallback ? '' : fallback)}" data-icon="${esc(type.icon || 'mdi:trash-can-outline')}" loading="lazy">` : `<ha-icon icon="${icon}"></ha-icon>`;
     const dayText = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' }).format(event.start);
     const conf = this._config;
     const imageHtml = conf.waste_show_image ? `<div class="waste-pic">${picture}</div>` : '';
-    const nameHtml = conf.waste_show_label ? `<div class="waste-name">${esc(type.label || event.title)}</div>` : '';
+    const nameHtml = conf.waste_show_label ? `<div class="waste-name">${esc(localizeWasteLabel(type, locale) || event.title)}</div>` : '';
     const countdownHtml = conf.waste_show_countdown ? `<div class="waste-when">${esc(formatDaysUntil(event.start, now, locale))}</div>` : '';
     const dateHtml = conf.waste_show_date ? `<div class="waste-date">${esc(dayText)}</div>` : '';
-    const details = [type.label || event.title, formatDaysUntil(event.start, now, locale), dayText].join(', ');
+    const details = [localizeWasteLabel(type, locale) || event.title, formatDaysUntil(event.start, now, locale), dayText].join(', ');
     const onlyImage = conf.waste_show_image && !conf.waste_show_label && !conf.waste_show_countdown && !conf.waste_show_date;
     return `<div class="waste-tile ${onlyImage ? 'only-image' : ''}" role="group" aria-label="${esc(details)}" style="--waste-color:${safeColor(type.color)}">${imageHtml}${nameHtml}${countdownHtml}${dateHtml}</div>`;
   }
   _renderWaste(now, locale) {
     if (!this._config.show_waste) return '';
     const rows = nextWasteEvents(this._events, this._config, now);
-    const title = String(this._config.waste_title || '').trim() || (locale.startsWith('de') ? 'Müllabfuhr' : 'Waste collection');
+    const title = String(this._config.waste_title || '').trim() || t(locale, 'Müllabfuhr');
     const heading = this._config.show_waste_title ? `<div class="section-head"><strong class="section-title"><ha-icon icon="mdi:recycle"></ha-icon>${esc(title)}</strong></div>` : '';
-    return `<div class="divider"></div>${heading}${rows.length ? `<div class="waste-row">${rows.map(event => this._wasteTile(event, now, locale)).join('')}</div>` : `<div class="empty">${locale.startsWith('de') ? 'Keine Abholung im Suchzeitraum gefunden.' : 'No pickup found within the search range.'}</div>`}`;
+    return `<div class="divider"></div>${heading}${rows.length ? `<div class="waste-row">${rows.map(event => this._wasteTile(event, now, locale)).join('')}</div>` : `<div class="empty">${esc(t(locale, 'Keine Abholung im Suchzeitraum gefunden.'))}</div>`}`;
   }
   // Selecting a date must never recreate the horizontal scroller: replacing a
   // focused button or a scroll-snap container can move the strip back to day 1.
@@ -157,7 +157,7 @@ class HaCalendarHubCard extends HTMLElement {
     const dayButtons = this.shadowRoot.querySelectorAll('button[data-day]');
     if (!dayButtons.length) { this._render(); return; }
     const now = new Date();
-    const locale = localeFromHass(this._hass);
+    const locale = localeFromHass(this._hass, this._config);
     if (agendaContainer) {
       agendaContainer.innerHTML = this._renderAgenda(now, locale);
     }
@@ -186,19 +186,19 @@ class HaCalendarHubCard extends HTMLElement {
       const extra = distinct.length > 2 ? `<span class="extra">+${distinct.length - 1}</span>` : '';
       const label = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: 'long' }).format(day);
       const tooltip = [label, ...events.map(e => e.title)].join(' — ');
-      return `<button type="button" class="day ${isToday ? 'today' : ''} ${this._selectedDate === key ? 'selected' : ''}" data-day="${key}" aria-pressed="${this._selectedDate === key}" aria-label="${esc(label)}, ${events.length} ${locale.startsWith('de') ? 'Termine' : 'events'}" title="${esc(tooltip)}"><span class="day-week">${esc(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', ''))}</span><span class="day-num">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit' }).format(day))}</span><span class="day-icons">${icons || '<span class="extra">–</span>'}${extra}</span></button>`;
+      return `<button type="button" class="day ${isToday ? 'today' : ''} ${this._selectedDate === key ? 'selected' : ''}" data-day="${key}" aria-pressed="${this._selectedDate === key}" aria-label="${esc(label)}, ${events.length} ${esc(t(locale, 'Termine'))}" title="${esc(tooltip)}"><span class="day-week">${esc(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day).replace('.', ''))}</span><span class="day-num">${esc(new Intl.DateTimeFormat(locale, { day: '2-digit' }).format(day))}</span><span class="day-icons">${icons || '<span class="extra">–</span>'}${extra}</span></button>`;
     });
-    const title = String(this._config.timeline_title || '').trim() || (locale.startsWith('de') ? 'Kalenderübersicht' : 'Calendar timeline');
+    const title = String(this._config.timeline_title || '').trim() || t(locale, 'Kalenderübersicht');
     const heading = this._config.show_timeline_title ? `<div class="section-head timeline-head"><strong class="section-title"><ha-icon icon="mdi:calendar-range"></ha-icon>${esc(title)}</strong></div>` : '';
-    const previousLabel = locale.startsWith('de') ? 'Frühere Tage anzeigen' : 'Show earlier days';
-    const nextLabel = locale.startsWith('de') ? 'Weitere Tage anzeigen' : 'Show later days';
+    const previousLabel = t(locale, 'Frühere Tage anzeigen');
+    const nextLabel = t(locale, 'Weitere Tage anzeigen');
     // Navigation has its own side gutters. Hidden direction buttons keep their
     // slots so the visible days never shift sideways as arrows appear/disappear.
     // Without overflow, the scroller uses the whole width.
     const leftNav = `<div class="timeline-nav-slot timeline-nav-prev"><button type="button" class="timeline-arrow timeline-arrow-left" data-timeline-nav="-1" aria-label="${previousLabel}" title="${previousLabel}" aria-hidden="true" disabled tabindex="-1"><ha-icon icon="mdi:chevron-left"></ha-icon></button></div>`;
     const rightNav = `<div class="timeline-nav-slot timeline-nav-next"><button type="button" class="timeline-arrow timeline-arrow-right" data-timeline-nav="1" aria-label="${nextLabel}" title="${nextLabel}" aria-hidden="true" disabled tabindex="-1"><ha-icon icon="mdi:chevron-right"></ha-icon></button></div>`;
     // Overflow and actual tile count are calculated after measuring the card.
-    return `<div class="divider"></div>${heading}<div class="timeline-wrap with-navigation">${leftNav}<div class="timeline" tabindex="0" role="region" aria-label="${locale.startsWith('de') ? 'Kalendertage horizontal wischen oder mit der Maus ziehen' : 'Swipe calendar days or drag with the mouse'}">${items.join('')}</div>${rightNav}</div>`;
+    return `<div class="divider"></div>${heading}<div class="timeline-wrap with-navigation">${leftNav}<div class="timeline" tabindex="0" role="region" aria-label="${esc(t(locale, 'Kalendertage horizontal wischen oder mit der Maus ziehen'))}">${items.join('')}</div>${rightNav}</div>`;
   }
   _updateTimelineNavigation(recalculateLayout = false) {
     const timeline = this.shadowRoot.querySelector('.timeline');
@@ -311,7 +311,7 @@ class HaCalendarHubCard extends HTMLElement {
   _buildHtml(now, locale) {
     const c = this._config;
     const calendarSelected = c.calendars.some(x => x.enabled !== false);
-    const waitMsg = !calendarSelected ? (locale.startsWith('de') ? 'Bitte im grafischen Editor einen Kalender hinzufügen.' : 'Please add a calendar in the visual editor.') : this._loading && !this._hasLoaded ? (locale.startsWith('de') ? 'Lade Kalenderereignisse …' : 'Loading calendar events …') : '';
+    const waitMsg = !calendarSelected ? t(locale, 'Bitte im grafischen Editor einen Kalender hinzufügen.') : this._loading && !this._hasLoaded ? t(locale, 'Lade Kalenderereignisse …') : '';
     const effectiveImageSize = Math.round(90 * c.waste_image_scale / 100);
     // Identical color/opacity model and shadow geometry to the Room Temp &
     // Humidity Card v1.5.4. The shadow is the normal visual perimeter;
@@ -342,12 +342,13 @@ class HaCalendarHubCard extends HTMLElement {
       const color = c[`${section}_background_color`] || appearance.palette.panel;
       return `--hub-${section}-fill:${rgba(color, c[`${section}_background_opacity`])};`;
     }).join('');
-    const header = c.show_title && String(c.title || '').trim() ? `<div class="header"><h2>${esc(c.title)}</h2></div>` : '';
-    return `<style>${CARD_CSS}</style><ha-card class="hub-${appearance.preset} ${appearance.forced ? '' : 'hub-auto'} ${c.use_custom_colors ? 'hub-custom-colors' : ''} tiles-${esc(c.surface_style)}" style="${themeVariables}${sectionSurfaceVariables}--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderTodayStatus(now, locale)}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(locale.startsWith('de') ? 'Kalender konnten nicht geladen werden' : 'calendars could not be loaded')}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}</ha-card>`;
+    const headerTitle = c.title === DEFAULT_CONFIG.title ? `📅 ${t(locale, 'Termine')}` : c.title;
+    const header = c.show_title && String(headerTitle || '').trim() ? `<div class="header"><h2>${esc(headerTitle)}</h2></div>` : '';
+    return `<style>${CARD_CSS}</style><ha-card class="hub-${appearance.preset} ${appearance.forced ? '' : 'hub-auto'} ${c.use_custom_colors ? 'hub-custom-colors' : ''} tiles-${esc(c.surface_style)}" style="${themeVariables}${sectionSurfaceVariables}--hub-background:${backgroundColor};--hub-border-color:${borderColor};--hub-border-width:${c.border_width}px;--hub-radius:${c.border_radius}px;--hub-shadow:${cardShadow};--img-size:${effectiveImageSize}px">${header}${waitMsg ? `<div class="load">${esc(waitMsg)}</div>` : ''}${this._renderTodayStatus(now, locale)}${c.show_agenda ? `<div class="agenda-content">${this._renderAgenda(now, locale)}</div>` : ''}${this._renderWaste(now, locale)}${this._renderTimeline(now, locale)}${this._errors.length ? `<div class="warning"><ha-icon icon="mdi:alert-outline"></ha-icon> ${esc(this._errors.length)} ${esc(t(locale, 'Kalender konnten nicht geladen werden'))}. <span title="${esc(this._errors.join('\n'))}">${esc(this._errors[0])}</span></div>` : ''}</ha-card>`;
   }
   _render() {
     if (!this.shadowRoot) return;
-    const html = this._buildHtml(new Date(), localeFromHass(this._hass));
+    const html = this._buildHtml(new Date(), localeFromHass(this._hass, this._config));
     // Rendering must not jump the horizontal strips back to day one.
     const oldTimeline = this.shadowRoot.querySelector('.timeline');
     const timelineOffset = oldTimeline ? oldTimeline.scrollLeft : this._timelineScrollLeft;

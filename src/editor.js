@@ -53,9 +53,10 @@ class HaCalendarHubEditor extends HTMLElement {
   }
   set hass(value) {
     const priorTheme = themeSignature(this._hass);
+    const previousLanguage = localeFromHass(this._hass, this._config);
     this._hass = value;
     const sig = Object.keys(value?.states || {}).filter(x => x.startsWith('calendar.')).sort().join('|');
-    if (sig !== this._entitySignature || priorTheme !== themeSignature(value)) {
+    if (sig !== this._entitySignature || priorTheme !== themeSignature(value) || previousLanguage !== localeFromHass(value, this._config)) {
       this._entitySignature = sig; this._render();
     }
   }
@@ -112,7 +113,7 @@ class HaCalendarHubEditor extends HTMLElement {
       const name = this._hass?.states?.[entity]?.attributes?.friendly_name || entity;
       if (!this._config.calendars.some(c => c.entity === entity)) this._config.calendars.push({ entity, name, enabled: true, agenda: true, timeline: true, scan_waste: true, icon: '', color: '#69a6da' });
     } else if (action === 'delete-calendar') this._config.calendars.splice(Number(button.dataset.index), 1);
-    else if (action === 'add-waste') this._config.waste_types.push({ id: `custom-${Date.now()}`, label: 'Neue Abfallart', patterns: '', image: '', icon: 'mdi:trash-can-outline', color: '#8d96a6', enabled: true });
+    else if (action === 'add-waste') this._config.waste_types.push({ id: `custom-${Date.now()}`, label: t(localeFromHass(this._hass, this._config), 'Neue Abfallart'), patterns: '', image: '', icon: 'mdi:trash-can-outline', color: '#8d96a6', enabled: true });
     else if (action === 'delete-waste') this._config.waste_types.splice(Number(button.dataset.index), 1);
     else return;
     this._fire(); this._render();
@@ -137,11 +138,11 @@ class HaCalendarHubEditor extends HTMLElement {
     if (!file || !wasteType) return;
 
     if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) {
-      alert('Bitte PNG, JPG oder WebP wählen.');
+      alert(t(localeFromHass(this._hass, this._config), 'Bitte PNG, JPG oder WebP wählen.'));
       return;
     }
     if (file.size > CUSTOM_IMAGE_MAX_BYTES) {
-      alert('Bild ist größer als 8 MB.');
+      alert(t(localeFromHass(this._hass, this._config), 'Bild ist größer als 8 MB.'));
       return;
     }
 
@@ -152,7 +153,7 @@ class HaCalendarHubEditor extends HTMLElement {
         image = await new Promise((resolve, reject) => {
           const element = new Image();
           element.onload = () => resolve(element);
-          element.onerror = () => reject(new Error('Bilddatei konnte nicht geladen werden'));
+          element.onerror = () => reject(new Error(t(localeFromHass(this._hass, this._config), 'Bilddatei konnte nicht geladen werden')));
           element.src = blobUrl;
         });
       } finally {
@@ -180,7 +181,7 @@ class HaCalendarHubEditor extends HTMLElement {
       this._fire();
       this._render();
     } catch (error) {
-      alert(`Bild konnte nicht übernommen werden: ${error?.message || error}`);
+      alert(`${t(localeFromHass(this._hass, this._config), 'Bild konnte nicht übernommen werden:')} ${error?.message || error}`);
     }
   }
   _calendarPanel() {
@@ -217,10 +218,10 @@ class HaCalendarHubEditor extends HTMLElement {
       const mode = value.startsWith('builtin:') ? 'builtin' : value === '' ? 'icon' : 'custom';
       const selected = value.startsWith('builtin:') ? value.slice(8) : 'bio';
       const source = resolveWasteImage(w); const stored = value.startsWith('data:');
-      const body = `<div class="row">${source ? `<img class="wimg" src="${esc(source)}" alt="${esc(w.label)}">` : `<ha-icon class="wico" icon="${esc(w.icon || 'mdi:trash-can-outline')}"></ha-icon>`}
+      const body = `<div class="row">${source ? `<img class="wimg" src="${esc(source)}" alt="${esc(localizeWasteLabel(w, localeFromHass(this._hass, this._config)))}">` : `<ha-icon class="wico" icon="${esc(w.icon || 'mdi:trash-can-outline')}"></ha-icon>`}
         <label class="check"><input type="checkbox" data-path="waste_types.${i}.enabled" ${w.enabled !== false ? 'checked' : ''}> Aktiv</label>
         <button class="ghost danger push-right" data-action="delete-waste" data-index="${i}" title="Abfallart entfernen">✕ Entfernen</button></div>
-        <div class="cols"><div class="field"><label>Bezeichnung</label><input data-path="waste_types.${i}.label" value="${esc(w.label || '')}"></div>
+        <div class="cols"><div class="field"><label>Bezeichnung</label><input data-path="waste_types.${i}.label" value="${esc(localizeWasteLabel(w, localeFromHass(this._hass, this._config)))}"></div>
           <div class="field"><label>Suchbegriffe (Komma-getrennt)</label><input data-path="waste_types.${i}.patterns" value="${esc(w.patterns || '')}"></div></div>
         <div class="cols"><div class="field"><label>Bildquelle</label><select data-waste-mode="${i}">
           <option value="builtin" ${mode === 'builtin' ? 'selected' : ''}>Mitgeliefertes Bild</option>
@@ -235,7 +236,7 @@ class HaCalendarHubEditor extends HTMLElement {
           ${stored ? '<div class="upload-note">✓ Benutzerbild gespeichert (komprimiertes WebP in dieser Kartenkonfiguration).</div>' : ''}` : ''}
         <div class="cols"><div class="field"><label>Fallback-Icon</label><input data-path="waste_types.${i}.icon" value="${esc(w.icon || 'mdi:trash-can-outline')}"></div>
           <div class="field"><label>Akzentfarbe</label><input type="color" data-path="waste_types.${i}.color" value="${esc(safeColor(w.color, '#8d96a6'))}"></div></div>`;
-      return this._group(`waste-${w.id}`, w.label || 'Abfallart',
+      return this._group(`waste-${w.id}`, localizeWasteLabel(w, localeFromHass(this._hass, this._config)) || 'Abfallart',
         `${w.enabled === false ? 'Deaktiviert · ' : ''}Erkennung: ${w.patterns || 'keine Suchbegriffe'}`, body);
     }).join('');
     return `<div class="panel"><div class="intro"><div class="title">Müllabfuhr verwalten</div>
@@ -298,6 +299,7 @@ class HaCalendarHubEditor extends HTMLElement {
       <input type="range" min="0" max="100" step="1" data-path="${key}" value="${c[key]}"></div>`;
     return `<div class="panel">
       ${this._group('design-mode','Farben und Hintergrund','Home Assistant · Hell · Dunkel', `
+        ${this._select('language','Sprache', [['auto','Automatisch (HA-Sprache)'], ...HUB_LANGUAGE_CODES.map(code => [code, HUB_LANGUAGE_NAMES[code]])])}
         ${this._select('theme_mode', 'Farbschema', [
           ['auto','Automatisch (Home Assistant)'], ['light','Hell'], ['dark','Dunkel']])}
         <div class="field"><label>Hintergrundfarbe</label>
@@ -344,5 +346,6 @@ class HaCalendarHubEditor extends HTMLElement {
       <div class="editor-header"><strong>Calendar Hub</strong><span class="editor-version" data-version>v${VERSION}</span></div>
       <div class="editor-tools"><button type="button" class="advanced-toggle" data-action="toggle-advanced" aria-pressed="${this._showAdvanced}">${this._showAdvanced ? 'Erweiterte Einstellungen ausblenden' : 'Erweiterte Einstellungen anzeigen'}</button></div>
       <div class="tabs">${tabs.map(([id,label])=>`<button type="button" class="${this._tab===id?'active':''}" data-tab="${id}">${label}</button>`).join('')}</div>${body}</div>`;
+    localizeEditorUi(this.shadowRoot, localeFromHass(this._hass, this._config));
   }
 }

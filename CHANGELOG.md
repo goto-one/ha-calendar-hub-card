@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0 – 2027-01-01
+
+- Add 10 European languages and automatic Home Assistant language detection.
+- Add a compact manual language dropdown to the Design tab.
+- Translate the entire card and graphical editor, including dates, waste countdowns and accessibility labels.
+- Keep user calendar data and design settings untouched.
+
 ## v0.3.1 - Optional today status
 
 - Add an independent show/hide setting for the top today-status field in **Inhalte > Sichtbare Bereiche**.

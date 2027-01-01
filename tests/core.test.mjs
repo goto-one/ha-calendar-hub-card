@@ -8,7 +8,8 @@ import vm from 'node:vm';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { console, Date, Intl, JSON, Set, String, Number };
 vm.createContext(ctx);
-vm.runInContext(`const WASTE_IMAGES = {bio: 'data:image/png;base64,xxx'};\n${readFileSync(path.join(root,'src/core.js'),'utf8')}\n${readFileSync(path.join(root,'src/theme.js'),'utf8')}\nglobalThis.api={normalizeConfig,parseHAEventDate,normalizeEvent,localDateKey,matchesEventDay,splitPatterns,classifyEvent,nextWasteEvents,getAgendaEvents,formatDaysUntil,safeImgUrl,fetchCalendarEvents,isHassDark,themeSignature,resolveCardAppearance,calculateTimelineLayout};`,ctx);
+vm.runInContext(`const WASTE_IMAGES = {bio: 'data:image/png;base64,xxx'};\n${readFileSync(path.join(root,'src/i18n.js'),'utf8')}
+${readFileSync(path.join(root,'src/core.js'),'utf8')}\n${readFileSync(path.join(root,'src/theme.js'),'utf8')}\nglobalThis.api={normalizeConfig,parseHAEventDate,normalizeEvent,localDateKey,matchesEventDay,splitPatterns,classifyEvent,nextWasteEvents,getAgendaEvents,formatDaysUntil,safeImgUrl,fetchCalendarEvents,isHassDark,themeSignature,resolveCardAppearance,calculateTimelineLayout,t,localeFromHass,normalizeHubLanguage,localizeWasteLabel};`,ctx);
 const A=ctx.api;
 const date=s=>new Date(`${s}T12:00:00`);
 const norm=raw=>A.normalizeConfig(raw);

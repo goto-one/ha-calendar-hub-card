@@ -10,7 +10,7 @@ const WASTE_PRESETS = [
 ];
 const DEFAULT_CONFIG = {
   type: 'custom:ha-calendar-hub-card',
-  title: '📅 Termine',
+  title: '📅 Termine', language: 'auto',
   show_title: true,
   agenda_title: '', waste_title: '', timeline_title: '',
   show_agenda_title: true, show_waste_title: true, show_timeline_title: true,
@@ -50,6 +50,8 @@ function normalizeConfig(raw) {
       Object.hasOwn(source, key)) c[key] = source[key];
   }
   c.title = String(c.title ?? '');
+  c.language = c.language === 'auto' || !c.language ? 'auto' :
+    HUB_LANGUAGE_CODES.includes(String(c.language).toLowerCase()) ? String(c.language).toLowerCase() : 'auto';
   for (const key of ['agenda_title', 'waste_title', 'timeline_title'])
     c[key] = String(c[key] ?? '');
   for (const key of [
@@ -267,11 +269,6 @@ function getAgendaEvents(events, config, now, selectedKey = '') {
     .filter(e => e.end > anchor && e.start < limit && (!selectedKey || matchesEventDay(e, anchor)))
     .slice(0, config.max_events);
 }
-function formatDaysUntil(date, now, locale = 'de') {
-  const days = Math.round((midnight(date) - midnight(now)) / 86400000);
-  if (locale.startsWith('de')) return days <= 0 ? 'Heute' : days === 1 ? 'Morgen' : `In ${days} Tagen`;
-  return days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
-}
 function safeImgUrl(path) {
   const s = String(path || '').trim();
   return /^(\/(?!\/)[^\s]*|https?:\/\/[^\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/i.test(s) ? s : '';
@@ -289,4 +286,4 @@ function getCalendarIcon(ev) {
   return ev.kind === 'waste' ? (ev.wasteType.icon || 'mdi:trash-can-outline') : (ev.icon || 'mdi:calendar');
 }
 function getCalendarColor(ev) { return safeColor(ev.kind === 'waste' ? ev.wasteType.color : ev.color, '#8e98a5'); }
-function localeFromHass(hass) { return (hass?.language || 'de').toLowerCase(); }
+
