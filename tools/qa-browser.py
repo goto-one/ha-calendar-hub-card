@@ -6,6 +6,7 @@ import json
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+release = json.loads((root / 'package.json').read_text(encoding='utf-8'))['version']
 html = (root / 'demo' / 'index.html').read_text(encoding='utf-8')
 bundle = (root / 'dist' / 'ha-calendar-hub-card.js').read_text(encoding='utf-8')
 html = html.replace('<script src="../dist/ha-calendar-hub-card.js"></script>', '<script>'+bundle+'</script>')
@@ -112,16 +113,16 @@ with sync_playwright() as pw:
     page.locator('#card').evaluate("card => {card._selectDay('');const strip=card.shadowRoot.querySelector('.timeline');strip.scrollLeft=0;card._updateTimelineNavigation()}")
     # Capture current release preview on the same translucent dark background.
     page.locator('#editor').evaluate('(e)=>{e._tab="calendars";e._showAdvanced=false;e._render()}')
-    page.screenshot(path=str(root/'design'/'v0.3.1-dark-and-editor.png'), full_page=True)
+    page.screenshot(path=str(root/'design'/f'v{release}-dark-and-editor.png'), full_page=True)
     page.locator('#editor').evaluate('(e)=>{e._tab="display";e._render()}')
-    page.locator('.editorbox').screenshot(path=str(root/'design'/'v0.3.1-editor-content.png'))
+    page.locator('.editorbox').screenshot(path=str(root/'design'/f'v{release}-editor-content.png'))
     page.locator('#editor').evaluate('(e)=>{e._tab="design";e._render()}')
-    page.locator('.editorbox').screenshot(path=str(root/'design'/'v0.3.1-editor-design.png'))
+    page.locator('.editorbox').screenshot(path=str(root/'design'/f'v{release}-editor-design.png'))
     page.evaluate("document.body.classList.add('light');const card=document.querySelector('#card');const editor=document.querySelector('#editor');hass.themes.darkMode=false;card.hass={...hass,themes:{...hass.themes}};editor.hass={...hass,themes:{...hass.themes}};")
     page.wait_for_timeout(150)
-    page.screenshot(path=str(root/'design'/'v0.3.1-light-and-editor.png'), full_page=True)
+    page.screenshot(path=str(root/'design'/f'v{release}-light-and-editor.png'), full_page=True)
     report['page_errors']=errors
     assert not errors,errors
     browser.close()
-(root/'QA_REPORT.md').write_text('# v0.3.1 - QA\n\n- Automated regression tests: **51/51 passed** (`npm run check`).\n- Chromium: independently toggled today status and agenda (all four combinations), editor checkbox, dark/light palette, five responsive card widths, scrolling/selection, advanced editor and no JavaScript errors.\n- Live Home Assistant test: pending.\n\n```json\n'+json.dumps(report,indent=2,ensure_ascii=False)+'\n```\n', encoding='utf-8')
+# Keep the release QA report immutable; this script emits machine-readable results.
 print(json.dumps(report,indent=2,ensure_ascii=False))

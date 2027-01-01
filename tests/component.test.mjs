@@ -70,7 +70,7 @@ test('editor permanently displays the package version in every tab',()=>{
 });
 test('visual editor only exposes meaningful display, count and bin options',()=>{
   const html=tab(editorWith(),'display');
-  for(const key of ['show_title','show_today_status','show_agenda','show_waste','show_timeline','agenda_days',
+  for(const key of ['show_title','show_today_status','show_agenda','waste_show_in_agenda','show_waste','show_timeline','agenda_days',
     'max_events','timeline_days','waste_days','max_waste','waste_image_scale',
     'waste_show_image','waste_show_label','waste_show_countdown','waste_show_date'])
     assert.ok(html.includes(`data-path="${key}"`),key);
@@ -225,6 +225,46 @@ test('custom palette initialization uses active light colors',()=>{
   assert.equal(editor._config.use_custom_colors,true);
 });
 
+test('waste pickups appear in agenda only with the opt-in enabled',async()=>{
+  const standard=await loaded({show_waste:true});
+  const inclusive=await loaded({show_waste:true,waste_show_in_agenda:true});
+  const onlyAgenda=html=>html.split('<div class="agenda-content">')[1]?.split('<div class="divider">')[0] || '';
+  assert.doesNotMatch(onlyAgenda(standard.shadowRoot.innerHTML),/Biomüll/);
+  assert.match(onlyAgenda(inclusive.shadowRoot.innerHTML),/Biomüll/);
+  assert.match(onlyAgenda(inclusive.shadowRoot.innerHTML),/mdi:leaf/);
+  assert.match(onlyAgenda(inclusive.shadowRoot.innerHTML),/Arzttermin/);
+  assert.match(standard.shadowRoot.innerHTML,/class="waste-row"/);
+  assert.match(inclusive.shadowRoot.innerHTML,/class="waste-row"/);
+});
+test('waste pickups in agenda are independent from the separate waste tile section',async()=>{
+  const card=await loaded({waste_show_in_agenda:true,show_waste:false});
+  const html=card.shadowRoot.innerHTML;
+  assert.match(html,/class="agenda-content"/);
+  assert.match(html,/Biomüll/);
+  assert.doesNotMatch(html,/class="waste-row"/);
+});
+test('editor offers localized waste-in-agenda checkbox and persists its state',()=>{
+  const editor=editorWith({language:'de'});
+  assert.match(tab(editor,'display'),/Mülltermine in Terminliste anzeigen/);
+  assert.doesNotMatch(tab(editor,'display'),/data-path="waste_show_in_agenda"[^>]*checked/);
+  editor._setPath('waste_show_in_agenda',true);
+  assert.equal(editor._config.waste_show_in_agenda,true);
+  assert.match(tab(editor,'display'),/data-path="waste_show_in_agenda"[^>]*checked/);
+  // Full translated text-node rendering is covered in Chromium and i18n tests.
+  editor._config.language='en';
+  assert.match(tab(editor,'display'),/data-path="waste_show_in_agenda"[^>]*checked/);
+});
+test('today-status counts todays waste collection only when enabled in agenda',()=>{
+  const card=new C();card.setConfig({calendars:[{entity:'calendar.waste'}]});
+  card._hasLoaded=true;
+  const now=new Date('2027-01-01T10:00:00');
+  card._events=[{kind:'waste',title:'Biomüll',allDay:true,calendar:{agenda:true},
+    wasteType:{id:'bio',label:'Biomüll',image:'builtin:bio',icon:'mdi:leaf',color:'#986338',enabled:true},
+    start:new Date('2027-01-01T00:00:00'),end:new Date('2027-01-02T00:00:00')}];
+  assert.match(card._renderTodayStatus(now,'de'),/Heute stehen keine Termine an/);
+  card.setConfig({calendars:[{entity:'calendar.waste'}],waste_show_in_agenda:true});
+  assert.match(card._renderTodayStatus(now,'de'),/Heute stehen Termine an/);
+});
 test('today status can be hidden without hiding the upcoming event list',async()=>{
   const card=await loaded({show_today_status:false,show_agenda:true});
   const html=card.shadowRoot.innerHTML;
@@ -267,4 +307,22 @@ test('today status reflects todays calendar events, not the selected timeline da
   assert.match(card._renderTodayStatus(now,'de'),/Heute stehen Termine an/);
   card._events[0].kind='waste';
   assert.match(card._renderTodayStatus(now,'de'),/Heute stehen keine Termine an/);
+});
+
+
+test('editor emits config-changed only when a field value actually changes', () => {
+  const editor = editorWith({show_today_status:true});
+  let changes = 0;
+  editor.dispatchEvent = event => {
+    assert.equal(event.type, 'config-changed');
+    changes++;
+  };
+  editor._setPath('show_today_status', true);
+  assert.equal(changes, 0);
+  editor._setPath('show_today_status', false);
+  editor._setPath('show_today_status', false);
+  assert.equal(changes, 1);
+  editor._setPath('title', 'Own events');
+  editor._setPath('title', 'Own events');
+  assert.equal(changes, 2);
 });

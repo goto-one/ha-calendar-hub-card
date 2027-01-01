@@ -107,7 +107,7 @@ class HaCalendarHubCard extends HTMLElement {
   }
   _renderTodayStatus(now, locale) {
     if (!this._config.show_today_status) return '';
-    const todayHas = this._events.some(e => e.calendar?.agenda !== false && e.kind !== 'waste' && matchesEventDay(e, now));
+    const todayHas = this._events.some(e => canShowInAgenda(e, this._config) && matchesEventDay(e, now));
     const statusMsg = todayHas ? t(locale, 'Heute stehen Termine an') : t(locale, 'Heute stehen keine Termine an');
     const statusIcon = todayHas ? 'mdi:calendar-clock' : 'mdi:calendar-check-outline';
     return (this._hasLoaded || !this._loading) ? `<div class="status ${todayHas ? 'has-today' : ''}"><ha-icon icon="${statusIcon}"></ha-icon><div><b>${statusMsg}</b><span class="muted hint">${esc(new Intl.DateTimeFormat(locale, { weekday: 'long', day: '2-digit', month: 'long' }).format(now))}</span></div></div>` : '';

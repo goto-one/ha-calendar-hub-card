@@ -2,6 +2,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
 root=Path(__file__).resolve().parents[1]
+release=json.loads((root/'package.json').read_text('utf-8'))['version']
 html=(root/'demo/index.html').read_text('utf-8').replace('<script src="../dist/ha-calendar-hub-card.js"></script>', '<script>'+ (root/'dist/ha-calendar-hub-card.js').read_text('utf-8')+'</script>')
 err=[]; results={}
 with sync_playwright() as pw:
@@ -38,7 +39,7 @@ with sync_playwright() as pw:
         }''')
         results[lang]=result
         if lang in ['en','fr','pl']:
-            page.locator('#card').screenshot(path=str(root/'design'/f'v0.4.0-{lang}.png'))
+            page.locator('#card').screenshot(path=str(root/'design'/f'v{release}-{lang}.png'))
     # Verify automatic mode follows HA language and manual override is stable.
     page.evaluate('''() => {let card=document.querySelector('#card'); card.setConfig({...card._config,language:'auto'});card.hass={...card.hass,language:'fr-FR'};}''')
     results['auto_fr']=page.locator('#card').evaluate("card=>({status:card.shadowRoot.querySelector('.status b').textContent,lang:card._config.language})")

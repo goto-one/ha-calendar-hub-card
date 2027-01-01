@@ -15,7 +15,8 @@ const DEFAULT_CONFIG = {
   agenda_title: '', waste_title: '', timeline_title: '',
   show_agenda_title: true, show_waste_title: true, show_timeline_title: true,
   calendars: [], waste_types: WASTE_PRESETS,
-  show_today_status: true, show_agenda: true, show_waste: true, show_timeline: true,
+  show_today_status: true, show_agenda: true, waste_show_in_agenda: false,
+  show_waste: true, show_timeline: true,
   agenda_days: 14, max_events: 5, timeline_days: 14,
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
   hide_today_waste_after: '10:00',
@@ -56,7 +57,8 @@ function normalizeConfig(raw) {
     c[key] = String(c[key] ?? '');
   for (const key of [
     'show_title', 'show_agenda_title', 'show_waste_title', 'show_timeline_title',
-    'show_today_status', 'show_agenda', 'show_waste', 'show_timeline', 'waste_next_per_type',
+    'show_today_status', 'show_agenda', 'waste_show_in_agenda',
+    'show_waste', 'show_timeline', 'waste_next_per_type',
     'waste_show_image', 'waste_show_label', 'waste_show_countdown',
     'waste_show_date', 'show_shadow', 'use_custom_colors',
     'agenda_background_custom', 'waste_background_custom', 'timeline_background_custom',
@@ -188,16 +190,28 @@ function matchesEventDay(event, date) {
 }
 function normText(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function splitPatterns(s) { return String(s || '').split(/[,;\n]+/).map(x => normText(x.trim())).filter(Boolean); }
-function classifyEvent(ev, calendar, wasteTypes) {
+
+// Compile the user-defined keywords once per calendar refresh, not once per
+// event. Prefer the longest match (e.g. "gelber sack" before "gelb"); when
+// lengths are equal, preserve the order of the configured waste types.
+function compileWasteMatchers(wasteTypes) {
+  const matchers = [];
+  for (const type of wasteTypes) {
+    if (type.enabled === false) continue;
+    for (const pattern of splitPatterns(type.patterns)) {
+      matchers.push({ type, pattern });
+    }
+  }
+  matchers.sort((a, b) => b.pattern.length - a.pattern.length);
+  return matchers;
+}
+
+function classifyEvent(ev, calendar, wasteTypes, compiledMatchers = null) {
   if (calendar && calendar.scan_waste !== false) {
     const title = normText(ev.title);
-    // Longest match first so "gelber sack" wins over generic "gelb".
-    const candidates = [];
-    for (const w of wasteTypes.filter(x => x.enabled !== false)) {
-      for (const pattern of splitPatterns(w.patterns)) if (title.includes(pattern)) candidates.push({ type: w, length: pattern.length });
-    }
-    candidates.sort((a, b) => b.length - a.length);
-    if (candidates.length) return { ...ev, kind: 'waste', wasteType: candidates[0].type, calendar };
+    const matchers = compiledMatchers || compileWasteMatchers(wasteTypes);
+    const match = matchers.find(({ pattern }) => title.includes(pattern));
+    if (match) return { ...ev, kind: 'waste', wasteType: match.type, calendar };
   }
   const title = normText(ev.title);
   const entity = normText(calendar?.entity || '');
@@ -214,6 +228,7 @@ async function fetchCalendarEvents(hass, config, start, end) {
   const calendars = config.calendars.filter(c => c.enabled !== false && hass.states?.[c.entity]);
   if (!calendars.length) return { events: [], errors: [] };
   const startIso = start.toISOString(), endIso = end.toISOString();
+  const wasteMatchers = compileWasteMatchers(config.waste_types);
   const responses = await Promise.all(calendars.map(async cal => {
     try {
       let rows;
@@ -228,7 +243,10 @@ async function fetchCalendarEvents(hass, config, start, end) {
         rows = response?.[cal.entity]?.events || response?.response?.[cal.entity]?.events || response?.events;
         if (!Array.isArray(rows)) throw wsError;
       }
-      return { events: rows.map(ev => normalizeEvent(ev, cal.entity)).filter(Boolean).map(ev => classifyEvent(ev, cal, config.waste_types)), errors: [] };
+      const events = rows.map(ev => normalizeEvent(ev, cal.entity))
+        .filter(Boolean)
+        .map(ev => classifyEvent(ev, cal, config.waste_types, wasteMatchers));
+      return { events, errors: [] };
     } catch (err) {
       return { events: [], errors: [`${cal.name || cal.entity}: ${err?.message || String(err)}`] };
     }
@@ -262,11 +280,17 @@ function nextWasteEvents(events, config, now) {
   }
   return out;
 }
+// The agenda and today-status use the same event visibility policy.
+// Waste recognition and the separate waste tiles are not affected by this flag.
+function canShowInAgenda(event, config) {
+  return event.calendar?.agenda !== false &&
+    (event.kind !== 'waste' || config.waste_show_in_agenda === true);
+}
 function getAgendaEvents(events, config, now, selectedKey = '') {
   const anchor = selectedKey ? dateFromKey(selectedKey) : midnight(now);
   const limit = selectedKey ? addDays(anchor, 1) : addDays(anchor, config.agenda_days);
-  return events.filter(e => e.calendar?.agenda !== false && e.kind !== 'waste')
-    .filter(e => e.end > anchor && e.start < limit && (!selectedKey || matchesEventDay(e, anchor)))
+  return events.filter(e => canShowInAgenda(e, config) &&
+    e.end > anchor && e.start < limit && (!selectedKey || matchesEventDay(e, anchor)))
     .slice(0, config.max_events);
 }
 function safeImgUrl(path) {

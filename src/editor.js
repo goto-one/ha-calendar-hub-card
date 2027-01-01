@@ -64,9 +64,18 @@ class HaCalendarHubEditor extends HTMLElement {
   connectedCallback() { this._render(); }
   _fire() { this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: copy(this._config) }, bubbles: true, composed: true })); }
   _setPath(path, value) {
-    const segments = path.split('.'); let target = this._config;
-    for (let i = 0; i < segments.length - 1; i++) { target = target[segments[i]]; if (!target) return; }
-    target[segments[segments.length - 1]] = value; this._fire();
+    const segments = path.split('.');
+    let target = this._config;
+    for (let i = 0; i < segments.length - 1; i++) {
+      target = target[segments[i]];
+      if (!target) return;
+    }
+    const key = segments[segments.length - 1];
+    // Text fields and checkboxes can fire both input and change. Do not send
+    // a duplicate config-changed event for an unchanged value.
+    if (Object.is(target[key], value)) return;
+    target[key] = value;
+    this._fire();
   }
   _updateField(el, rerender) {
     let value;
@@ -267,6 +276,7 @@ class HaCalendarHubEditor extends HTMLElement {
     return `<div class="panel">
       ${this._group('display-main', 'Sichtbare Bereiche', 'Heute · Termine · Müll · Tagesleiste', `
         <div class="row">${this._checkbox('show_today_status','Heutiger Terminstatus')}${this._checkbox('show_agenda','Terminliste')}${this._checkbox('show_waste','Müllabfuhr')}${this._checkbox('show_timeline','Tagesleiste')}</div>
+        <div class="row">${this._checkbox('waste_show_in_agenda','Mülltermine in Terminliste anzeigen')}</div>
       `)}
       ${this._group('display-search', 'Anzahl und Zeitraum', 'Termine, Tagesleiste und Müllabfuhr', `
         ${this._num('agenda_days','Termine im Voraus (Tage)',1,90)}

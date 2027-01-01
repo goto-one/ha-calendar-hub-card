@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.4.2 - 2027-01-01
+
+- Review code against documented module, build and UI conventions; preserve the verified v0.4.1 behavior.
+- Precompile waste matching keywords once per calendar refresh instead of for every event.
+- Avoid duplicate editor configuration notifications for unchanged field values.
+- Expand and align the English README and German guide with setup, behavior, YAML and troubleshooting.
+- Make screenshot-generating QA scripts use the current package version; remove historic preview files.
+- Add regression tests for classification precedence, disabled scanning and editor event deduplication.
+
+
+## v0.4.1 – 2027-01-01
+
+- Add an optional switch for waste pickup appointments in the agenda, disabled by default.
+- Honor the agenda toggle in today's event status and retain the independent waste tiles.
+- Translate the new option in all ten supported languages.
+
 ## v0.4.0 – 2027-01-01
 
 - Add 10 European languages and automatic Home Assistant language detection.

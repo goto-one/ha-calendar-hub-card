@@ -51,6 +51,8 @@ test('daily status, agenda, waste captions and editor language names are transla
   assert.equal(I.t('sv','Farbschema'),'Färgschema');
   assert.equal(I.t('pl','Sprache'),'Język');
   assert.equal(I.t('cs','Termine'),'Události');
+  assert.equal(I.t('en','Mülltermine in Terminliste anzeigen'),'Show waste pickups in the event list');
+  assert.equal(I.t('fr','Mülltermine in Terminliste anzeigen'),'Afficher les collectes dans la liste des événements');
 });
 
 test('waste labels translate only while using unchanged built-in names', () => {
