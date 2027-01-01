@@ -280,41 +280,36 @@ test('alpha.8 graphical editor controls event accent visibility and always shows
 });
 
 
-test('alpha.11 keeps eight balanced day tiles and readable agenda typography by default', async () => {
+test('v0.2.0 preserves balanced typography and renders all timeline days for scrolling', async () => {
   const card = new C();
   card.setConfig({ calendars: [{ entity: 'calendar.waste' }], timeline_days: 14 });
   card.hass = hass;
   await card._requestEvents(true);
   const html = card.shadowRoot.innerHTML;
   assert.match(html, /agenda-balanced/);
-  assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
-  assert.match(html, /flex: 0 0 max\(44px, var\(--hub-day-slot,48px\)\)/);
+  assert.match(html, /--hub-day-width: 48px/);
+  assert.match(html, /flex: 0 0 var\(--hub-day-width,48px\)/);
   assert.match(html, /min-height: 52px/);
   assert.match(html, /class="timeline"/);
   assert.equal((html.match(/data-day="\d{4}-\d{2}-\d{2}"/g) || []).length, 14);
 });
 
-test('alpha.11 editor controls visual day count and event density independently', () => {
+test('v0.2.0 editor has time range but no visible-day count control', () => {
   const editor = new E();
   editor.setConfig({ timeline_days: 28, timeline_visible_days: 12, agenda_density: 'comfortable' });
   editor._tab = 'layout'; editor._render();
-  let html = editor.shadowRoot.innerHTML;
+  const html = editor.shadowRoot.innerHTML;
   assert.match(html, /data-path="timeline_days" value="28"/);
-  assert.match(html, /data-path="timeline_visible_days" value="12"/);
+  assert.doesNotMatch(html, /data-path="timeline_visible_days"/);
+  assert.match(html, /Sichtbare Tage werden automatisch/);
   assert.match(html, /data-path="agenda_density"/);
   assert.match(html, /value="comfortable" selected/);
-  assert.match(html, new RegExp(`data-version>v${projectVersion.replace(/\\./g, "\\\\.")}`));
+  assert.match(html, new RegExp(`data-version>v${projectVersion.replace(/\./g,"\\.")}`));
+  assert.equal(Object.hasOwn(editor._config,'timeline_visible_days'),false);
   const card = new C();
   card.setConfig({ agenda_density: 'compact', timeline_visible_days: 14 });
-  html = card.shadowRoot.innerHTML;
-  assert.match(html, /agenda-compact/);
-  assert.match(html, /--hub-day-slot:calc\(\(100% - 52px\) \/ 14\)/);
-  card.setConfig({ agenda_density: 'invalid', timeline_visible_days: 99 });
-  html = card.shadowRoot.innerHTML;
-  assert.match(html, /agenda-balanced/);
-  assert.match(html, /--hub-day-slot:calc\(\(100% - 52px\) \/ 14\)/);
-  card.setConfig({ timeline_visible_days: -12 });
-  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 20px\) \/ 6\)/);
+  assert.match(card.shadowRoot.innerHTML,/agenda-compact/);
+  assert.equal(Object.hasOwn(card._config,'timeline_visible_days'),false);
 });
 
 test('alpha.12 keeps the readable appointment typography and the balanced layout', () => {
@@ -331,18 +326,19 @@ test('alpha.12 keeps the readable appointment typography and the balanced layout
   ]) assert.match(html, expected, `Missing readable style for ${label}`);
 });
 
-test('alpha.11 respects explicitly saved nine-day alpha.9 user settings', () => {
+test('v0.2.0 ignores legacy saved visible-day values without changing other settings', () => {
   const card = new C();
-  card.setConfig({ timeline_visible_days: 9, agenda_density: 'balanced' });
-  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 32px\) \/ 9\)/);
-  card.setConfig({ timeline_visible_days: 8 });
-  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  card.setConfig({ timeline_days:14, timeline_visible_days:9, agenda_density:'balanced' });
+  const before=card.shadowRoot.innerHTML;
+  card.setConfig({ timeline_days:14, timeline_visible_days:6, agenda_density:'balanced' });
+  assert.equal(card.shadowRoot.innerHTML,before);
+  assert.equal(card._config.timeline_visible_days,undefined);
   const editor = new E();
-  editor.setConfig({});
+  editor.setConfig({ timeline_visible_days:99 });
   editor._tab = 'layout'; editor._render();
-  assert.match(editor.shadowRoot.innerHTML, /data-path="timeline_visible_days" value="8"/);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML, /data-path="timeline_visible_days"/);
+  assert.equal(editor._config.timeline_visible_days,undefined);
 });
-
 
 test('alpha.12 uses calm regular-weight date figures in both calendar regions', () => {
   const card = new C();
@@ -363,7 +359,7 @@ test('alpha.11 preserves appointment typography and the proven outer-frame CSS',
   assert.match(css, /\.event-name\s*\{[^}]*font-size:\s*var\(--hub-event-title-size,15px\)/);
   assert.match(css, /\.event-meta\s*\{[^}]*font-size:\s*var\(--hub-event-meta-size,12\.5px\)/);
   assert.match(css, /box-shadow:\s*var\(--hub-shadow,0 0 5px black\)/);
-  assert.match(css, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  assert.match(css, /--hub-day-width: 48px/);
 });
 
 
@@ -371,7 +367,7 @@ test('alpha.12 numeric refinement does not change eight-day layout or frame pari
   const card = new C();
   card.setConfig({ timeline_visible_days: 8, agenda_density: 'balanced', show_version: false });
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  assert.match(html, /--hub-day-width: 48px/);
   assert.match(html, /\.event-line\s*\{[^}]*min-height:\s*52px/);
   assert.match(html, /\.event-name\s*\{[^}]*font-size:\s*var\(--hub-event-title-size,15px\)/);
   assert.match(html, /--hub-shadow:0 0 5px black/);
@@ -382,7 +378,7 @@ test('alpha.13 timeline navigation arrows are enabled by default, optional, and 
   const card = new C();
   card.setConfig({ timeline_days: 14, timeline_visible_days: 8 });
   const html = card.shadowRoot.innerHTML;
-  assert.ok(html.includes('class="timeline-wrap with-navigation has-overflow"'));
+  assert.ok(html.includes('class="timeline-wrap with-navigation"'));
   assert.match(html, /class="timeline-nav-slot timeline-nav-prev"/);
   assert.match(html, /class="timeline-nav-slot timeline-nav-next"/);
   assert.ok(html.includes('data-timeline-nav="-1"'));
@@ -433,11 +429,11 @@ test('alpha.14 reserves arrow gutters and one day slot without covering dates', 
   const card = new C();
   card.setConfig({timeline_days:14, timeline_visible_days:8, timeline_show_arrows:true});
   const html = card.shadowRoot.innerHTML;
-  assert.match(html, /class="timeline-wrap with-navigation has-overflow"/);
-  assert.match(html, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
-  assert.match(html, /--hub-day-slot-nav:calc\(\(100% - 24px\) \/ 7\)/);
+  assert.match(html, /class="timeline-wrap with-navigation"/);
+  assert.match(html, /--hub-day-width: 48px/);
+  assert.match(html, /--hub-day-width: 48px/);
   assert.match(html, /grid-template-columns: 30px minmax\(0,1fr\) 30px/);
-  assert.match(html, /\.timeline-wrap\.with-navigation\.has-overflow \.day\s*\{/);
+  assert.match(html, /\.timeline-wrap\.with-navigation\.has-overflow\s*\{/);
   assert.doesNotMatch(html, /\.timeline-arrow\s*\{[^}]*position: absolute/);
   assert.match(html, /inset 0 1px 0 rgba\(255,255,255,\.07\)/);
   // Only 7 visible days after reserving two arrow gutters, but all 14
@@ -448,12 +444,12 @@ test('alpha.14 reserves arrow gutters and one day slot without covering dates', 
 test('alpha.14 supports legacy day counts and full width with arrows disabled', () => {
   const card = new C();
   card.setConfig({timeline_days:14,timeline_visible_days:9,timeline_show_arrows:true});
-  assert.match(card.shadowRoot.innerHTML, /--hub-day-slot-nav:calc\(\(100% - 28px\) \/ 8\)/);
+  assert.match(card.shadowRoot.innerHTML, /--hub-day-width: 48px/);
   card.setConfig({timeline_days:14,timeline_visible_days:8,timeline_show_arrows:false});
   const withoutArrows = card.shadowRoot.innerHTML;
   assert.match(withoutArrows, /class="timeline-wrap"/);
   assert.doesNotMatch(withoutArrows, /data-timeline-nav=/);
-  assert.match(withoutArrows, /--hub-day-slot:calc\(\(100% - 28px\) \/ 8\)/);
+  assert.match(withoutArrows, /--hub-day-width: 48px/);
   card.setConfig({timeline_days:6,timeline_visible_days:8,timeline_show_arrows:true});
   assert.match(card.shadowRoot.innerHTML, /class="timeline-wrap with-navigation"/);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /class="timeline-wrap with-navigation has-overflow"/);
@@ -464,7 +460,8 @@ test('alpha.14 documents fixed navigation gutters while retaining editor version
   editor.setConfig({timeline_show_arrows:true});
   editor._tab = 'layout'; editor._render();
   const html = editor.shadowRoot.innerHTML;
-  assert.match(html,/Gleichzeitig sichtbare Tagesplätze/);
+  assert.doesNotMatch(html,/Gleichzeitig sichtbare Tagesplätze/);
+  assert.match(html,/Sichtbare Tage werden automatisch/);
   assert.match(html,/Navigationspfeile/);
   assert.match(html,new RegExp(`data-version>v${projectVersion.replace(/\./g,"\\.")}`));
 });
@@ -545,7 +542,7 @@ test('alpha.16 sizing controls update CSS without resizing timeline gutters',()=
     ['--hub-day-radius','13px'],['--hub-padding-top','20px'],['--hub-waste-width','164px']])
     assert.ok(html.includes(`${key}:${value}`),key);
   assert.match(html,/grid-template-columns: 30px minmax\(0,1fr\) 30px/);
-  assert.match(html,/--hub-day-slot-nav:calc\(\(100% - 24px\) \/ 7\)/);
+  assert.match(html,/--hub-day-width: 48px/);
 });
 
 test('alpha.16 theme and layout reset actions preserve calendar and waste configuration',()=>{
@@ -670,7 +667,7 @@ test('beta.2 keeps essential editor options visible and hides pixel-level contro
   for (const optional of ['shadow_x','shadow_y','shadow_blur','waste_border_width','theme_text_color'])
     assert.doesNotMatch(editor.shadowRoot.innerHTML,new RegExp(`data-path="${optional}"`));
   editor._tab='layout'; editor._render();
-  for(const standard of ['agenda_date_style','agenda_density','timeline_visible_days','waste_image_scale'])
+  for(const standard of ['agenda_date_style','agenda_density','timeline_days','waste_image_scale'])
     assert.ok(editor.shadowRoot.innerHTML.includes(`data-path="${standard}"`),standard);
   assert.doesNotMatch(editor.shadowRoot.innerHTML,/data-path="event_meta_size"/);
 });

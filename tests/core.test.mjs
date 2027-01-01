@@ -9,7 +9,7 @@ const src = readFileSync(path.join(root, 'src', 'core.js'), 'utf8');
 const themeSrc = readFileSync(path.join(root, 'src', 'theme.js'), 'utf8');
 const ctx = { console, Date, Intl, JSON, Set, String, Number };
 vm.createContext(ctx);
-vm.runInContext(`const WASTE_IMAGES={bio:'data:image/png;base64,xxx'};${src}\n${themeSrc}\nglobalThis.api={normalizeConfig,parseHAEventDate,normalizeEvent,localDateKey,matchesEventDay,splitPatterns,classifyEvent,nextWasteEvents,getAgendaEvents,formatDaysUntil,safeImgUrl,fetchCalendarEvents,isHassDark,themeSignature,resolveCardAppearance};`, ctx);
+vm.runInContext(`const WASTE_IMAGES={bio:'data:image/png;base64,xxx'};${src}\n${themeSrc}\nglobalThis.api={normalizeConfig,parseHAEventDate,normalizeEvent,localDateKey,matchesEventDay,splitPatterns,classifyEvent,nextWasteEvents,getAgendaEvents,formatDaysUntil,safeImgUrl,fetchCalendarEvents,isHassDark,themeSignature,resolveCardAppearance,calculateTimelineLayout};`, ctx);
 const A = ctx.api;
 const config = A.normalizeConfig({ calendars: [{ entity: 'calendar.waste' }] });
 const date = s => new Date(`${s}T12:00:00`);
@@ -251,4 +251,38 @@ test('beta.1 preserves user configurations and validates agenda date style', () 
   assert.equal(existing.agenda_date_style, 'separator');
   assert.equal(A.normalizeConfig({agenda_date_style:'boxed'}).agenda_date_style, 'boxed');
   assert.equal(A.normalizeConfig({agenda_date_style:'<script>'}).agenda_date_style, 'separator');
+});
+
+
+test('v0.2.0 automatically fits whole day tiles at diverse dashboard widths', () => {
+  for (const width of [240, 280, 320, 360, 390, 450, 470, 520, 670, 900]) {
+    const layout=A.calculateTimelineLayout(width,14,true);
+    assert.ok(layout.visibleDays>=1 && layout.visibleDays<=14,`width ${width}`);
+    assert.ok(layout.dayWidth>=44 && layout.dayWidth<=60,`size ${width}`);
+    const viewport=width-(layout.hasNavigation?68:0);
+    const occupied=layout.visibleDays*layout.dayWidth+(layout.visibleDays-1)*4+2;
+    assert.ok(occupied<=viewport+0.02,`at ${width}px: ${layout.visibleDays} tiles need ${occupied}px, have ${viewport}px`);
+    if (layout.hasNavigation) assert.ok(layout.needsScroll,`navigation must be necessary at ${width}px`);
+    if (layout.visibleDays<14) assert.equal(layout.needsScroll,true);
+  }
+});
+test('v0.2.0 never shrinks day cells below touch targets for 60-day strips', () => {
+  for (const width of [280,360,450,700]) {
+    const layout=A.calculateTimelineLayout(width,60,true);
+    assert.ok(layout.dayWidth>=44 && layout.dayWidth<=60);
+    assert.equal(layout.hasNavigation,true);
+    assert.ok(layout.visibleDays<60);
+  }
+  assert.equal(A.calculateTimelineLayout(0,14,true),null);
+  assert.equal(A.calculateTimelineLayout(NaN,14,true),null);
+});
+test('v0.2.0 responsive algorithm releases navigation slots if all dates fit', () => {
+  const many=A.calculateTimelineLayout(450,14,true);
+  const few=A.calculateTimelineLayout(450,5,true);
+  assert.equal(many.hasNavigation,true);
+  assert.equal(few.hasNavigation,false);
+  assert.equal(few.visibleDays,5);
+  assert.ok(few.dayWidth<=60);
+  assert.equal(A.calculateTimelineLayout(450,14,false).hasNavigation,false);
+  assert.equal(A.normalizeConfig({timeline_visible_days:99}).timeline_visible_days,undefined);
 });

@@ -26,18 +26,18 @@ The card is distributed through a **custom HACS repository**, not the default HA
 | **Kalender** | Add any `calendar.*` entity and choose where its events appear. |
 | **Müll** | Select waste types, match event titles with keywords, choose built-in bins or your own images. |
 | **Inhalte** | Show or hide areas, change titles, set event counts and search ranges. |
-| **Layout** | Adjust row density, date style, visible days, navigation arrows, and bin image scale. |
+| **Layout** | Adjust row density, date style, timeline range, navigation arrows, and bin image scale. |
 | **Design** | Choose **Auto / Light / Dark**, transparency, tile appearance, outer shadow and radius. |
 
 Click **„Erweiterte Einstellungen anzeigen“** only when you need separate font sizes, custom per-section colors, border details, or shadow positioning. This switch changes **the editor view only**; it does not change saved YAML. The installed version is always visible in the editor header.
 
-Existing YAML configurations are supported.
+Existing YAML configurations are supported. The old `timeline_visible_days` field is now ignored; the number of visible tiles is automatic. `timeline_days` still sets the total date range.
 
 ## First-use tips
 
 - Add your calendar entities first. Enable **Müll erkennen** for calendars containing waste collection events.
 - Under **Müll**, set keywords such as `bio`, `rest`, or `papier` and select the corresponding transparent waste-bin artwork.
-- The day strip supports swipe, mouse drag, and navigation arrows. Selecting a later day keeps the scroll position.
+- The day strip automatically shows as many **complete, readable days** as the card width allows. Swipe, drag or use the arrows to see more. Selecting a day keeps the scroll position.
 - Under **Layout**, choose **Trennlinie** for a clean, unboxed date column; **Datumsfeld mit Rahmen** restores the original style.
 - Missing event data? Check that the calendar entity is available in Home Assistant and that its upcoming events can be queried.
 
@@ -45,6 +45,6 @@ For German installation instructions see [INSTALLATION_DE.md](INSTALLATION_DE.md
 
 ## Development
 
-Node.js 20+ is required for local builds. `npm run check` verifies syntax, creates the single self-contained JS file, and runs regression tests. `python3 tools/qa-browser-beta2.py` runs optional Chromium UI checks (Playwright and Chromium required). The released JS embeds all six original PNG illustrations and CSS; users install **one** dashboard resource.
+Node.js 20+ is required for local builds. `npm run check` verifies syntax, creates the single self-contained JS file, and runs regression tests. `python3 tools/qa-browser-v0.2.0.py` runs optional Chromium UI checks (Playwright and Chromium required). The released JS embeds all six original PNG illustrations and CSS; users install **one** dashboard resource.
 
 License: MIT. This community project is independent from Home Assistant and waste collection operators.

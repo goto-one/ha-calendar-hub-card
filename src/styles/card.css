@@ -419,15 +419,14 @@ ha-card.tiles-theme {
   margin-top: 4px;
 }
 
-/* Navigation is part of the layout, not an overlay above a day. On a normal
- * dashboard column the two 30px gutters replace one of the eight day slots.
- * Hidden direction buttons retain their gutter so days never shift sideways.
- * If all days fit, or navigation is disabled, use the whole row. */
+/* Navigation never covers a day. Reserving its two 30px gutters is decided
+ * from the actual card width; the tile width is set after measurement. */
 .timeline-wrap {
   display: grid;
   grid-template-columns: minmax(0,1fr);
   align-items: center;
   min-width: 0;
+  --hub-day-width: 48px; /* safe fallback until the first width measurement */
 }
 .timeline-nav-slot { display: none; }
 .timeline-wrap.with-navigation.has-overflow {
@@ -440,14 +439,6 @@ ha-card.tiles-theme {
   justify-content: center;
   min-width: 0;
 }
-.timeline-wrap.with-navigation.has-overflow .day {
-  width: max(44px, var(--hub-day-slot-nav,48px));
-  min-width: max(44px, var(--hub-day-slot-nav,48px));
-  flex-basis: max(44px, var(--hub-day-slot-nav,48px));
-}
-/* Navigation buttons deliberately have no colored surface: the dashboard
- * background must remain visible through the buttons in both HA themes.
- * Fixed nav gutters keep the timeline width stable while arrows fade in/out. */
 .timeline-arrow {
   display: grid;
   place-items: center;
@@ -533,17 +524,16 @@ ha-card.tiles-theme {
   scroll-snap-type: none;
 }
 
-/* Square day cells share the calm regular-weight numeric hierarchy.
- * Eight days fit a typical dashboard column; explicitly saved counts remain
- * unchanged. A 44px minimum preserves touch interactions on narrow cards. */
+/* Day width is derived from the measured scroller and stays between
+ * readable square tile limits. All other dates remain swipeable. */
 .day {
   color: inherit;
-  width: max(44px, var(--hub-day-slot,48px));
-  min-width: max(44px, var(--hub-day-slot,48px));
+  width: var(--hub-day-width,48px);
+  min-width: 44px;
   aspect-ratio: 1 / 1;
   height: auto;
   min-height: 44px;
-  flex: 0 0 max(44px, var(--hub-day-slot,48px));
+  flex: 0 0 var(--hub-day-width,48px);
   touch-action: pan-x pan-y;
   border: 1px solid var(--divider-color,rgba(150,160,175,.20));
   background: var(--hub-timeline-fill,var(--hub-tile-bg,transparent));

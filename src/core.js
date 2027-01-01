@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
   waste_types: WASTE_PRESETS,
   show_agenda: true, show_waste: true, show_timeline: true,
   agenda_days: 14, max_events: 5, timeline_days: 14,
-  timeline_visible_days: 8, timeline_show_arrows: true, agenda_density: 'balanced',
+  timeline_show_arrows: true, agenda_density: 'balanced',
   waste_days: 60, max_waste: 6, waste_next_per_type: true,
   waste_show_in_agenda: false, hide_today_waste_after: '10:00',
   waste_show_image: true, waste_show_label: true,
@@ -70,7 +70,7 @@ function normalizeConfig(raw) {
   const c = { ...copy(DEFAULT_CONFIG), ...(raw || {}) };
   c.calendars = Array.isArray(c.calendars) ? c.calendars.filter(x => x && typeof x.entity === 'string').map(x => ({ enabled: true, agenda: true, timeline: true, scan_waste: true, ...x })) : [];
   c.waste_types = Array.isArray(c.waste_types) ? c.waste_types.map(x => ({ enabled: true, ...x })) : copy(WASTE_PRESETS);
-  for (const [k, min, max] of [['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60], ['timeline_visible_days', 6, 14], ['waste_days', 1, 365], ['max_waste', 1, 30], ['refresh_seconds', 30, 3600], ['radius', 0, 40], ['image_size', 36, 180], ['waste_image_scale', 40, 200],
+  for (const [k, min, max] of [['agenda_days', 1, 90], ['max_events', 1, 50], ['timeline_days', 3, 60], ['waste_days', 1, 365], ['max_waste', 1, 30], ['refresh_seconds', 30, 3600], ['radius', 0, 40], ['image_size', 36, 180], ['waste_image_scale', 40, 200],
   ['waste_border_width', 0, 5], ['waste_border_radius', 0, 40]]) {
     c[k] = Math.min(max, Math.max(min, Number.isFinite(Number(c[k])) ? Number(c[k]) : DEFAULT_CONFIG[k]));
   }
@@ -113,7 +113,9 @@ function normalizeConfig(raw) {
     // Explicit, hex-only colors protect the card's inline CSS from injection.
     c[key] = safeColor(c[key], DEFAULT_CONFIG[key]);
   }
-  c.timeline_visible_days = Math.round(c.timeline_visible_days);
+  // Obsolete from pre-0.2.0: the number of visible tiles is now measured.
+  // Accept older YAML, but never let this stale setting influence layout.
+  delete c.timeline_visible_days;
   c.agenda_density = ['compact', 'balanced', 'comfortable'].includes(c.agenda_density)
     ? c.agenda_density : 'balanced';
   c.agenda_date_style = ['separator', 'boxed'].includes(c.agenda_date_style)
@@ -166,6 +168,38 @@ function safeColor(value, fallback = '#8b94a5') {
   return /^#[\da-fA-F]{3}(?:[\da-fA-F]{3})?$/.test(String(value || '')) ? value : fallback;
 }
 function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+// Compute the maximum number of *complete* touch-friendly day cells that fit.
+// This replaces the old manually configured visible-day count. Keep the 30px
+// navigation gutters only if the total days exceed the full-width capacity.
+// Constants mirror the dedicated navigator and day styles in card.css.
+const TIMELINE_MIN_DAY_PX = 46;
+const TIMELINE_MAX_DAY_PX = 60;
+const TIMELINE_GAP_PX = 4;
+const TIMELINE_INNER_PADDING_PX = 2;
+const TIMELINE_NAV_GUTTERS_PX = 68; // 2 * 30px buttons + 2 * 4px gaps.
+function calculateTimelineLayout(containerWidth, totalDays, allowArrows = true) {
+  const width = Number(containerWidth);
+  if (!Number.isFinite(width) || width <= 0) return null;
+  const total = Math.max(1, Math.floor(Number(totalDays) || 1));
+  const capacity = viewport => Math.max(1, Math.floor(
+    (Math.max(0, viewport - TIMELINE_INNER_PADDING_PX) + TIMELINE_GAP_PX) /
+    (TIMELINE_MIN_DAY_PX + TIMELINE_GAP_PX)
+  ));
+  const needsScroll = total > capacity(width);
+  // On extremely narrow cards the gutters would leave less than one viable
+  // day cell. In that case keep the swipe strip, without stealing its width.
+  const hasNavigation = Boolean(allowArrows) && needsScroll &&
+    width >= TIMELINE_NAV_GUTTERS_PX + TIMELINE_MIN_DAY_PX + TIMELINE_INNER_PADDING_PX;
+  const viewport = Math.max(0, width - (hasNavigation ? TIMELINE_NAV_GUTTERS_PX : 0));
+  const visibleDays = Math.min(total, capacity(viewport));
+  // Never stretch a few isolated calendar days into huge squares. Floor to
+  // hundredths to avoid cumulative subpixel rounding clipping the last cell.
+  const rawWidth = (Math.max(0, viewport - TIMELINE_INNER_PADDING_PX) -
+    (visibleDays - 1) * TIMELINE_GAP_PX) / visibleDays;
+  const dayWidth = Math.max(44, Math.min(TIMELINE_MAX_DAY_PX,
+    Math.floor(rawWidth * 100) / 100));
+  return { visibleDays, dayWidth, hasNavigation, needsScroll };
+}
 function localDateKey(d) {
   const v = new Date(d);
   if (!Number.isFinite(v.getTime())) return '';

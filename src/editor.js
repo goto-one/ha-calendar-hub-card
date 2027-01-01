@@ -312,8 +312,8 @@ class HaCalendarHubEditor extends HTMLElement {
       ${this._group('layout-main','Größen und Anordnung','Termine · Tage · Müllbilder', `
         ${this._select('agenda_density','Terminzeilen',[['compact','Kompakt'],['balanced','Ausgewogen'],['comfortable','Großzügig']])}
         ${this._select('agenda_date_style','Datumsdarstellung',[['separator','Trennlinie'],['boxed','Datumsfeld mit Rahmen']])}
-        ${this._num('timeline_days','Tage insgesamt',3,60)}
-        ${this._num('timeline_visible_days','Gleichzeitig sichtbare Tagesplätze',6,14)}
+        ${this._num('timeline_days','Tage im Zeitstreifen',3,60)}
+        <p class="note">Sichtbare Tage werden automatisch an die Kartenbreite angepasst.</p>
         <div class="row">${this._checkbox('timeline_show_arrows','Navigationspfeile')}</div>
         <div class="field"><div class="fieldrow"><label>Mülltonnenbilder</label><strong data-image-percent>${c.waste_image_scale} %</strong></div>
           <input type="range" min="40" max="200" step="5" data-path="waste_image_scale" value="${c.waste_image_scale}" aria-label="Größe der Mülltonnenbilder in Prozent">

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0
+
+- Show as many complete square timeline days as the actual card width can hold; never require a manual visible-day setting.
+- Keep a readable minimum tile size and reserve navigation arrow gutters only when necessary.
+- Retain the total timeline range, swipe gestures, animated arrows, and stable selected-day scroll position.
+- Ignore the deprecated `timeline_visible_days` YAML key for backward compatibility.
+- Preserve current appearance and slim documentation; extend width/resizing regression coverage.
+
 ## v0.1.0-beta.2
 
 - Simplify the visual editor with essential options shown by default and optional advanced controls.
