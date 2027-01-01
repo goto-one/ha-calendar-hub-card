@@ -9,6 +9,14 @@
 
 Die Card benötigt keine zusätzliche Integration und wird nicht über den offiziellen HACS-Standardkatalog verteilt.
 
+## Hell- und Dunkelansicht
+
+| Dunkel | Hell |
+| :---: | :---: |
+| ![Dunkelmodus](design/beta2-dark.png) | ![Hellmodus](design/beta2-light.png) |
+
+*Beispielansichten der Card mit Demo-Terminen.* Unter **Design** zwischen **Automatisch**, **Hell** und **Dunkel** wählen. Automatisch folgt Home Assistant; die Transparenz wird separat eingestellt.
+
 ## Einrichten im grafischen Editor
 
 1. **Kalender:** Gewünschte `calendar.*`-Entitäten hinzufügen. Für Mülltermine die Erkennung beim passenden Kalender aktivieren.

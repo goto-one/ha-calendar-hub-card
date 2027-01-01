@@ -40,6 +40,8 @@ with sync_playwright() as p:
     editor.locator('select[data-path="theme_mode"]').select_option('dark')
     card.screenshot(path=str(root / 'design/beta2-dark.png'))
     editor.locator('select[data-path="theme_mode"]').select_option('light')
+    # The demo host must also use the light backdrop, not only the card palette.
+    page.evaluate("document.body.classList.add('light')")
     card.screenshot(path=str(root / 'design/beta2-light.png'))
     assert card.evaluate('el=>getComputedStyle(el.shadowRoot.querySelector("ha-card")).backgroundColor') == 'rgba(0, 0, 0, 0)'
     editor.locator('select[data-path="theme_mode"]').select_option('auto')

@@ -2,7 +2,13 @@
 
 A configurable Home Assistant dashboard card for **appointments**, **waste collection**, and a **swipeable day timeline**. No YAML is needed for setup.
 
-![Calendar Hub in dark mode](design/beta2-dark.png)
+## Appearance
+
+| Dark mode | Light mode |
+| :---: | :---: |
+| ![Calendar Hub in dark mode](design/beta2-dark.png) | ![Calendar Hub in light mode](design/beta2-light.png) |
+
+*Screenshots from the offline demo with sample events.* Choose **Auto**, **Light**, or **Dark** under **Design**. Auto follows Home Assistant; background transparency is configured separately.
 
 ## Install
 
@@ -25,7 +31,7 @@ The card is distributed through a **custom HACS repository**, not the default HA
 
 Click **„Erweiterte Einstellungen anzeigen“** only when you need separate font sizes, custom per-section colors, border details, or shadow positioning. This switch changes **the editor view only**; it does not change saved YAML. The installed version is always visible in the editor header.
 
-**Auto** follows Home Assistant's light/dark mode. Theme colors do **not** automatically change the outer background opacity. Existing YAML configurations are supported.
+Existing YAML configurations are supported.
 
 ## First-use tips
 
