@@ -58,7 +58,7 @@ test('editor provides five organized tabs and discovered calendar entities', () 
   editor.setConfig({ calendars: [{ entity: 'calendar.waste', name: 'Müll' }] });
   editor.hass = hass;
   const html = editor.shadowRoot.innerHTML;
-  assert.ok(html.includes('Kalender auswählen'));
+  assert.ok(html.includes('Kalender verwalten'));
   assert.ok(html.includes('calendar.waste'));
   assert.ok(html.includes('data-tab="waste"'));
   assert.ok(html.includes('data-tab="display"'));
@@ -149,7 +149,7 @@ test('custom, accent, and borderless waste settings render safely', () => {
 test('editor offers all border styles and custom color control only when needed', () => {
   const editor = new E();
   editor.setConfig({ waste_border_mode: 'custom', waste_border_color: '#4c4d4e' });
-  editor._tab = 'design';
+  editor._showAdvanced = true; editor._tab = 'design';
   editor._render();
   const html = editor.shadowRoot.innerHTML;
   for (const mode of ['subtle', 'accent', 'custom', 'none']) assert.ok(html.includes(`value="${mode}"`));
@@ -198,7 +198,7 @@ test('editor has an always-visible version header on every tab regardless of car
     assert.match(editor.shadowRoot.innerHTML, /class="editor-header"/);
     assert.match(editor.shadowRoot.innerHTML, new RegExp(`data-version>v${projectVersion.replace(/\\./g, "\\\\.")}`));
   }
-  editor._tab = 'design'; editor._render();
+  editor._showAdvanced = true; editor._tab = 'design'; editor._render();
   for(const field of ['background_color','background_opacity','border_color','border_opacity','border_width','border_radius','show_shadow'])
     assert.ok(editor.shadowRoot.innerHTML.includes(`data-path="${field}"`),field);
   assert.doesNotMatch(editor.shadowRoot.innerHTML,/data-path="card_border_mode"/);
@@ -266,10 +266,10 @@ test('alpha.8 optionally enables bars and preserves older configurations', async
 test('alpha.8 graphical editor controls event accent visibility and always shows version', () => {
   const editor = new E();
   editor.setConfig({ show_version: false });
-  editor._tab = 'display'; editor._render();
+  editor._showAdvanced = true; editor._tab = 'display'; editor._render();
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents"/);
   assert.match(editor.shadowRoot.innerHTML, new RegExp(`data-version>v${projectVersion.replace(/\\./g, "\\\\.")}`));
-  assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts neben Terminen/);
+  assert.match(editor.shadowRoot.innerHTML, /Farbige Balken rechts an Terminen/);
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" (?!checked)/);
   editor.setConfig({show_event_accents:true, show_version:false});
   assert.match(editor.shadowRoot.innerHTML, /data-path="show_event_accents" checked/);
@@ -464,8 +464,8 @@ test('alpha.14 documents fixed navigation gutters while retaining editor version
   editor.setConfig({timeline_show_arrows:true});
   editor._tab = 'layout'; editor._render();
   const html = editor.shadowRoot.innerHTML;
-  assert.match(html,/Tagesplatz für die beiden seitlichen Navigationstasten/);
-  assert.match(html,/Transparente Navigationspfeile/);
+  assert.match(html,/Gleichzeitig sichtbare Tagesplätze/);
+  assert.match(html,/Navigationspfeile/);
   assert.match(html,new RegExp(`data-version>v${projectVersion.replace(/\./g,"\\.")}`));
 });
 
@@ -499,7 +499,7 @@ test('alpha.16 editor exposes five organized tabs, responsive layout and theme p
   editor.setConfig({calendars:[{entity:'calendar.waste'}]});
   for (const id of ['calendars','waste','display','layout','design'])
     assert.match(editor.shadowRoot.innerHTML,new RegExp(`data-tab="${id}"`));
-  editor._tab='design';editor._render();
+  editor._showAdvanced = true; editor._tab='design';editor._render();
   const html=editor.shadowRoot.innerHTML;
   for(const key of ['theme_surface','use_custom_colors'])
     assert.ok(html.includes(key),`Missing ${key} editor setting`);
@@ -592,7 +592,7 @@ test('alpha.17 editor exposes all independent sections and shadow controls',()=>
   const editor=new E();
   editor.setConfig({theme_mode:'dark',agenda_background_custom:true,
     waste_background_custom:true,timeline_background_custom:true});
-  editor._tab='design'; editor._render(); const html=editor.shadowRoot.innerHTML;
+  editor._showAdvanced = true; editor._tab='design'; editor._render(); const html=editor.shadowRoot.innerHTML;
   for(const field of ['agenda_background_custom','waste_background_custom','timeline_background_custom',
     'agenda_background_opacity','waste_background_opacity','timeline_background_opacity',
     'shadow_color','shadow_opacity','shadow_blur','shadow_spread','shadow_x','shadow_y'])
@@ -651,4 +651,62 @@ test('beta.1 editor offers both date styles and keeps existing agenda settings',
   assert.match(html, /<option value="boxed" selected>/);
   assert.match(html, /data-path="agenda_density"/);
   assert.ok(html.includes(`data-version>v${projectVersion}`));
+});
+
+
+test('beta.2 keeps essential editor options visible and hides pixel-level controls by default', () => {
+  const editor = new E();
+  editor.setConfig({theme_mode:'dark',timeline_visible_days:7,waste_image_scale:115,
+    shadow_x:8,calendars:[{entity:'calendar.waste'}]});
+  for (const tab of ['calendars','waste','display','layout','design']) {
+    editor._tab = tab; editor._render();
+    assert.match(editor.shadowRoot.innerHTML,/data-action="toggle-advanced"/);
+    assert.match(editor.shadowRoot.innerHTML,/aria-pressed="false"/);
+    assert.match(editor.shadowRoot.innerHTML,new RegExp(`data-version>v${projectVersion.replace(/\./g,'\\.')}`));
+  }
+  editor._tab = 'design'; editor._render();
+  assert.match(editor.shadowRoot.innerHTML,/data-path="theme_mode"/);
+  assert.match(editor.shadowRoot.innerHTML,/data-path="background_opacity"/);
+  for (const optional of ['shadow_x','shadow_y','shadow_blur','waste_border_width','theme_text_color'])
+    assert.doesNotMatch(editor.shadowRoot.innerHTML,new RegExp(`data-path="${optional}"`));
+  editor._tab='layout'; editor._render();
+  for(const standard of ['agenda_date_style','agenda_density','timeline_visible_days','waste_image_scale'])
+    assert.ok(editor.shadowRoot.innerHTML.includes(`data-path="${standard}"`),standard);
+  assert.doesNotMatch(editor.shadowRoot.innerHTML,/data-path="event_meta_size"/);
+});
+
+test('beta.2 advanced mode exposes all existing settings without changing saved config', () => {
+  const editor = new E();
+  editor.setConfig({theme_mode:'light',shadow_x:6,agenda_date_style:'boxed',
+    calendars:[{entity:'calendar.waste'}]});
+  const before = JSON.stringify(editor._config);
+  editor._onClick({target:{closest:()=>({dataset:{action:'toggle-advanced'}})}});
+  assert.equal(editor._showAdvanced,true);
+  assert.equal(JSON.stringify(editor._config),before,'Switching editor mode must not touch YAML');
+  editor._tab='design'; editor._render();
+  const html = editor.shadowRoot.innerHTML;
+  assert.match(html,/data-path="shadow_x"/);
+  assert.match(html,/data-path="agenda_background_custom"/);
+  editor._tab='layout'; editor._render();
+  assert.match(editor.shadowRoot.innerHTML,/data-path="event_meta_size"/);
+  assert.match(editor.shadowRoot.innerHTML,/data-path="card_padding"/);
+  editor._onClick({target:{closest:()=>({dataset:{action:'toggle-advanced'}})}});
+  assert.equal(editor._showAdvanced,false);
+  assert.equal(JSON.stringify(editor._config),before);
+});
+
+test('beta.2 reset buttons restore complete appearance and sizing without removing calendars', () => {
+  const editor = new E();
+  editor.setConfig({border_color:'#223344',border_width:4,background_opacity:70,
+    agenda_density:'comfortable',waste_image_scale:155,shadow_x:9,
+    calendars:[{entity:'calendar.waste',name:'Meine Termine'}]});
+  editor._onClick({target:{closest:()=>({dataset:{action:'reset-theme'}})}});
+  assert.equal(editor._config.border_color,'#ffffff');
+  assert.equal(editor._config.border_width,0);
+  assert.equal(editor._config.background_opacity,0);
+  assert.equal(editor._config.shadow_x,0);
+  editor._onClick({target:{closest:()=>({dataset:{action:'reset-layout'}})}});
+  assert.equal(editor._config.waste_image_scale,100);
+  assert.equal(editor._config.agenda_density,'balanced');
+  assert.equal(editor._config.calendars[0].name,'Meine Termine');
 });

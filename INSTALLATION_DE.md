@@ -1,43 +1,39 @@
-# HA Calendar Hub Card — v0.1.0-beta.1
+# HA Calendar Hub Card – Anleitung
 
-## Erste Beta: Was ist neu?
+## Installation
 
-Die erste Beta basiert auf der funktionierenden Alpha 17. Es werden nur die beiden besprochenen Oberflächenpunkte geändert:
+1. Home Assistant öffnen und **HACS → Benutzerdefinierte Repositories** aufrufen.
+2. `https://github.com/goto-one/ha-calendar-hub-card` als **Dashboard**-Repository hinzufügen.
+3. **HA Calendar Hub Card** installieren und gegebenenfalls das Dashboard neu laden.
+4. Dashboard bearbeiten → **Karte hinzufügen** → **HA Calendar Hub Card** auswählen.
 
-1. **Design → Darstellungsmodus:** Auto, Hell und Dunkel stehen jetzt in einem platzsparenden Dropdown statt in drei großen Buttons. Die Farbpalette und der automatische Wechsel nach `hass.themes.darkMode` funktionieren unverändert wie bei der Heating Topology Card. Hintergrund, Deckkraft, Rahmen und Schatten bleiben davon unabhängig.
-2. **Layout → Terminzeilen → Datumsdarstellung:** Standardmäßig gibt es keinen inneren Datumsrahmen mehr. Stattdessen trennt eine kurze, dezente vertikale Linie das Datum vom Ereignis. Wer das alte Design zurückhaben möchte, wählt **Datumsfeld mit Rahmen (bisher)**.
+Die Card benötigt keine zusätzliche Integration und wird nicht über den offiziellen HACS-Standardkatalog verteilt.
 
-Die Terminzeilen bleiben gleich hoch und behalten die vereinbarten Schriftgrößen. Mülltonnen, Kalender, Touch-Wischen, Pfeile und die stabile Scrollposition bleiben unverändert. **Deine aktuelle YAML muss nicht angepasst werden.**
+## Einrichten im grafischen Editor
 
-Optional:
+1. **Kalender:** Gewünschte `calendar.*`-Entitäten hinzufügen. Für Mülltermine die Erkennung beim passenden Kalender aktivieren.
+2. **Müll:** Abfallarten einschalten, passende Suchbegriffe eintragen und ein mitgeliefertes Tonnenbild, eigenes Bild oder Icon auswählen.
+3. **Inhalte:** Terminliste, Müllabfuhr und Tagesleiste nach Bedarf ein-/ausblenden. Anzahl, Zeiträume und Überschriften auswählen.
+4. **Layout:** Terminzeilen, Datumsdarstellung, sichtbare Tage und die Bildgröße in Prozent einstellen.
+5. **Design:** **Automatisch**, **Hell** oder **Dunkel** wählen. Transparenz, Eckenradius und Schatten sind unabhängig vom Farbmodus.
 
-```yaml
-theme_mode: auto                 # auto | light | dark
-agenda_date_style: separator    # separator | boxed
-```
+**Weniger ist mehr:** Die häufig benötigten Optionen sind direkt sichtbar. Mit **„Erweiterte Einstellungen anzeigen“** werden zusätzliche Farben, Schriftgrößen, Rahmen- und Schattenwerte eingeblendet. Das verändert die gespeicherte Konfiguration nicht. Die Versionsnummer steht immer oben im Editor.
 
-## GitHub und HACS aktualisieren
+## Bedienung
 
-1. Das komplette Repository-ZIP `ha-calendar-hub-card-v0.1.0-beta.1.zip` entpacken.
-2. **Den Inhalt**, nicht einen zusätzlichen Unterordner, in das vorhandene lokale Repository `goto-one/ha-calendar-hub-card` übernehmen. Den vorhandenen `.git`-Ordner nicht löschen.
-3. GitHub Desktop: mit englischer Summary und Description aus `RELEASE_NOTES.md` committen und auf `main` pushen.
-4. Im Repository-Ordner mit Git Bash:
+- Tagesleiste mit dem Finger wischen, mit der Maus ziehen oder die seitlichen Pfeile nutzen.
+- Ein Tag kann angetippt werden, um seine Termine anzuzeigen. Die Leiste springt dabei nicht zurück.
+- Mülltonnen zeigen abhängig von deinen Einstellungen Bilder, Namen, Tage bis zur Abholung und/oder das Datum.
+- Die Kalender- und Müll-Einstellungen werden mit der normalen Dashboard-Konfiguration gespeichert.
 
-```bash
-git tag -a v0.1.0-beta.1 -m "HA Calendar Hub Card beta.1"
-git push origin v0.1.0-beta.1
-```
+## Aktualisieren
 
-5. In GitHub Actions auf den erfolgreichen Build warten und im GitHub-Release das Asset `ha-calendar-hub-card.js` prüfen.
-6. In Home Assistant im benutzerdefinierten HACS-Dashboard-Repository aktualisieren. Bei Bedarf Browser-/Frontend-Ressourcen neu laden.
-7. Im grafischen Editor muss in **allen fünf Reitern** `v0.1.0-beta.1` dauerhaft sichtbar sein.
+In HACS die neue Version installieren und das Dashboard neu laden. Falls noch eine alte Versionsnummer erscheint, die Dashboard-Ressourcen beziehungsweise den Browser-Cache aktualisieren. Die bisherige YAML kann unverändert verwendet werden.
 
-Es ist keine Aufnahme in den offiziellen HACS-Standardkatalog erforderlich.
+**Manuelle Installation:** `ha-calendar-hub-card.js` aus einem GitHub-Release als Dashboard-Ressource einbinden und die Karte mit `type: custom:ha-calendar-hub-card` hinzufügen.
 
-## Tests
+## Bei Problemen
 
-- `npm run check`: **59/59 automatisierte Tests** einschließlich Syntaxprüfung und selbstenthaltendem HACS-Build.
-- `python3 tools/qa-browser-beta1.py`: Chromium-Prüfung mit der tatsächlich ausgelieferten JavaScript-Datei. Geprüft: rahmenloses Datum mit Trennlinie, alternativ alter Rahmen, Auto/Hell/Dunkel-Dropdown mit Live-Aktualisierung, Außenrahmen, unveränderte Scrollposition bei späterer Tagesauswahl sowie schmale Mobilansicht.
-- Bilder: `design/beta1-before-after.png`, `design/beta1-agenda-separator.png`, `design/beta1-editor-theme-dropdown.png` und `design/beta1-mobile.png`.
-
-**Hinweis:** Diese Beta wurde hier offline geprüft. Der Test in der echten Home-Assistant-Installation steht noch aus.
+- **Keine Termine:** Kalender-Entität und ihre Ereignisse in Home Assistant prüfen.
+- **Keine Müllabholungen:** Suchbegriffe, ausgewählten Kalender und Suchzeitraum kontrollieren.
+- **Alte Ansicht:** Versionsnummer im Editor prüfen und HACS-/Browser-Ressourcen aktualisieren.

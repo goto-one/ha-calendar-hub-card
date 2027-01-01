@@ -1,6 +1,6 @@
 """Reproducibly crop six originally generated RGBA waste assets.
 
-Input is design/waste-source-alpha-v2.png (a purpose-generated 3x2 sprite
+Input is assets/waste/source-sprite.png (a purpose-generated 3x2 sprite
 sheet with a genuine transparent alpha channel). No external image licenses,
 GrabCut segmentation, dependency on a checkerboard, or third-party assets.
 Requires Pillow only. Generated assets are committed to assets/waste.
@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-source = Image.open(ROOT / 'design' / 'waste-source-alpha-v2.png').convert('RGBA')
+source = Image.open(ROOT / 'assets' / 'waste' / 'source-sprite.png').convert('RGBA')
 assert source.size == (1536, 1024), 'Expected original 3x2 sprite sheet at 1536x1024'
 OUT = ROOT / 'assets' / 'waste'
 OUT.mkdir(parents=True, exist_ok=True)

@@ -10,8 +10,8 @@ const WASTE_IMAGE_CHOICES = [
 ];
 class HaCalendarHubEditor extends HTMLElement {
   constructor() {
-    super(); this.attachShadow({ mode: 'open' }); this._config = normalizeConfig({}); this._tab = 'calendars'; this._hass = null; this._entitySignature = '';
-    this._openGroups = new Set(['display-main', 'layout-timeline', 'layout-agenda', 'design-mode', 'waste-bio', 'calendar-0']);
+    super(); this.attachShadow({ mode: 'open' }); this._config = normalizeConfig({}); this._tab = 'calendars'; this._showAdvanced = false; this._hass = null; this._entitySignature = '';
+    this._openGroups = new Set(['display-main', 'display-search', 'layout-main', 'design-mode', 'waste-bio', 'calendar-0']);
     this.shadowRoot.addEventListener('click', e => this._onClick(e));
     this.shadowRoot.addEventListener('input', e => {
       if (e.target.dataset.path) this._updateField(e.target, false);
@@ -91,8 +91,12 @@ class HaCalendarHubEditor extends HTMLElement {
   _onClick(event) {
     const button = event.target.closest('button'); if (!button) return;
     if (button.dataset.tab) { this._tab = button.dataset.tab; this._render(); return; }
+    if (button.dataset.action === 'toggle-advanced') { this._showAdvanced = !this._showAdvanced; this._render(); return; }
     if (button.dataset.action === 'reset-theme') {
       for (const key of ['theme_mode', 'theme_surface', 'use_custom_colors',
+        'background_color', 'background_opacity', 'border_color', 'border_opacity',
+        'border_width', 'border_radius', 'show_shadow', 'background', 'surface_style',
+        'waste_border_mode', 'waste_border_color', 'waste_border_width', 'waste_border_radius',
         'theme_text_color', 'theme_secondary_color', 'theme_accent_color', 'theme_divider_color',
         'agenda_background_custom', 'agenda_background_color', 'agenda_background_opacity',
         'waste_background_custom', 'waste_background_color', 'waste_background_opacity',
@@ -104,6 +108,7 @@ class HaCalendarHubEditor extends HTMLElement {
     }
     if (button.dataset.action === 'reset-layout') {
       for (const key of ['card_padding', 'section_spacing', 'agenda_gap', 'agenda_date_style',
+        'agenda_density', 'waste_image_scale', 'image_size', 'compact',
         'header_font_size', 'section_font_size', 'event_title_size', 'event_meta_size',
         'agenda_date_size', 'timeline_number_size', 'timeline_weekday_size',
         'timeline_icon_size', 'waste_title_size', 'waste_countdown_size',
@@ -210,13 +215,13 @@ class HaCalendarHubEditor extends HTMLElement {
         <input type="color" data-path="calendars.${i}.color" value="${esc(safeColor(c.color, '#69a6da'))}"></div>
     `)).join('');
     return `<div class="panel"><div class="intro"><div class="title">Kalender verwalten</div>
-      <div class="hint">Beliebige HA-Kalender auswählen. Einträge zum Bearbeiten aufklappen.</div></div>
+    </div>
       ${rows || '<div class="empty">Noch kein Kalender hinzugefügt.</div>'}
       <div class="item"><div class="title">Kalender hinzufügen</div>
         <div class="row"><select data-calendar-picker ${available.length ? '' : 'disabled'}>
           ${available.map(entity => `<option value="${esc(entity)}">${esc(this._hass?.states?.[entity]?.attributes?.friendly_name || entity)} (${esc(entity)})</option>`).join('')}</select>
           <button class="primary" data-action="add-calendar" ${available.length ? '' : 'disabled'}>+ Hinzufügen</button></div>
-        <div class="hint">Nur Home-Assistant-Kalender aus calendar.* erscheinen hier.</div></div></div>`;
+        </div></div>`;
   }
   _wastePanel() {
     const items = this._config.waste_types.map((w, i) => {
@@ -246,10 +251,10 @@ class HaCalendarHubEditor extends HTMLElement {
         `${w.enabled === false ? 'Deaktiviert · ' : ''}Erkennung: ${w.patterns || 'keine Suchbegriffe'}`, body);
     }).join('');
     return `<div class="panel"><div class="intro"><div class="title">Müllabfuhr verwalten</div>
-      <div class="hint">Abfallarten einzeln aufklappen, eigene Bilder wählen oder Icons nutzen.</div></div>
+    </div>
       ${items}
       <button class="primary" data-action="add-waste">+ Abfallart hinzufügen</button>
-      <div class="hint">Bild-Fallback: Benutzerbild → Standardgrafik → Icon. Hochgeladene Bilder werden auf max. 512 px verkleinert und direkt in der Dashboard-Konfiguration gespeichert.</div></div>`;
+    </div>`;
   }
   _checkbox(path, label) { const val = path.split('.').reduce((x, p) => x?.[p], this._config); return `<label class="check"><input type="checkbox" data-path="${path}" ${val ? 'checked' : ''}> ${label}</label>`; }
   _num(path, title, min, max, step = 1) { const val = path.split('.').reduce((x, p) => x?.[p], this._config); return `<div class="fieldrow"><label>${title}</label><input type="number" min="${min}" max="${max}" step="${step}" data-path="${path}" value="${esc(val)}"></div>`; }
@@ -259,6 +264,7 @@ class HaCalendarHubEditor extends HTMLElement {
       <summary><span class="disclosure-title">${esc(title)}</span><span class="disclosure-lead">${esc(lead)}</span></summary>
       <div class="detail-body">${content}</div></details>`;
   }
+  _advanced(content) { return this._showAdvanced ? content : ''; }
   _select(path, label, options) {
     const current = this._config[path];
     return `<div class="field"><label>${esc(label)}</label><select data-path="${path}">${options.map(([id, name]) =>
@@ -266,179 +272,153 @@ class HaCalendarHubEditor extends HTMLElement {
   }
   _displayPanel() {
     const c = this._config;
-    const heading = (switchPath, inputPath, defaultLabel) => `<div class="heading-setting">
-      <div class="row">${this._checkbox(switchPath, `Titel anzeigen: ${defaultLabel}`)}</div>
-      <div class="field"><label>Eigene Überschrift (leer = Standard)</label>
-        <input data-path="${inputPath}" value="${esc(c[inputPath] || '')}" placeholder="${esc(defaultLabel)}"
-        ${!c[switchPath] ? 'disabled' : ''}></div></div>`;
-    return `<div class="panel"><div class="intro"><div class="title">Inhalte und Beschriftungen</div>
-      <div class="hint">Was soll in deiner Karte erscheinen? Alle Änderungen werden in der Vorschau sichtbar.</div></div>
-      ${this._group('display-main', 'Sichtbare Bereiche', 'Terminliste · Müllabfuhr · Tagesleiste', `
-        <div class="row">${this._checkbox('show_agenda', 'Terminliste')}${this._checkbox('show_waste', 'Müllabfuhr')}${this._checkbox('show_timeline', 'Tagesleiste')}</div>
-        <div class="row">${this._checkbox('show_today_status', 'Heutigen Status anzeigen')}${this._checkbox('waste_show_in_agenda', 'Müll auch in Terminliste')}</div>
-        <div class="row">${this._checkbox('show_event_accents', 'Farbige Balken rechts neben Terminen')}</div>
+    const heading = (showKey, titleKey, label) => `<div class="heading-setting">
+      <div class="row">${this._checkbox(showKey, label)}</div>
+      ${c[showKey] ? `<div class="field"><label>Text (leer = Standard)</label><input data-path="${titleKey}" value="${esc(c[titleKey] || '')}" placeholder="${esc(label)}"></div>` : ''}</div>`;
+    return `<div class="panel">
+      ${this._group('display-main', 'Bereiche anzeigen', 'Termine · Müll · Tagesleiste', `
+        <div class="row">${this._checkbox('show_agenda','Terminliste')}${this._checkbox('show_waste','Müllabfuhr')}${this._checkbox('show_timeline','Tagesleiste')}</div>
+        <div class="row">${this._checkbox('show_today_status','Heutigen Status anzeigen')}</div>
       `)}
-      ${this._group('display-headings', 'Überschriften', 'Individuelle Titel – oder ganz ohne Titel', `
-        <div class="heading-setting"><div class="row">${this._checkbox('show_title', 'Haupttitel anzeigen')}</div>
-          <div class="field"><label>Haupttitel</label><input data-path="title" value="${esc(c.title || '')}" placeholder="📅 Termine" ${!c.show_title ? 'disabled' : ''}></div></div>
-        ${heading('show_agenda_title', 'agenda_title', 'Anstehende Termine')}
-        ${heading('show_waste_title', 'waste_title', 'Müllabfuhr')}
-        ${heading('show_timeline_title', 'timeline_title', 'Kalenderübersicht')}
+      ${this._group('display-search', 'Anzahl und Zeitraum', 'Termine und Müllabholungen', `
+        ${this._num('agenda_days','Termine im Voraus (Tage)',1,90)}
+        ${this._num('max_events','Anzahl Termine',1,50)}
+        ${this._num('waste_days','Müllabfuhr suchen (Tage)',1,365)}
+        <div class="row">${this._checkbox('waste_next_per_type','Nur nächste Abholung je Müllart')}</div>
       `)}
-      ${this._group('display-waste', 'Inhalte der Müllkacheln', 'Bild · Name · Countdown · Datum', `
-        <div class="row">${this._checkbox('waste_show_image', 'Tonnenbild')}${this._checkbox('waste_show_label', 'Name / Text')}
-          ${this._checkbox('waste_show_countdown', 'Countdown')}${this._checkbox('waste_show_date', 'Datum')}</div>
-        <div class="hint">Alle vier Angaben sind unabhängig voneinander einstellbar. Auch eine reine Bilddarstellung ist möglich.</div>
+      ${this._group('display-headings', 'Überschriften', 'Namen ändern oder ausblenden', `
+        ${heading('show_title','title','Haupttitel')}
+        ${heading('show_agenda_title','agenda_title','Anstehende Termine')}
+        ${heading('show_waste_title','waste_title','Müllabfuhr')}
+        ${heading('show_timeline_title','timeline_title','Kalenderübersicht')}
       `)}
-      ${this._group('display-search', 'Zeiträume und Aktualisierung', 'Kalenderabfrage · Terminanzahl · Müllabholung', `
-        ${this._num('agenda_days', 'Vorschau Terminliste (Tage)', 1, 90)}
-        ${this._num('max_events', 'Maximal angezeigte Termine', 1, 50)}
-        ${this._num('waste_days', 'Müllabfuhr-Suchzeitraum (Tage)', 1, 365)}
-        ${this._num('max_waste', 'Maximal angezeigte Abholungen', 1, 30)}
-        <div class="row">${this._checkbox('waste_next_per_type', 'Nur nächste Abholung je Müllart')}</div>
-        <div class="field"><label>Heutige Abholung ausblenden nach</label>
-          <input type="time" data-path="hide_today_waste_after" value="${esc(c.hide_today_waste_after)}"></div>
-        ${this._num('refresh_seconds', 'Kalender aktualisieren (Sekunden)', 30, 3600)}
+      ${this._group('display-waste', 'Müllkacheln', 'Bild · Name · Countdown · Datum', `
+        <div class="row">${this._checkbox('waste_show_image','Bild')}${this._checkbox('waste_show_label','Name')}
+          ${this._checkbox('waste_show_countdown','Countdown')}${this._checkbox('waste_show_date','Datum')}</div>
       `)}
-      ${this._group('display-version', 'Weitere Angaben', 'Optionaler Versionshinweis auf der Karte', `
-        <div class="row">${this._checkbox('show_version', 'Versionszeile unten auf der Karte anzeigen')}</div>
-        <div class="hint">Die Versionsnummer oben im Editor bleibt unabhängig davon immer sichtbar.</div>
-      `)}
+      ${this._advanced(this._group('display-extra','Zusätzliche Optionen','Sonderfälle und Aktualisierung', `
+        <div class="row">${this._checkbox('waste_show_in_agenda','Mülltermine zusätzlich in der Terminliste')}</div>
+        <div class="row">${this._checkbox('show_event_accents','Farbige Balken rechts an Terminen')}</div>
+        <div class="row">${this._checkbox('show_version','Version auch auf der Karte anzeigen')}</div>
+        ${this._num('max_waste','Maximale Abholungen',1,30)}
+        <div class="field"><label>Heutige Abholung ausblenden ab</label><input type="time" data-path="hide_today_waste_after" value="${esc(c.hide_today_waste_after)}"></div>
+        ${this._num('refresh_seconds','Aktualisieren alle (Sekunden)',30,3600)}
+      `))}
     </div>`;
   }
   _layoutPanel() {
     const c = this._config;
-    return `<div class="panel"><div class="intro"><div class="title">Proportionen und Abstände</div>
-      <div class="hint">Die abgestimmten Alpha-15-Maße sind die Standardwerte. Weitere Details nur bei Bedarf öffnen.</div></div>
-      ${this._group('layout-timeline', 'Horizontale Tagesleiste', 'Sichtbare Tage · Pfeile · quadratische Felder', `
-        ${this._num('timeline_days', 'Zeitraum insgesamt (Tage)', 3, 60)}
-        ${this._num('timeline_visible_days', 'Sichtbare Tagesplätze (Zielwert)', 6, 14)}
-        <div class="row">${this._checkbox('timeline_show_arrows', 'Transparente Navigationspfeile')}</div>
-        <div class="hint">Bei aktiven Pfeilen wird ein Tagesplatz für die beiden seitlichen Navigationstasten reserviert. Fingerwischen und Mausziehen bleiben möglich.</div>
-        ${this._num('timeline_number_size', 'Tageszahl (px)', 13, 22)}
-        ${this._num('timeline_weekday_size', 'Wochentag (px)', 9, 15, 0.5)}
-        ${this._num('timeline_icon_size', 'Ereignissymbol (px)', 10, 20)}
-        ${this._num('day_radius', 'Eckenradius der Tagesfelder (px)', 0, 24)}
-      `)}
-      ${this._group('layout-agenda', 'Terminzeilen', 'Textgrößen · Datumsfeld · Dichte', `
-        ${this._select('agenda_density', 'Zeilenhöhe / Grundlayout', [
-          ['compact','Kompakt'], ['balanced','Ausgewogen (Standard)'], ['comfortable','Großzügig']])}
-        ${this._select('agenda_date_style', 'Datumsdarstellung', [
-          ['separator','Ohne Rahmen · vertikale Trennlinie'], ['boxed','Datumsfeld mit Rahmen (bisher)']])}
-        ${this._num('event_title_size', 'Termintitel (px)', 12, 19, 0.5)}
-        ${this._num('event_meta_size', 'Zusatzzeile (px)', 10, 16, 0.5)}
-        ${this._num('agenda_date_size', 'Datumszahl (px)', 12, 18, 0.5)}
-        ${this._num('event_radius', 'Eckenradius Terminzeilen (px)', 0, 24)}
-        ${this._num('agenda_gap', 'Abstand zwischen Terminen (px)', 2, 14)}
-      `)}
-      ${this._group('layout-waste', 'Müllkacheln', 'Bildgröße · Kachelbreite · Beschriftungen', `
-        <div class="field"><div class="fieldrow"><label>Größe der Mülltonnenbilder</label><strong data-image-percent>${c.waste_image_scale} %</strong></div>
+    return `<div class="panel">
+      ${this._group('layout-main','Größen und Anordnung','Termine · Tage · Müllbilder', `
+        ${this._select('agenda_density','Terminzeilen',[['compact','Kompakt'],['balanced','Ausgewogen'],['comfortable','Großzügig']])}
+        ${this._select('agenda_date_style','Datumsdarstellung',[['separator','Trennlinie'],['boxed','Datumsfeld mit Rahmen']])}
+        ${this._num('timeline_days','Tage insgesamt',3,60)}
+        ${this._num('timeline_visible_days','Gleichzeitig sichtbare Tagesplätze',6,14)}
+        <div class="row">${this._checkbox('timeline_show_arrows','Navigationspfeile')}</div>
+        <div class="field"><div class="fieldrow"><label>Mülltonnenbilder</label><strong data-image-percent>${c.waste_image_scale} %</strong></div>
           <input type="range" min="40" max="200" step="5" data-path="waste_image_scale" value="${c.waste_image_scale}" aria-label="Größe der Mülltonnenbilder in Prozent">
           <div class="scale-marks"><span>40 %</span><span>100 %</span><span>200 %</span></div></div>
-        ${this._num('image_size', 'Grundgröße bei 100 % (px)', 36, 180)}
-        ${this._num('waste_tile_min_width', 'Minimale Kachelbreite (px)', 105, 220)}
-        ${this._num('waste_title_size', 'Name der Abfallart (px)', 10, 17)}
-        ${this._num('waste_countdown_size', 'Countdown (px)', 10, 18)}
-        ${this._num('waste_date_size', 'Abholdatum (px)', 9, 15)}
       `)}
-      ${this._group('layout-general', 'Gesamtkarten-Layout', 'Innenabstand · Haupttitel · Trennlinien', `
-        ${this._num('card_padding', 'Innenabstand der Karte (px)', 8, 24)}
-        ${this._num('section_spacing', 'Abstand an Trennlinien (px)', 5, 24)}
-        ${this._num('header_font_size', 'Hauptüberschrift (px)', 14, 26)}
-        ${this._num('section_font_size', 'Bereichsüberschriften (px)', 11, 20)}
-        ${this._num('status_radius', 'Eckenradius Heute-Status (px)', 0, 24)}
-        <div class="row">${this._checkbox('compact', 'Zusätzlicher Kompaktmodus')}</div>
-      `)}
-      <div class="row end-row"><button type="button" class="ghost" data-action="reset-layout">Größen und Abstände zurücksetzen</button></div>
+      ${this._advanced(this._group('layout-fonts','Schriftgrößen','Einzelne Texte, Zahlen und Symbole', `
+        ${this._num('header_font_size','Hauptüberschrift (px)',14,26)}
+        ${this._num('section_font_size','Bereichsüberschrift (px)',11,20)}
+        ${this._num('event_title_size','Termintitel (px)',12,19,0.5)}
+        ${this._num('event_meta_size','Zusatztext (px)',10,16,0.5)}
+        ${this._num('agenda_date_size','Termindatum (px)',12,18,0.5)}
+        ${this._num('timeline_number_size','Tageszahl (px)',13,22)}
+        ${this._num('timeline_weekday_size','Wochentag (px)',9,15,0.5)}
+        ${this._num('timeline_icon_size','Tagesleiste: Symbol (px)',10,20)}
+        ${this._num('waste_title_size','Müllart (px)',10,17)}
+        ${this._num('waste_countdown_size','Countdown (px)',10,18)}
+        ${this._num('waste_date_size','Abholdatum (px)',9,15)}
+      `))}
+      ${this._advanced(this._group('layout-spacing','Abstände und Ecken','Nur bei individueller Anpassung nötig', `
+        ${this._num('card_padding','Karten-Innenabstand (px)',8,24)}
+        ${this._num('section_spacing','Bereichsabstände (px)',5,24)}
+        ${this._num('agenda_gap','Terminabstand (px)',2,14)}
+        ${this._num('event_radius','Ecken der Termine (px)',0,24)}
+        ${this._num('day_radius','Ecken der Tagesfelder (px)',0,24)}
+        ${this._num('status_radius','Ecken der Statuszeile (px)',0,24)}
+        ${this._num('waste_tile_min_width','Müllkacheln Mindestbreite (px)',105,220)}
+        ${this._num('image_size','Basisgröße der Müllbilder (px)',36,180)}
+        <div class="row">${this._checkbox('compact','Zusätzlicher Kompaktmodus')}</div>
+      `))}
+      <div class="row end-row"><button type="button" class="ghost" data-action="reset-layout">Layout zurücksetzen</button></div>
     </div>`;
   }
   _designPanel() {
     const c = this._config;
     const themeSelector = this._select('theme_mode', 'Farbschema', [
-      ['auto', 'Automatisch (Home Assistant)'],
-      ['light', 'Hell'],
-      ['dark', 'Dunkel'],
+      ['auto','Automatisch (Home Assistant)'], ['light','Hell'], ['dark','Dunkel'],
     ]);
-    return `<div class="panel"><div class="intro"><div class="title">Farben und Theme</div>
-      <div class="hint">Hell-/Dunkelfarben wie bei Heating Topology: Farbmodus und Deckkraft bleiben getrennt.</div></div>
-      ${this._group('design-mode', 'Darstellungsmodus', 'Auto · Hell · Dunkel', `
+    const opacity = key => `<div class="field"><div class="fieldrow"><label>Deckkraft</label><strong data-opacity="${key}">${c[key]} %</strong></div>
+      <input type="range" min="0" max="100" step="1" data-path="${key}" value="${c[key]}"></div>`;
+    return `<div class="panel">
+      ${this._group('design-mode','Farben und Hintergrund','Home Assistant · Hell · Dunkel', `
         ${themeSelector}
-        <div class="hint"><strong>Auto</strong> folgt dem aktuellen Home-Assistant-Hell-/Dunkelmodus. <strong>Hell/Dunkel</strong> erzwingen nur die Farbpalette; Transparenz und Rahmen bleiben unabhängig.</div>
-        ${this._select('theme_surface', 'Hintergrund / Oberfläche', [
-          ['auto','Wie eingestellte Hintergrundfarbe / Deckkraft'],
-          ['glass','Leicht transparentes Glas'], ['solid','Deckender Kartenhintergrund'],
-          ['transparent','Vollständig transparent'], ['custom','Eigene Farbe und Deckkraft']])}
-        <div class="hint">Keine automatische Deckfläche: 0 % Deckkraft bleibt auch in Hell/Dunkel vollständig transparent. Glas/Deckend sind ausdrücklich wählbare Alternativen.</div>
+        ${this._select('theme_surface','Kartenhintergrund',[
+          ['auto','Wie bisher / eigene Deckkraft'], ['transparent','Transparent'],
+          ['glass','Leicht getönt'], ['solid','Deckend'], ['custom','Eigene Farbe']])}
+        ${['auto','custom'].includes(c.theme_surface) ? `<div class="field"><label>Hintergrundfarbe</label>
+          <input type="color" data-path="background_color" value="${esc(c.background_color)}"></div>
+          ${opacity('background_opacity')}` : ''}
+        ${this._select('surface_style','Termin- und Tagesfelder',[
+          ['transparent','Transparent'], ['subtle','Leicht getönt'], ['theme','Theme-Fläche']])}
+        <div class="row">${this._checkbox('show_shadow','Außenschatten')}</div>
+        ${this._num('border_radius','Eckenradius (px)',0,40)}
       `)}
-      ${this._group('design-colors', 'Individuelle Akzent- und Textfarben', 'Optional – Standardpaletten bleiben als Ausgangspunkt', `
-        <div class="row">${this._checkbox('use_custom_colors','Eigene Schrift-, Akzent- und Linienfarben verwenden')}</div>
+      ${this._advanced(this._group('design-colors','Eigene Schrift- und Akzentfarben','Nur wenn die Standardfarben nicht passen', `
+        <div class="row">${this._checkbox('use_custom_colors','Eigene Farben verwenden')}</div>
         ${c.use_custom_colors ? `<div class="cols">
           <div class="field"><label>Haupttext</label><input type="color" data-path="theme_text_color" value="${esc(c.theme_text_color)}"></div>
           <div class="field"><label>Zusatztext</label><input type="color" data-path="theme_secondary_color" value="${esc(c.theme_secondary_color)}"></div>
-          <div class="field"><label>Akzentfarbe</label><input type="color" data-path="theme_accent_color" value="${esc(c.theme_accent_color)}"></div>
-          <div class="field"><label>Trennlinien / Rahmen</label><input type="color" data-path="theme_divider_color" value="${esc(c.theme_divider_color)}"></div>
-        </div><div class="hint">Die individuellen Farben übersteuern die gewählte Palette. Einzelne Kalender behalten ihre Ereignisfarben.</div>` :
-          '<div class="hint">Die Standardfarben werden automatisch nach Theme gewählt.</div>'}
-      `)}
-      ${this._group('design-surfaces', 'Unterkacheln und Hintergründe', 'Transparenz · Deckkraft · Kartenrahmen', `
-        ${this._select('surface_style','Hintergrund der Termin- und Tagesfelder', [
-          ['transparent','Vollständig transparent'], ['subtle','Leicht getönt (transparent)'],
-          ['theme','Theme-Fläche']])}
-        <div class="hint">Der äußere Kartenrahmen verwendet weiterhin dieselbe CSS-Geometrie wie die Room Temp & Humidity Card.</div>
-        <div class="cols"><div class="field"><label>Eigene Hintergrundfarbe</label>
-          <input type="color" data-path="background_color" value="${esc(c.background_color)}"></div>
-          <div class="field"><label>Außenrahmen-Farbe</label>
-          <input type="color" data-path="border_color" value="${esc(c.border_color)}"></div></div>
-        <div class="field"><div class="fieldrow"><label>Deckkraft eigene Hintergrundfarbe</label><strong data-opacity="background_opacity">${c.background_opacity} %</strong></div>
-          <input type="range" min="0" max="100" step="1" data-path="background_opacity" value="${c.background_opacity}"></div>
-        <div class="field"><div class="fieldrow"><label>Deckkraft Außenrahmen</label><strong data-opacity="border_opacity">${c.border_opacity} %</strong></div>
-          <input type="range" min="0" max="100" step="1" data-path="border_opacity" value="${c.border_opacity}"></div>
-        ${this._num('border_width','Außenrahmen-Breite (px; 0 = nur Schatten)',0,8)}
-        ${this._num('border_radius','Eckenradius der gesamten Card (px)',0,40)}
-        <div class="row">${this._checkbox('show_shadow','Außenschatten anzeigen')}</div>
-        ${this._select('background','Zusätzlicher Hintergrundeffekt', [
-          ['theme','Kein zusätzlicher Effekt'], ['transparent','Transparent'], ['gradient','Dezenter Farbverlauf']])}
-        <div class="hint">Die Außenkarte behält dieselben Hintergrund- und Rahmenwerte in allen drei Modi. Nur die automatisch vorgeschlagenen Farben richten sich nach Hell/Dunkel.</div>
-      `)}
-      ${this._group('design-panels', 'Innenflächen getrennt gestalten', 'Terminliste · Müllabfuhr · Tagesleiste', `
-        <div class="hint">Wie bei Heating Topology: Jede Fläche kann unabhängig transparent oder farbig sein. Ohne eigene Einstellung gilt der gemeinsame Kachelstil.</div>
+          <div class="field"><label>Akzent</label><input type="color" data-path="theme_accent_color" value="${esc(c.theme_accent_color)}"></div>
+          <div class="field"><label>Linien</label><input type="color" data-path="theme_divider_color" value="${esc(c.theme_divider_color)}"></div>
+        </div>` : ''}
+      `))}
+      ${this._advanced(this._group('design-frame','Außenrahmen','Farbe · Stärke · Transparenz', `
+        <div class="field"><label>Rahmenfarbe</label><input type="color" data-path="border_color" value="${esc(c.border_color)}"></div>
+        ${opacity('border_opacity')}
+        ${this._num('border_width','Rahmenbreite (px)',0,8)}
+        ${this._select('background','Zusätzlicher Hintergrundeffekt',[
+          ['theme','Keiner'], ['transparent','Transparent'], ['gradient','Dezenter Farbverlauf']])}
+      `))}
+      ${this._advanced(this._group('design-panels','Bereiche einzeln gestalten','Termine · Müll · Tagesleiste', `
         ${['agenda','waste','timeline'].map(section => {
-          const label = { agenda:'Terminliste', waste:'Müllabfuhr', timeline:'Tagesleiste' }[section];
+          const label = {agenda:'Terminliste',waste:'Müllabfuhr',timeline:'Tagesleiste'}[section];
           const customKey = `${section}_background_custom`;
-          return `<div class="item"><div class="title">${label}</div><div class="row">
-              ${this._checkbox(customKey,'Eigene Hintergrundfarbe und Deckkraft')}
-            </div>${c[customKey] ? `<div class="cols"><div class="field"><label>Flächenfarbe</label>
-                <input type="color" data-path="${section}_background_color" value="${esc(c[`${section}_background_color`] || (isHassDark(this._hass) ? '#202326' : '#e9ebed'))}"></div></div>
-              <div class="field"><div class="fieldrow"><label>Deckkraft</label><strong data-opacity="${section}_background_opacity">${c[`${section}_background_opacity`]} %</strong></div>
-                <input type="range" min="0" max="100" step="1" data-path="${section}_background_opacity" value="${c[`${section}_background_opacity`]}"></div>` : ''}</div>`;
+          return `<div class="item"><div class="title">${label}</div>
+            <div class="row">${this._checkbox(customKey,'Eigene Fläche verwenden')}</div>
+            ${c[customKey] ? `<div class="field"><label>Farbe</label>
+              <input type="color" data-path="${section}_background_color" value="${esc(c[`${section}_background_color`] || (isHassDark(this._hass) ? '#202326' : '#e9ebed'))}"></div>
+              ${opacity(`${section}_background_opacity`)}` : ''}</div>`;
         }).join('')}
-      `)}
-      ${this._group('design-shadow', 'Außenschatten wie bei Heating Topology', 'Farbe · Deckkraft · Unschärfe · Position', `
-        <div class="hint">Die bisherigen Standardwerte entsprechen weiterhin 0 0 5px schwarz.</div>
-        <div class="field"><label>Schattenfarbe</label><input type="color" data-path="shadow_color" value="${esc(c.shadow_color)}"></div>
-        <div class="field"><div class="fieldrow"><label>Schattendeckkraft</label><strong data-opacity="shadow_opacity">${c.shadow_opacity} %</strong></div>
-          <input type="range" min="0" max="100" step="1" data-path="shadow_opacity" value="${c.shadow_opacity}"></div>
+      `))}
+      ${this._advanced(this._group('design-waste','Rahmen der Müllkacheln','Neutral · Akzent · ohne · eigene Farbe', `
+        ${this._select('waste_border_mode','Rahmenstil',[
+          ['subtle','Neutral'],['accent','Akzent'],['custom','Eigene Farbe'],['none','Kein Rahmen']])}
+        ${c.waste_border_mode==='custom' ? `<div class="field"><label>Rahmenfarbe</label><input type="color" data-path="waste_border_color" value="${esc(c.waste_border_color)}"></div>` : ''}
+        ${c.waste_border_mode==='none' ? '' : this._num('waste_border_width','Rahmenbreite (px)',0,5)}
+        ${this._num('waste_border_radius','Eckenradius (px)',0,40)}
+      `))}
+      ${this._advanced(this._group('design-shadow','Schatten im Detail','Farbe · Unschärfe · Position', `
+        <div class="field"><label>Farbe</label><input type="color" data-path="shadow_color" value="${esc(c.shadow_color)}"></div>
+        ${opacity('shadow_opacity')}
         ${this._num('shadow_blur','Unschärfe (px)',0,40)}
         ${this._num('shadow_spread','Ausdehnung (px)',-10,20)}
-        ${this._num('shadow_x','X-Position (px)',-20,20)}
-        ${this._num('shadow_y','Y-Position (px)',-20,20)}
-      `)}
-      ${this._group('design-waste', 'Rahmen der Müllkacheln', 'Neutrales Grau · HA-Akzent · eigene Farbe · ohne', `
-        ${this._select('waste_border_mode','Rahmenstil Müllabfuhr',[['subtle','Neutral / grau'],
-          ['accent','HA-/Theme-Akzent'], ['custom','Eigene Farbe'], ['none','Kein Rahmen']])}
-        ${c.waste_border_mode === 'custom' ? `<div class="field"><label>Rahmenfarbe</label>
-          <input type="color" data-path="waste_border_color" value="${esc(c.waste_border_color)}"></div>` : ''}
-        ${c.waste_border_mode === 'none' ? '' : this._num('waste_border_width','Rahmenstärke (px)',0,5)}
-        ${this._num('waste_border_radius','Eckenradius Müllkacheln (px)',0,40)}
-      `)}
-      <div class="row end-row"><button type="button" class="ghost" data-action="reset-theme">Theme-Einstellungen zurücksetzen</button></div>
-      <div class="note">Die Versionsnummer im Editor ist immer sichtbar. Der Versionshinweis auf der Dashboard-Karte kann im Reiter „Inhalte“ ein-/ausgeschaltet werden.</div>
+        ${this._num('shadow_x','Horizontaler Versatz (px)',-20,20)}
+        ${this._num('shadow_y','Vertikaler Versatz (px)',-20,20)}
+      `))}
+      <div class="row end-row"><button type="button" class="ghost" data-action="reset-theme">Design zurücksetzen</button></div>
     </div>`;
   }
   _render() {
     if (!this.shadowRoot) return;
-    const tabs = [['calendars', '📅 Kalender'], ['waste', '♻ Müll'], ['display', '▦ Inhalte'], ['layout', '▤ Layout'], ['design', '⚙ Design']];
+    const tabs = [['calendars','Kalender'],['waste','Müll'],['display','Inhalte'],['layout','Layout'],['design','Design']];
     const body = this._tab === 'calendars' ? this._calendarPanel() : this._tab === 'waste' ? this._wastePanel() : this._tab === 'display' ? this._displayPanel() : this._tab === 'layout' ? this._layoutPanel() : this._designPanel();
-    this.shadowRoot.innerHTML = `<style>${EDITOR_CSS}</style><div class="wrap"><div class="editor-header"><strong>HA Calendar Hub Card</strong><span class="editor-version" data-version>v${VERSION}</span></div><div class="tabs">${tabs.map(([id, title]) => `<button type="button" class="${this._tab === id ? 'active' : ''}" data-tab="${id}">${title}</button>`).join('')}</div>${body}</div>`;
+    this.shadowRoot.innerHTML = `<style>${EDITOR_CSS}</style><div class="wrap">
+      <div class="editor-header"><strong>Calendar Hub</strong><span class="editor-version" data-version>v${VERSION}</span></div>
+      <div class="editor-tools"><button type="button" class="advanced-toggle" data-action="toggle-advanced" aria-pressed="${this._showAdvanced}">${this._showAdvanced ? 'Erweiterte Einstellungen ausblenden' : 'Erweiterte Einstellungen anzeigen'}</button></div>
+      <div class="tabs">${tabs.map(([id,label])=>`<button type="button" class="${this._tab===id?'active':''}" data-tab="${id}">${label}</button>`).join('')}</div>${body}</div>`;
   }
 }

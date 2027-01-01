@@ -1,29 +1,27 @@
-# HA Calendar Hub Card v0.1.0-beta.1 — first beta
+# Release v0.1.0-beta.2
 
-## GitHub Desktop Summary
+**GitHub Desktop – Summary**
 
-Refine agenda date separators and simplify theme mode selection for first beta
+Simplify visual editor and replace historical documentation with a concise guide
 
-## GitHub Desktop Description
+**GitHub Desktop – Description**
 
-- Publish the first beta of HA Calendar Hub Card.
-- Replace the large Auto/Light/Dark appearance buttons with a compact native dropdown.
-- Retain the Heating Topology Card theme behavior and independent background opacity.
-- Replace nested date boxes with subtle vertical dividers in agenda rows by default.
-- Add a visual layout setting to switch between the new divider and classic framed dates.
-- Preserve current agenda dimensions, typography and event icons.
-- Keep the verified Room Temp & Humidity Card frame and shadow styling unchanged.
-- Preserve calendar, waste collection, images, timeline swipe navigation and stable day selection.
-- Keep the installed version permanently visible in every visual-editor tab.
-- Maintain backward compatibility with existing Lovelace YAML; no migration required.
-- Pass all 59 Node regression tests and compiled-bundle Chromium desktop/mobile/editor checks.
-- Refresh English and German documentation, comparison screenshots and release instructions.
+- Show commonly used calendar, waste, content, layout, and appearance options by default.
+- Add an editor-only toggle for advanced typography, per-section colors, border, and shadow settings.
+- Keep all existing YAML configuration keys and graphical capabilities available in advanced mode.
+- Preserve independent Auto/Light/Dark palette selection and transparent backgrounds.
+- Retain borderless agenda date separators, waste graphics, and stable touch timeline navigation.
+- Keep the installed version permanently visible in every editor tab.
+- Make layout and design resets restore all relevant values without removing calendars or waste definitions.
+- Reduce the README to installation, editor usage, and essential troubleshooting guidance.
+- Remove obsolete screenshots, duplicated manuals, and legacy browser QA scripts from the repository.
+- Add regression tests for the simplified editor and backward compatibility.
 
-## Git Bash — after pushing the main branch
+**Publish after committing and pushing `main`:**
 
 ```bash
-git tag -a v0.1.0-beta.1 -m "HA Calendar Hub Card beta.1"
-git push origin v0.1.0-beta.1
+git tag -a v0.1.0-beta.2 -m "HA Calendar Hub Card beta.2"
+git push origin v0.1.0-beta.2
 ```
 
-Distribution: user-added HACS Dashboard repository, no standard-catalog submission. Real Home Assistant beta verification is pending.
+GitHub Actions runs checks and publishes `ha-calendar-hub-card.js` to the release.

@@ -389,3 +389,13 @@ input[type=range] {
 }
 .push-right { margin-left:auto; }
 .disclosure .detail-body .wimg { width:42px;height:48px; }
+
+/* Beta 2: one unobtrusive switch for infrequently used options. */
+.editor-tools { display:flex; justify-content:flex-end; padding:0 0 11px; }
+.advanced-toggle {
+  border:0; background:transparent; color:var(--primary-color,#69a6da);
+  padding:4px 2px; font:inherit; font-size:12px; cursor:pointer;
+  text-decoration:underline; text-underline-offset:3px;
+}
+.advanced-toggle:focus-visible {outline:2px solid var(--primary-color,#69a6da);outline-offset:3px;}
+.intro {display:none;}
